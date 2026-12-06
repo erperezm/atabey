@@ -7,12 +7,15 @@ return [
     | Application version
     |--------------------------------------------------------------------------
     |
-    | Semantic version of the release. The release tooling (ATB-0.5) writes it
-    | to APP_VERSION in the delivery package.
+    | Semantic version of the release. The package build writes it to the VERSION
+    | file of the core, so an update replaces it together with the code (an APP_VERSION
+    | inside .env would keep the old number).
     |
     */
 
-    'version' => env('APP_VERSION', '0.1.0'),
+    'version' => is_file($versionFile = base_path('VERSION'))
+        ? trim((string) file_get_contents($versionFile))
+        : env('APP_VERSION', '0.1.0-dev'),
 
     /*
     |--------------------------------------------------------------------------
@@ -25,5 +28,29 @@ return [
     */
 
     'locales' => ['en', 'es'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Web installer (ATB-0.8)
+    |--------------------------------------------------------------------------
+    |
+    | The installer runs from the browser on hosting without SSH. It is protected by a
+    | secret token kept in a file inside the core, and it locks itself once it finishes.
+    |
+    */
+
+    'install' => [
+        // File with the secret token. You create it by hand; at least 20 characters.
+        'token_path' => base_path('install.token'),
+        'token_min_length' => 20,
+        // Written when the installation or an update finishes (version, token fingerprint).
+        'record_path' => storage_path('app/installed.json'),
+        'env_path' => base_path('.env'),
+        'env_example_path' => base_path('.env.example'),
+        'min_php_version' => '8.4.0',
+        'timezone' => 'America/Santo_Domingo',
+        // Freeze the config after installing/updating (faster boot). Tests turn it off.
+        'cache_config' => true,
+    ],
 
 ];

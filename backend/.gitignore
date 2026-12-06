@@ -17,3 +17,4 @@
 /coverage/
 .php-cs-fixer.cache
 .pint.cache
+/install.token
