@@ -6,11 +6,11 @@ The name comes from Atabey, the Taíno goddess of fertility and fresh water.
 
 ## Repository layout
 
-| Folder | Contents |
-| --- | --- |
-| `frontend/` | Angular single-page application |
-| `backend/` | Laravel REST API (PHP 8.4, MariaDB) |
-| `docs/` | Documentation, see [docs/README.md](docs/README.md) |
+| Folder      | Contents                                            |
+| ----------- | --------------------------------------------------- |
+| `frontend/` | Angular single-page application                     |
+| `backend/`  | Laravel REST API (PHP 8.4, MariaDB)                 |
+| `docs/`     | Documentation, see [docs/README.md](docs/README.md) |
 
 ## Stack
 
@@ -23,6 +23,6 @@ Local setup instructions are added with the first runnable pieces (stories ATB-0
 ## Conventions
 
 - Code, comments, commits and the base UI language are in English; the UI also ships a Spanish translation.
-- [Conventional Commits](https://www.conventionalcommits.org/) and [Semantic Versioning](https://semver.org/).
+- [Conventional Commits](https://www.conventionalcommits.org/) and [Semantic Versioning](https://semver.org/), enforced by Git hooks. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Each story is a vertical slice (database to UI) with unit, integration and end-to-end tests as needed.
 - Follow the community conventions of each language and framework.

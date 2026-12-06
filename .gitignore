@@ -15,3 +15,6 @@ Thumbs.db
 
 # Build output of the cPanel delivery package
 /dist/
+
+# Root tooling dependencies
+/node_modules/
