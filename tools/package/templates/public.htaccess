@@ -1,0 +1,32 @@
+# Atabey: routing for the public part (Apache, shared hosting).
+# Works in the root of public_html and in a sub-folder (for example public_html/atabey).
+
+Options -MultiViews -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Let the API receive the Authorization header.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # The API front controller is reached directly.
+    RewriteRule ^api/index\.php$ - [L]
+
+    # /api/... and the Sanctum CSRF cookie go to Laravel, never to the Angular app.
+    RewriteRule ^(api|sanctum)(/|$) api/index.php [L]
+
+    # Real files and folders (JavaScript, CSS, translations, images) are served as they are.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Every other URL is an Angular route.
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# Never serve hidden files.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

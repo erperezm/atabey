@@ -7,7 +7,9 @@
     "prepare": "husky",
     "test:tooling": "node --test tools/*.test.mjs",
     "release": "commit-and-tag-version",
-    "release:dry-run": "commit-and-tag-version --dry-run"
+    "release:dry-run": "commit-and-tag-version --dry-run",
+    "package": "node tools/package/build-package.mjs",
+    "test:package": "node --test tools/package/package.test.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
