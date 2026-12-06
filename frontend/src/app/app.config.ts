@@ -16,6 +16,7 @@ import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
 import { apiErrorInterceptor } from './core/http/api-error-interceptor';
 import { credentialsInterceptor } from './core/http/credentials-interceptor';
+import { languageInterceptor } from './core/http/language-interceptor';
 import {
   AVAILABLE_LANGS,
   DEFAULT_LANG,
@@ -31,7 +32,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // XSRF handling stays at Angular's defaults (XSRF-TOKEN cookie -> X-XSRF-TOKEN header),
     // which is exactly what Laravel Sanctum's SPA mode uses.
-    provideHttpClient(withInterceptors([credentialsInterceptor, apiErrorInterceptor])),
+    provideHttpClient(
+      withInterceptors([credentialsInterceptor, languageInterceptor, apiErrorInterceptor]),
+    ),
     providePrimeNG({ theme: { preset: Aura } }),
     MessageService,
     provideTransloco({
