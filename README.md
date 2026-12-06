@@ -14,7 +14,7 @@ The name comes from Atabey, the Taíno goddess of fertility and fresh water.
 
 ## Stack
 
-Angular, Laravel (PHP 8.4) with Sanctum, MariaDB 10.11, Transloco for translations (English by default, Spanish included). It is delivered as a ready-made package for shared cPanel hosting without SSH.
+Angular, Laravel (PHP 8.4) with Sanctum, MariaDB 10.11, Transloco for translations (English by default, Spanish included). It is delivered as a ready-made package for shared cPanel hosting without SSH: see [docs/06-instalacion/paquete-cpanel.md](docs/06-instalacion/paquete-cpanel.md).
 
 ## Running it locally
 

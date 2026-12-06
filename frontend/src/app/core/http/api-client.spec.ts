@@ -20,17 +20,17 @@ describe('ApiClient', () => {
 
   it('prefixes paths with the API base URL', () => {
     api.get('health').subscribe();
-    http.expectOne('/api/health').flush({});
+    http.expectOne('api/health').flush({});
   });
 
   it('tolerates a leading slash in the path', () => {
     api.get('/health').subscribe();
-    http.expectOne('/api/health').flush({});
+    http.expectOne('api/health').flush({});
   });
 
   it('sends query values and skips null and undefined ones', () => {
     api.get('products', { page: 2, search: 'urea', empty: null, missing: undefined }).subscribe();
-    const req = http.expectOne((r) => r.url === '/api/products');
+    const req = http.expectOne((r) => r.url === 'api/products');
     expect(req.request.params.get('page')).toBe('2');
     expect(req.request.params.get('search')).toBe('urea');
     expect(req.request.params.has('empty')).toBe(false);
@@ -44,7 +44,7 @@ describe('ApiClient', () => {
     ['patch', 'PATCH'],
   ] as const)('%s sends the body with the %s verb', (method, verb) => {
     api[method]('products/1', { name: 'Urea' }).subscribe();
-    const req = http.expectOne('/api/products/1');
+    const req = http.expectOne('api/products/1');
     expect(req.request.method).toBe(verb);
     expect(req.request.body).toEqual({ name: 'Urea' });
     req.flush({});
@@ -52,7 +52,7 @@ describe('ApiClient', () => {
 
   it('delete uses the DELETE verb', () => {
     api.delete('products/1').subscribe();
-    const req = http.expectOne('/api/products/1');
+    const req = http.expectOne('api/products/1');
     expect(req.request.method).toBe('DELETE');
     req.flush({});
   });
