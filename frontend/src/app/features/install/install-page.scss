@@ -1,0 +1,88 @@
+.install {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.versions {
+  color: var(--p-text-muted-color);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+
+  li {
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--p-surface-100);
+    color: var(--p-text-muted-color);
+  }
+
+  li.active {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+  }
+}
+
+.card,
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.hidden {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.checks {
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.125rem 0;
+    color: var(--p-green-700);
+  }
+
+  li.fail {
+    color: var(--p-red-600);
+  }
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.success {
+  color: var(--p-green-700);
+}
+
+select {
+  padding: 0.5rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

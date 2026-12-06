@@ -20,5 +20,76 @@
   },
   "errors": {
     "forbidden": "You do not have permission to do that."
+  },
+  "install": {
+    "title": "Install Atabey",
+    "loading": "Loading…",
+    "version": "Uploaded version: {{ version }}",
+    "installedVersion": "installed version: {{ version }}",
+    "continue": "Continue",
+    "back": "Back",
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "steps": {
+      "label": "Installation steps",
+      "token": "Token",
+      "requirements": "Requirements",
+      "database": "Database",
+      "admin": "Administrator"
+    },
+    "tokenMissing": {
+      "title": "The installer is not enabled",
+      "body": "Create a file named install.token in the core folder (outside public_html) containing a secret of at least {{ min }} characters, then reload this page."
+    },
+    "locked": {
+      "title": "The installer is closed",
+      "body": "Atabey is installed. To run an update, upload the new files and change the content of install.token."
+    },
+    "token": {
+      "title": "Installer token",
+      "help": "Enter the secret you saved in the install.token file.",
+      "label": "Token"
+    },
+    "requirements": {
+      "title": "Hosting requirements",
+      "ok": "Passed",
+      "failed": "Failed",
+      "mustFix": "Fix the failed checks before continuing.",
+      "recheck": "Check again"
+    },
+    "database": {
+      "title": "Database",
+      "help": "Use an empty MariaDB database created in your hosting panel.",
+      "host": "Host",
+      "port": "Port",
+      "name": "Database name",
+      "username": "User",
+      "password": "Password",
+      "test": "Test connection",
+      "ok": "Connection successful."
+    },
+    "admin": {
+      "title": "Application and administrator",
+      "appUrl": "Application URL",
+      "locale": "Default language",
+      "name": "Administrator name",
+      "email": "Administrator email",
+      "password": "Password",
+      "passwordHelp": "At least 10 characters, with letters and numbers.",
+      "install": "Install"
+    },
+    "done": {
+      "title": "Atabey is installed",
+      "body": "The installer closed itself. Sign-in arrives with the next stories.",
+      "open": "Open Atabey"
+    },
+    "update": {
+      "title": "Update available",
+      "body": "Update from version {{ from }} to {{ to }}. Only the new database changes are applied.",
+      "run": "Update now",
+      "done": "Update complete",
+      "doneBody": "Atabey is now at version {{ to }}."
+    }
   }
 }

@@ -18,7 +18,7 @@ npm run package -- --base-href /atabey/  # app in a sub-folder
 
 The result is in `dist/`: the two folders and `atabey-<version>.zip`. Requirements on the build machine: Node 22, PHP 8.4, Composer 2 and `zip`. CI also builds it on every pull request and keeps the zip as a downloadable artifact.
 
-`npm run test:package` checks the result: nothing private in `atabey-public`, production dependencies only in the core, the writable folders, the version and the zip contents.
+`npm run test:package` checks the result: nothing private in `atabey-public`, production dependencies only in the core, the writable folders, the `VERSION` file and the zip contents.
 
 ## Install (first time)
 
@@ -26,11 +26,12 @@ The result is in `dist/`: the two folders and `atabey-<version>.zip`. Requiremen
 2. Upload the content of `atabey-public/` to `public_html` (or to the sub-folder you built it for). Keep the hidden file `.htaccess`.
 3. Choose where the core lives: open `public_html/api/index.php` and set `ATABEY_CORE_PATH` at the top, for example `'/home/youruser/atabey-core'`. This is the only place to configure. When it is left empty, the core is expected at `<home>/atabey-core`, next to `public_html`.
 4. Make these folders of the core writable by the web server (cPanel File Manager, permissions `755`, or `775` if the host needs it): `storage/` and `bootstrap/cache/` with everything inside.
-5. Create the database and finish the installation. The browser installer arrives with ATB-0.8.
+5. Create an empty MariaDB database and its user in cPanel.
+6. Create the file `install.token` in the core folder with a secret of at least 20 characters, then open `https://your-site/install` and follow the wizard. See [the web installer](instalador-web.md).
 
 ## Updates
 
-Upload the new `atabey-core/` over the old one (keep your `.env` and the content of `storage/`) and the new `atabey-public/` over `public_html`. Keep your edit of `ATABEY_CORE_PATH`. The database is updated by the updater (ATB-0.8).
+Upload the new `atabey-core/` over the old one (keep your `.env`, `install.token` and the content of `storage/`) and the new `atabey-public/` over `public_html`. Keep your edit of `ATABEY_CORE_PATH`. Then change the content of `install.token` and open `/install` to run the updater, which applies only the new database migrations. See [the web installer](instalador-web.md).
 
 ## Sub-folder installs
 

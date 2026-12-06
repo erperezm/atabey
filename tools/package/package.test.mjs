@@ -128,9 +128,8 @@ test('core: writable folders exist and start empty', () => {
   assert.deepEqual(readdirSync(join(coreDir, 'storage', 'logs')), ['.gitignore']);
 });
 
-test('core: .env.example carries the release version', () => {
-  const env = readFileSync(join(coreDir, '.env.example'), 'utf8');
-  assert.match(env, new RegExp(`^APP_VERSION=${version.replaceAll('.', '\\.')}$`, 'm'));
+test('core: the VERSION file carries the release version', () => {
+  assert.equal(readFileSync(join(coreDir, 'VERSION'), 'utf8').trim(), version);
 });
 
 test('core: a .htaccess refuses web access if the folder is exposed by mistake', () => {
