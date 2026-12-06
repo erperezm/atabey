@@ -1,5 +1,6 @@
 import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { catchError, switchMap, throwError } from 'rxjs';
 
 import { Notifier } from '../notifications/notifier';
@@ -23,6 +24,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const csrf = inject(Csrf);
   const sessionEvents = inject(SessionEvents);
   const notifier = inject(Notifier);
+  const transloco = inject(TranslocoService);
 
   return next(req).pipe(
     catchError((error: unknown) => {
@@ -41,7 +43,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
           sessionEvents.notifyExpired();
           break;
         case 403:
-          notifier.error('You do not have permission to do that.');
+          notifier.error(transloco.translate('errors.forbidden'));
           break;
       }
       return throwError(() => error);

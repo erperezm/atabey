@@ -1,0 +1,24 @@
+{
+  "app": {
+    "name": "Atabey Project Manager",
+    "brand": "Atabey"
+  },
+  "layout": {
+    "menu": {
+      "toggle": "Toggle menu",
+      "ariaLabel": "Main",
+      "home": "Home"
+    },
+    "language": {
+      "label": "Language",
+      "en": "English",
+      "es": "Spanish"
+    }
+  },
+  "home": {
+    "welcome": "Welcome."
+  },
+  "errors": {
+    "forbidden": "You do not have permission to do that."
+  }
+}

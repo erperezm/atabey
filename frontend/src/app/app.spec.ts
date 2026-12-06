@@ -3,12 +3,13 @@ import { Router, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import { App } from './app';
+import { translocoTesting } from '../testing/transloco-testing';
 import { routes } from './app.routes';
 
 describe('App', () => {
   it('renders the shell with the home screen', async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [App, translocoTesting],
       providers: [provideRouter(routes), MessageService],
     }).compileComponents();
 

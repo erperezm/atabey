@@ -1,0 +1,12 @@
+<div class="switcher" role="group" [attr.aria-label]="'layout.language.label' | transloco">
+  @for (lang of langs; track lang) {
+    <button
+      type="button"
+      [attr.aria-pressed]="language.current() === lang"
+      [attr.title]="'layout.language.' + lang | transloco"
+      (click)="select(lang)"
+    >
+      {{ lang | uppercase }}
+    </button>
+  }
+</div>
