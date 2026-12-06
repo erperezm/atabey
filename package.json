@@ -1,0 +1,22 @@
+{
+  "name": "atabey",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Atabey Project Manager monorepo tooling: commit validation and releases",
+  "scripts": {
+    "prepare": "husky",
+    "test:tooling": "node --test tools/*.test.mjs",
+    "release": "commit-and-tag-version",
+    "release:dry-run": "commit-and-tag-version --dry-run"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/lint": "^21.3.0",
+    "@commitlint/load": "^21.3.0",
+    "commit-and-tag-version": "^13.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2"
+  }
+}
