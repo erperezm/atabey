@@ -1,0 +1,19 @@
+# Dependencies are installed with Composer, except in the delivery package
+/vendor/
+
+# Laravel runtime files
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/bootstrap/cache/*
+/public/storage
+/public/hot
+
+# Tests and tooling caches
+/.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+.php-cs-fixer.cache
+.pint.cache

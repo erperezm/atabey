@@ -1,0 +1,8 @@
+# Angular style: 2 spaces, single quotes (enforced by Prettier).
+root = false
+
+[*.ts]
+quote_type = single
+
+[*.{json,html,scss,css}]
+indent_size = 2

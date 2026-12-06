@@ -1,0 +1,20 @@
+.switcher {
+  display: inline-flex;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+  overflow: hidden;
+}
+
+button {
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+  }
+}
