@@ -21,6 +21,24 @@ $breakpoint: 768px;
   border-bottom: 1px solid var(--p-content-border-color);
 }
 
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--p-border-radius-md);
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p-highlight-background);
+  }
+}
+
 .brand {
   font-size: 1.125rem;
   font-weight: 600;

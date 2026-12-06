@@ -33,7 +33,7 @@ describe('Shell', () => {
     const menu = el.querySelector('nav.side-menu') as HTMLElement;
     expect(menu.classList).not.toContain('open');
 
-    (el.querySelector('.menu-toggle button') as HTMLButtonElement).click();
+    (el.querySelector('.menu-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(menu.classList).toContain('open');
@@ -42,7 +42,7 @@ describe('Shell', () => {
 
   it('closes the side menu when the backdrop is clicked', () => {
     const { fixture, el } = render();
-    (el.querySelector('.menu-toggle button') as HTMLButtonElement).click();
+    (el.querySelector('.menu-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     (el.querySelector('.backdrop') as HTMLElement).click();
@@ -60,5 +60,18 @@ describe('Shell', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('nav.side-menu')?.textContent).toContain('Inicio');
+  });
+
+  it('gives the menu button an accessible name and reflects its state', () => {
+    const { fixture, el } = render();
+    const toggle = el.querySelector('.menu-toggle') as HTMLButtonElement;
+
+    expect(toggle.getAttribute('aria-label')).toBe('Toggle menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
 });

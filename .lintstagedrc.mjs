@@ -8,10 +8,10 @@ const quote = (files) => files.map((file) => `"${file}"`).join(' ');
 export default {
   // Frontend: format, then lint what ESLint understands.
   'frontend/**/*.{ts,html,scss,css,json,md}': (files) => [
-    `npm --prefix frontend exec -- prettier --write ${quote(inFolder('frontend', files))}`,
+    `sh -c 'cd frontend && npx --no-install prettier --write ${quote(inFolder('frontend', files))}'`,
   ],
   'frontend/**/*.{ts,html}': (files) => [
-    `npm --prefix frontend exec -- eslint ${quote(inFolder('frontend', files))}`,
+    `sh -c 'cd frontend && npx --no-install eslint ${quote(inFolder('frontend', files))}'`,
   ],
   // Backend: Laravel Pint, only when Composer dependencies are installed.
   'backend/**/*.php': (files) =>
