@@ -11,6 +11,12 @@ import { SessionEvents } from './session-events';
 const CSRF_RETRIED = new HttpContextToken<boolean>(() => false);
 
 /**
+ * Set on a request whose screen shows the API error itself (for example the installer), so the
+ * generic 403 toast is not shown on top of it.
+ */
+export const HANDLES_OWN_ERRORS = new HttpContextToken<boolean>(() => false);
+
+/**
  * Central reaction to API failures:
  *
  * - 401: the session expired; announce it through {@link SessionEvents}.
@@ -43,7 +49,9 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
           sessionEvents.notifyExpired();
           break;
         case 403:
-          notifier.error(transloco.translate('errors.forbidden'));
+          if (!req.context.get(HANDLES_OWN_ERRORS)) {
+            notifier.error(transloco.translate('errors.forbidden'));
+          }
           break;
       }
       return throwError(() => error);

@@ -1,0 +1,239 @@
+<section class="install">
+  <h1>{{ 'install.title' | transloco }}</h1>
+
+  @let current = status();
+  @if (current === null) {
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    } @else {
+      <p>{{ 'install.loading' | transloco }}</p>
+    }
+  } @else {
+    <p class="versions">
+      {{ 'install.version' | transloco: { version: current.version } }}
+      @if (current.installed_version) {
+        · {{ 'install.installedVersion' | transloco: { version: current.installed_version } }}
+      }
+    </p>
+
+    @switch (current.state) {
+      @case ('token_missing') {
+        <div class="notice" role="status">
+          <h2>{{ 'install.tokenMissing.title' | transloco }}</h2>
+          <p>
+            {{ 'install.tokenMissing.body' | transloco: { min: current.token_min_length } }}
+          </p>
+        </div>
+      }
+
+      @case ('locked') {
+        <div class="notice" role="status">
+          <h2>{{ 'install.locked.title' | transloco }}</h2>
+          <p>{{ 'install.locked.body' | transloco }}</p>
+        </div>
+      }
+
+      @case ('ready_to_update') {
+        <form class="card" [formGroup]="tokenForm" (ngSubmit)="update()" [class.hidden]="updated()">
+          <h2>{{ 'install.update.title' | transloco }}</h2>
+          <p>
+            {{
+              'install.update.body'
+                | transloco: { from: current.installed_version, to: current.version }
+            }}
+          </p>
+          <label for="token">{{ 'install.token.label' | transloco }}</label>
+          <input id="token" type="password" pInputText formControlName="token" />
+          <p-button
+            type="submit"
+            [label]="'install.update.run' | transloco"
+            [loading]="busy()"
+            [disabled]="tokenForm.invalid"
+          />
+        </form>
+        @if (updated(); as result) {
+          <div class="notice success" role="status">
+            <h2>{{ 'install.update.done' | transloco }}</h2>
+            <p>{{ 'install.update.doneBody' | transloco: { to: result.to } }}</p>
+          </div>
+        }
+      }
+
+      @case ('ready_to_install') {
+        @if (step() !== 'done') {
+          <ol class="steps" [attr.aria-label]="'install.steps.label' | transloco">
+            @for (name of stepOrder; track name) {
+              <li
+                [class.active]="step() === name"
+                [attr.aria-current]="step() === name ? 'step' : null"
+              >
+                {{ 'install.steps.' + name | transloco }}
+              </li>
+            }
+          </ol>
+        }
+
+        @switch (step()) {
+          @case ('token') {
+            <form class="card" [formGroup]="tokenForm" (ngSubmit)="checkToken()">
+              <h2>{{ 'install.token.title' | transloco }}</h2>
+              <p>{{ 'install.token.help' | transloco }}</p>
+              <label for="token">{{ 'install.token.label' | transloco }}</label>
+              <input
+                id="token"
+                type="password"
+                autocomplete="off"
+                pInputText
+                formControlName="token"
+              />
+              <p-button
+                type="submit"
+                [label]="'install.continue' | transloco"
+                [loading]="busy()"
+                [disabled]="tokenForm.invalid"
+              />
+            </form>
+          }
+
+          @case ('requirements') {
+            <div class="card">
+              <h2>{{ 'install.requirements.title' | transloco }}</h2>
+              @if (requirements(); as result) {
+                <ul class="checks">
+                  @for (check of result.checks; track check.key) {
+                    <li [class.fail]="!check.ok">
+                      <i
+                        [class]="check.ok ? 'pi pi-check-circle' : 'pi pi-times-circle'"
+                        aria-hidden="true"
+                      ></i>
+                      <span class="sr-only">
+                        {{
+                          (check.ok ? 'install.requirements.ok' : 'install.requirements.failed')
+                            | transloco
+                        }}
+                      </span>
+                      {{ check.label }} <small>({{ check.detail }})</small>
+                    </li>
+                  }
+                </ul>
+                @if (!result.passes) {
+                  <p class="error">{{ 'install.requirements.mustFix' | transloco }}</p>
+                }
+                <div class="actions">
+                  <p-button
+                    severity="secondary"
+                    [label]="'install.requirements.recheck' | transloco"
+                    [loading]="busy()"
+                    (onClick)="recheckRequirements()"
+                  />
+                  <p-button
+                    [label]="'install.continue' | transloco"
+                    [disabled]="!result.passes"
+                    (onClick)="goTo('database')"
+                  />
+                </div>
+              }
+            </div>
+          }
+
+          @case ('database') {
+            <form class="card" [formGroup]="databaseForm" (ngSubmit)="testDatabase()">
+              <h2>{{ 'install.database.title' | transloco }}</h2>
+              <p>{{ 'install.database.help' | transloco }}</p>
+              <label for="db-host">{{ 'install.database.host' | transloco }}</label>
+              <input id="db-host" pInputText formControlName="host" />
+              <label for="db-port">{{ 'install.database.port' | transloco }}</label>
+              <input id="db-port" type="number" pInputText formControlName="port" />
+              <label for="db-name">{{ 'install.database.name' | transloco }}</label>
+              <input id="db-name" pInputText formControlName="database" />
+              <label for="db-user">{{ 'install.database.username' | transloco }}</label>
+              <input id="db-user" pInputText formControlName="username" autocomplete="off" />
+              <label for="db-pass">{{ 'install.database.password' | transloco }}</label>
+              <input
+                id="db-pass"
+                type="password"
+                pInputText
+                formControlName="password"
+                autocomplete="off"
+              />
+
+              @if (databaseOk()) {
+                <p class="success" role="status">{{ 'install.database.ok' | transloco }}</p>
+              }
+              <div class="actions">
+                <p-button
+                  severity="secondary"
+                  [label]="'install.back' | transloco"
+                  (onClick)="goTo('requirements')"
+                />
+                <p-button
+                  type="submit"
+                  severity="secondary"
+                  [label]="'install.database.test' | transloco"
+                  [loading]="busy()"
+                />
+                <p-button
+                  [label]="'install.continue' | transloco"
+                  [disabled]="!databaseOk()"
+                  (onClick)="goTo('admin')"
+                />
+              </div>
+            </form>
+          }
+
+          @case ('admin') {
+            <form class="card" [formGroup]="adminForm" (ngSubmit)="install()">
+              <h2>{{ 'install.admin.title' | transloco }}</h2>
+              <label for="app-url">{{ 'install.admin.appUrl' | transloco }}</label>
+              <input id="app-url" type="url" pInputText formControlName="app_url" />
+              <label for="locale">{{ 'install.admin.locale' | transloco }}</label>
+              <select id="locale" formControlName="locale">
+                <option value="en">{{ 'layout.language.en' | transloco }}</option>
+                <option value="es">{{ 'layout.language.es' | transloco }}</option>
+              </select>
+              <label for="admin-name">{{ 'install.admin.name' | transloco }}</label>
+              <input id="admin-name" pInputText formControlName="name" />
+              <label for="admin-email">{{ 'install.admin.email' | transloco }}</label>
+              <input id="admin-email" type="email" pInputText formControlName="email" />
+              <label for="admin-pass">{{ 'install.admin.password' | transloco }}</label>
+              <input
+                id="admin-pass"
+                type="password"
+                pInputText
+                formControlName="password"
+                autocomplete="new-password"
+              />
+              <small>{{ 'install.admin.passwordHelp' | transloco }}</small>
+
+              <div class="actions">
+                <p-button
+                  severity="secondary"
+                  [label]="'install.back' | transloco"
+                  (onClick)="goTo('database')"
+                />
+                <p-button
+                  type="submit"
+                  [label]="'install.admin.install' | transloco"
+                  [loading]="busy()"
+                  [disabled]="adminForm.invalid"
+                />
+              </div>
+            </form>
+          }
+
+          @case ('done') {
+            <div class="notice success" role="status">
+              <h2>{{ 'install.done.title' | transloco }}</h2>
+              <p>{{ 'install.done.body' | transloco }}</p>
+              <a href="./">{{ 'install.done.open' | transloco }}</a>
+            </div>
+          }
+        }
+      }
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  }
+</section>

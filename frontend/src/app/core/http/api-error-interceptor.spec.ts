@@ -1,5 +1,6 @@
 import {
   HttpClient,
+  HttpContext,
   HttpErrorResponse,
   provideHttpClient,
   withInterceptors,
@@ -12,7 +13,7 @@ import type { Mock, MockInstance } from 'vitest';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { environment } from '../../../environments/environment';
 import { Notifier } from '../notifications/notifier';
-import { apiErrorInterceptor } from './api-error-interceptor';
+import { HANDLES_OWN_ERRORS, apiErrorInterceptor } from './api-error-interceptor';
 import { SessionEvents } from './session-events';
 
 describe('apiErrorInterceptor', () => {
@@ -56,6 +57,18 @@ describe('apiErrorInterceptor', () => {
     http.expectOne('api/x').flush({}, { status: 403, statusText: 'Forbidden' });
 
     expect(notifierError).toHaveBeenCalledTimes(1);
+    expect(error?.status).toBe(403);
+  });
+
+  it('does not show the 403 message when the request handles its own errors', () => {
+    let error: HttpErrorResponse | undefined;
+    client
+      .get('api/x', { context: new HttpContext().set(HANDLES_OWN_ERRORS, true) })
+      .subscribe({ error: (e) => (error = e) });
+
+    http.expectOne('api/x').flush({}, { status: 403, statusText: 'Forbidden' });
+
+    expect(notifierError).not.toHaveBeenCalled();
     expect(error?.status).toBe(403);
   });
 

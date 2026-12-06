@@ -20,5 +20,76 @@
   },
   "errors": {
     "forbidden": "No tienes permiso para hacer eso."
+  },
+  "install": {
+    "title": "Instalar Atabey",
+    "loading": "Cargando…",
+    "version": "Versión subida: {{ version }}",
+    "installedVersion": "versión instalada: {{ version }}",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "steps": {
+      "label": "Pasos de la instalación",
+      "token": "Token",
+      "requirements": "Requisitos",
+      "database": "Base de datos",
+      "admin": "Administrador"
+    },
+    "tokenMissing": {
+      "title": "El instalador no está habilitado",
+      "body": "Crea un archivo llamado install.token en la carpeta del núcleo (fuera de public_html) con un secreto de al menos {{ min }} caracteres y recarga esta página."
+    },
+    "locked": {
+      "title": "El instalador está cerrado",
+      "body": "Atabey está instalado. Para actualizar, sube los archivos nuevos y cambia el contenido de install.token."
+    },
+    "token": {
+      "title": "Token del instalador",
+      "help": "Escribe el secreto que guardaste en el archivo install.token.",
+      "label": "Token"
+    },
+    "requirements": {
+      "title": "Requisitos del hosting",
+      "ok": "Correcto",
+      "failed": "Fallido",
+      "mustFix": "Corrige las comprobaciones fallidas antes de continuar.",
+      "recheck": "Comprobar de nuevo"
+    },
+    "database": {
+      "title": "Base de datos",
+      "help": "Usa una base de datos MariaDB vacía creada en el panel de tu hosting.",
+      "host": "Servidor",
+      "port": "Puerto",
+      "name": "Nombre de la base de datos",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "test": "Probar conexión",
+      "ok": "Conexión exitosa."
+    },
+    "admin": {
+      "title": "Aplicación y administrador",
+      "appUrl": "URL de la aplicación",
+      "locale": "Idioma por defecto",
+      "name": "Nombre del administrador",
+      "email": "Correo del administrador",
+      "password": "Contraseña",
+      "passwordHelp": "Al menos 10 caracteres, con letras y números.",
+      "install": "Instalar"
+    },
+    "done": {
+      "title": "Atabey está instalado",
+      "body": "El instalador se cerró solo. El inicio de sesión llega con las próximas historias.",
+      "open": "Abrir Atabey"
+    },
+    "update": {
+      "title": "Actualización disponible",
+      "body": "Actualizar de la versión {{ from }} a la {{ to }}. Solo se aplican los cambios nuevos de la base de datos.",
+      "run": "Actualizar ahora",
+      "done": "Actualización completa",
+      "doneBody": "Atabey está ahora en la versión {{ to }}."
+    }
   }
 }
