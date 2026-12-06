@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
@@ -24,7 +23,6 @@ interface MenuItem {
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    ButtonModule,
     ToastModule,
     TranslocoPipe,
     LanguageSwitcher,
