@@ -157,10 +157,9 @@ function buildCore() {
   // The configuration is NOT cached: the installer creates .env and caches it (ATB-0.8).
   rmSync(join(coreDir, 'bootstrap', 'cache', 'config.php'), { force: true });
 
-  // Version of this release.
-  const envExample = join(coreDir, '.env.example');
-  const content = readFileSync(envExample, 'utf8');
-  writeFileSync(envExample, content.replace(/^APP_VERSION=.*$/m, `APP_VERSION=${version}`));
+  // Version of this release. It is a file, not a .env value, so uploading a new core over an
+  // old one also updates the version while the administrator keeps their .env (ATB-0.8).
+  writeFileSync(join(coreDir, 'VERSION'), `${version}\n`);
 
   cpSync(join(templates, 'core.htaccess'), join(coreDir, '.htaccess'));
 }
