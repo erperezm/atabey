@@ -1,0 +1,17 @@
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Build output of the cPanel delivery package
+/dist/
