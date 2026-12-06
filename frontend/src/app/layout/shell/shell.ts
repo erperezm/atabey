@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 
+import { LanguageSwitcher } from '../language-switcher/language-switcher';
+
 /** One entry of the side menu. */
 interface MenuItem {
-  readonly label: string;
+  /** Translation key of the label. */
+  readonly labelKey: string;
   readonly icon: string;
   readonly route: string;
 }
@@ -16,7 +20,15 @@ interface MenuItem {
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule, ToastModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    ButtonModule,
+    ToastModule,
+    TranslocoPipe,
+    LanguageSwitcher,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +36,7 @@ interface MenuItem {
 export class Shell {
   /** Entries are added by the stories that introduce each section. */
   protected readonly menu: readonly MenuItem[] = [
-    { label: 'Home', icon: 'pi pi-home', route: '/' },
+    { labelKey: 'layout.menu.home', icon: 'pi pi-home', route: '/' },
   ];
 
   protected readonly menuOpen = signal(false);

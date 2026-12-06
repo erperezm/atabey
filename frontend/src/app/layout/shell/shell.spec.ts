@@ -2,12 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
+import { translocoTesting } from '../../../testing/transloco-testing';
+import { Language } from '../../core/i18n/language';
 import { Shell } from './shell';
 
 describe('Shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Shell],
+      imports: [Shell, translocoTesting],
       providers: [provideRouter([]), MessageService],
     }).compileComponents();
   });
@@ -47,5 +49,16 @@ describe('Shell', () => {
     fixture.detectChanges();
 
     expect((el.querySelector('nav.side-menu') as HTMLElement).classList).not.toContain('open');
+  });
+
+  it('translates the menu when the language changes', async () => {
+    const { fixture, el } = render();
+    expect(el.querySelector('nav.side-menu')?.textContent).toContain('Home');
+
+    TestBed.inject(Language).use('es');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.querySelector('nav.side-menu')?.textContent).toContain('Inicio');
   });
 });

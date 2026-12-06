@@ -9,6 +9,7 @@ import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
 import type { Mock, MockInstance } from 'vitest';
 
+import { translocoTesting } from '../../../testing/transloco-testing';
 import { environment } from '../../../environments/environment';
 import { Notifier } from '../notifications/notifier';
 import { apiErrorInterceptor } from './api-error-interceptor';
@@ -22,6 +23,7 @@ describe('apiErrorInterceptor', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [translocoTesting],
       providers: [
         provideHttpClient(withInterceptors([apiErrorInterceptor])),
         provideHttpClientTesting(),
