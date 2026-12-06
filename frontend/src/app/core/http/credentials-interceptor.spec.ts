@@ -14,9 +14,9 @@ describe('credentialsInterceptor', () => {
     });
     const http = TestBed.inject(HttpTestingController);
 
-    TestBed.inject(HttpClient).get('/api/health').subscribe();
+    TestBed.inject(HttpClient).get('api/health').subscribe();
 
-    const req = http.expectOne('/api/health');
+    const req = http.expectOne('api/health');
     expect(req.request.withCredentials).toBe(true);
     req.flush({});
     http.verify();
