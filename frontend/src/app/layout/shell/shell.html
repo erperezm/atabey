@@ -1,0 +1,49 @@
+<header class="topbar">
+  <p-button
+    class="menu-toggle"
+    icon="pi pi-bars"
+    severity="secondary"
+    [text]="true"
+    [attr.aria-label]="'layout.menu.toggle' | transloco"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="side-menu"
+    (onClick)="toggleMenu()"
+  />
+  <span class="brand">{{ 'app.brand' | transloco }}</span>
+  <app-language-switcher class="language" />
+</header>
+
+<div class="body">
+  <nav
+    id="side-menu"
+    class="side-menu"
+    [class.open]="menuOpen()"
+    [attr.aria-label]="'layout.menu.ariaLabel' | transloco"
+  >
+    <ul>
+      @for (item of menu; track item.route) {
+        <li>
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+            (click)="closeMenu()"
+          >
+            <i [class]="item.icon" aria-hidden="true"></i>
+            <span>{{ item.labelKey | transloco }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (menuOpen()) {
+    <div class="backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+  }
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<p-toast position="top-right" />
