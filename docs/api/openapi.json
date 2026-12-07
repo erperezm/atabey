@@ -257,6 +257,40 @@
         }
       }
     },
+    "/install/scheduler": {
+      "post": {
+        "operationId": "install.scheduler",
+        "summary": "Whether the cron job runs, and the line to create it. Asked after installing",
+        "tags": ["Install"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "last_run_at": {
+                      "type": ["string", "null"]
+                    },
+                    "healthy": {
+                      "type": "boolean"
+                    },
+                    "every_minute": {
+                      "type": ["boolean", "null"]
+                    },
+                    "cron_command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["last_run_at", "healthy", "every_minute", "cron_command"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/install/update": {
       "post": {
         "operationId": "install.update",
