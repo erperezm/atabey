@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Scope;
  * Restricts every query of a project-scoped model to the current project (ADR 0007).
  *
  * With no current project the query matches nothing (fail closed).
+ *
+ * @implements Scope<Model>
  */
 class ProjectScope implements Scope
 {

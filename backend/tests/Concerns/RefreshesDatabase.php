@@ -13,6 +13,9 @@ trait RefreshesDatabase
 {
     use RefreshDatabase;
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function migrateFreshUsing()
     {
         return [

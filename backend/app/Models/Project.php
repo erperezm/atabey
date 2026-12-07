@@ -25,7 +25,7 @@ class Project extends Model
     /** Role of the user in this project, or null when they are not a member. */
     public function roleOf(User $user): ?ProjectRole
     {
-        $role = $this->members()->whereKey($user->getKey())->first()?->pivot->role;
+        $role = $this->members()->whereKey($user->getKey())->value('project_user.role');
 
         return $role === null ? null : ProjectRole::from($role);
     }
