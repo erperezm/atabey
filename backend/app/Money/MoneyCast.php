@@ -20,7 +20,7 @@ use InvalidArgumentException;
  * Saving a Money with more decimals than the column keeps throws, so nothing is rounded behind
  * your back: call `->rounded()` first.
  *
- * @implements CastsAttributes<Money, Money>
+ * @implements CastsAttributes<Money, mixed>
  */
 class MoneyCast implements CastsAttributes
 {

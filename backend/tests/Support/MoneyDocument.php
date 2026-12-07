@@ -2,11 +2,21 @@
 
 namespace Tests\Support;
 
+use App\Money\Money;
 use App\Money\MoneyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** Test-only model that stores amounts through {@see MoneyCast}. */
+/**
+ * Test-only model that stores amounts through {@see MoneyCast}.
+ *
+ * @property int $id
+ * @property string $currency
+ * @property string $exchange_rate
+ * @property string $quantity
+ * @property Money $total
+ * @property Money $unit_price
+ */
 #[Fillable(['total', 'unit_price', 'quantity', 'exchange_rate', 'discount_rate'])]
 class MoneyDocument extends Model
 {
