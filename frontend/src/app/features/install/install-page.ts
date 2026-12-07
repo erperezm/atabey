@@ -14,7 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { Observable } from 'rxjs';
 
-import { InstallApi, InstallStatus, Requirements } from './install-api';
+import { InstallApi, InstallStatus, Requirements, SchedulerStatus } from './install-api';
 
 /** Screens of the wizard, in order. */
 type Step = 'token' | 'requirements' | 'database' | 'admin' | 'done';
@@ -46,6 +46,7 @@ export class InstallPage implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly requirements = signal<Requirements | null>(null);
   protected readonly databaseOk = signal(false);
+  protected readonly scheduler = signal<SchedulerStatus | null>(null);
   protected readonly updated = signal<{ from: string | null; to: string } | null>(null);
   protected readonly stepOrder: readonly Step[] = ['token', 'requirements', 'database', 'admin'];
 
@@ -125,7 +126,17 @@ export class InstallPage implements OnInit {
         locale,
         admin: { name, email, password },
       }),
-      () => this.step.set('done'),
+      () => {
+        this.step.set('done');
+        this.checkScheduler();
+      },
+    );
+  }
+
+  /** Asks whether the cron job runs yet; shown on the last screen, and again on demand. */
+  protected checkScheduler(): void {
+    this.run(this.api.scheduler(this.tokenForm.controls.token.value), (status) =>
+      this.scheduler.set(status),
     );
   }
 
