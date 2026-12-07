@@ -12,6 +12,8 @@ interface ProjectInfo {
   id: number;
   name: string;
   role: 'viewer' | 'operator' | 'admin';
+  /** What the user may do here (ATB-2.4), e.g. `members.manage`. */
+  permissions: string[];
 }
 
 /**
@@ -32,7 +34,7 @@ interface ProjectInfo {
           'projectHome.role' | transloco: { role: ('members.roles.' + current.role | transloco) }
         }}
       </p>
-      @if (current.role === 'admin' || isPlatformAdmin()) {
+      @if (current.permissions.includes('members.manage') || isPlatformAdmin()) {
         <p>
           <a [routerLink]="['/projects', current.id, 'members']">{{
             'projects.members' | transloco

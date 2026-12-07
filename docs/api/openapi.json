@@ -721,7 +721,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "integer"
                     },
                     "name": {
                       "type": "string"
@@ -729,9 +729,14 @@
                     "role": {
                       "type": ["string", "null"],
                       "enum": ["viewer", "operator", "admin", null]
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "description": "What this user may do here: the UI hides what is not allowed (the API enforces it).",
+                      "items": {}
                     }
                   },
-                  "required": ["id", "name", "role"]
+                  "required": ["id", "name", "role", "permissions"]
                 }
               }
             }

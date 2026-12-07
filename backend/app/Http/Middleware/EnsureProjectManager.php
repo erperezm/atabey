@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Projects\ProjectRole;
 use Closure;
 use Illuminate\Http\Request;
+use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,6 +32,9 @@ class EnsureProjectManager
         abort_if($project->isArchived() && ! $request->isMethodSafe(), 423);
 
         $request->route()->setParameter('project', $project);
+        app(PermissionRegistrar::class)->setPermissionsTeamId($project->getKey());
+        // The user object caches its roles; drop them so they are read for this project.
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);
     }

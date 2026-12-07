@@ -13,6 +13,8 @@ use Illuminate\Validation\ValidationException;
  */
 class Members
 {
+    public function __construct(private readonly PermissionSync $permissions) {}
+
     /**
      * The members of a project, by name.
      *
@@ -59,6 +61,7 @@ class Members
         }
 
         $project->members()->attach($user, ['role' => $role->value]);
+        $this->permissions->member($project, $user, $role);
     }
 
     /**
@@ -74,6 +77,7 @@ class Members
         }
 
         $project->members()->updateExistingPivot($user->getKey(), ['role' => $role->value]);
+        $this->permissions->member($project, $user, $role);
     }
 
     private function adminCount(Project $project): int

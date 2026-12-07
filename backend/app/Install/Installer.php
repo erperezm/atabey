@@ -141,6 +141,8 @@ class Installer
 
         try {
             Artisan::call('migrate', ['--force' => true]);
+            // A release may add permissions: bring every project's roles up to date (ATB-2.4).
+            Artisan::call('atabey:sync-permissions');
             $this->cacheConfig();
             $this->record->write($this->version(), $this->token->fingerprint());
         } catch (Throwable $e) {

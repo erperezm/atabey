@@ -43,7 +43,7 @@ Who may manage members: the platform admin (even without a membership, because c
 
 Rules: nobody is added twice (422 on `email`); a project always keeps at least one admin, so the last one cannot be demoted (422 on `role`). New users get a first password from the admin and can change it from their profile (ATB-1.3). Removing a member and deactivating users is ATB-2.5.
 
-**Pending:** the audit entry for each assignment or change waits for the audit log (ATB-9.3), and the fine permissions of each role for ATB-2.4.
+**Pending:** the audit entry for each assignment or change waits for the audit log (ATB-9.3).
 
 Angular: `/projects/:id/members` (list, change role, add member), linked from the projects list for the platform admin. Project admins reach it from the project selector when ATB-2.3 lands. Tests: `ProjectMembersTest`, the specs next to each file and `e2e/members.e2e.ts`.
 
@@ -57,3 +57,26 @@ Everything a project owns lives under `/projects/:id` in the Angular app, so **t
 - Opening a project tells the server (`GET /api/projects/{id}` stores `last_project_id`), so the next sign-in opens it.
 
 Tests: the specs of `ActiveProject`, `homeRedirectGuard`, `ProjectSelector` and `ProjectHomePage`, and `e2e/active-project.e2e.ts`.
+
+## Role permissions (ATB-2.4)
+
+Each role is limited to its own actions, **enforced on the server**; the screens only hide what the user could not use.
+
+**Catalog** (`App\Projects\Permissions`). Every module in `config('atabey.modules')` gets the actions below, plus a few fine-grained permissions. Roles are cumulative: an operator also holds everything a viewer does.
+
+| Permission                                                         | Lowest role |
+| ------------------------------------------------------------------ | ----------- |
+| `<module>.view`                                                    | Viewer      |
+| `<module>.create`, `.update`, `.void`                              | Operator    |
+| `<module>.delete`, `.correct` (confirmed documents, ATB-9.5)       | Admin       |
+| `cost.view`, `discount.give`                                       | Operator    |
+| `stats.sales.view`, `stats.purchases.view`, `stats.inventory.view` | Viewer      |
+| `stats.finance.view`, `members.manage`                             | Admin       |
+
+**How it is stored.** `project_user.role` stays the source of truth. `PermissionSync` derives the spatie/laravel-permission tables (teams = project) from it: when a project is created, and whenever `Members` adds someone or changes a role. It is idempotent; `php artisan atabey:sync-permissions` rebuilds everything and runs on every update (`Installer::update`). The derived tables are left out of project backups (`ProjectDump::SKIPPED`), since they are rebuilt from the memberships.
+
+**Using it.** Protect a route with `can:<permission>` after `project.member` (which selects the project's team), or authorize in a Policy with `$user->can('products.update')`. A new module only has to be added to `config('atabey.modules')` and run `atabey:sync-permissions`. Rules that depend on who owns the record (an operator edits only their own drafts, ATB-9.5) belong in each module's Policy.
+
+`GET /api/projects/{project}` returns `permissions` for the caller. Angular: `ProjectPermissions` (`core/projects`) loads them for the active project and forgets them on a switch; `*appCan="'products.delete'"` shows an element only when granted.
+
+Tests: `PermissionsTest` (catalog, role × permission matrix over HTTP, same user in two projects, role change, sync, backup), and the specs of `ProjectPermissions` and `CanDirective`. The matrix of every role × every action of each module is extended as the modules arrive.

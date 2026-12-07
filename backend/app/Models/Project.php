@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Money\Currency;
+use App\Projects\PermissionSync;
 use App\Projects\ProjectRole;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,6 +30,12 @@ class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        // A new project gets its three roles with their permissions (ATB-2.4).
+        static::created(fn (Project $project) => app(PermissionSync::class)->project($project));
+    }
 
     /**
      * @return array<string, string>
