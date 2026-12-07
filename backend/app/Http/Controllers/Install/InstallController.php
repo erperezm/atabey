@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Install\DatabaseRequest;
 use App\Http\Requests\Install\InstallRequest;
 use App\Install\Installer;
+use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -40,6 +41,12 @@ class InstallController extends Controller
         );
 
         return response()->json($result, 201);
+    }
+
+    /** Whether the cron job runs, and the line to create it. Asked after installing. */
+    public function scheduler(SchedulerHeartbeat $heartbeat): JsonResponse
+    {
+        return response()->json($heartbeat->status());
     }
 
     public function update(): JsonResponse

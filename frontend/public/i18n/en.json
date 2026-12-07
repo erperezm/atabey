@@ -90,6 +90,15 @@
       "run": "Update now",
       "done": "Update complete",
       "doneBody": "Atabey is now at version {{ to }}."
+    },
+    "cron": {
+      "title": "Last step: the scheduled task",
+      "body": "Atabey needs one cron job that runs every minute. In cPanel, open Cron Jobs, choose “Once Per Minute” and paste this command. If your hosting shows another PHP path, use that one. Then check that it works.",
+      "check": "Check now",
+      "working": "The scheduled task is running every minute.",
+      "waiting": "It has not run yet. It can take up to two minutes after you save the cron job.",
+      "stopped": "It ran before but not in the last minutes. Check the cron job in cPanel.",
+      "tooSlow": "It runs, but less often than every minute. Your hosting plan may not allow one-minute cron jobs; ask the hosting provider."
     }
   },
   "admin": {

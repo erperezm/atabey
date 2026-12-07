@@ -146,6 +146,61 @@ describe('InstallPage', () => {
     fixture.detectChanges();
 
     expect(text()).toContain('Atabey is installed');
+
+    // The last screen asks whether the cron job runs yet, and shows the line to create it.
+    const scheduler = http.expectOne('api/install/scheduler');
+    expect(scheduler.request.headers.get('X-Install-Token')).toBe('a-secret');
+    scheduler.flush({
+      last_run_at: null,
+      healthy: false,
+      every_minute: null,
+      cron_command: '* * * * * cd /core && php artisan schedule:run',
+    });
+    fixture.detectChanges();
+
+    expect(text()).toContain('* * * * * cd /core && php artisan schedule:run');
+    expect(text()).toContain('It has not run yet');
+  });
+
+  it.each([
+    [
+      { last_run_at: '2026-12-07T10:00:00-04:00', healthy: true, every_minute: true },
+      'every minute.',
+    ],
+    [
+      { last_run_at: '2026-12-07T10:00:00-04:00', healthy: true, every_minute: false },
+      'less often',
+    ],
+    [
+      { last_run_at: '2026-12-07T10:00:00-04:00', healthy: false, every_minute: null },
+      'not in the last minutes',
+    ],
+  ])('explains the scheduler state %j', (state, message) => {
+    open('ready_to_install');
+    type('#token', 'a-secret');
+    click('Continue');
+    http.expectOne('api/install/requirements').flush(okChecks);
+    fixture.detectChanges();
+    click('Continue');
+    type('#db-name', 'atabey');
+    type('#db-user', 'atabey');
+    click('Test connection');
+    http.expectOne('api/install/database').flush({ server_version: '10.11' });
+    fixture.detectChanges();
+    click('Continue');
+    type('#admin-name', 'Ernie');
+    type('#admin-email', 'admin@example.com');
+    type('#admin-pass', 'a-strong-pass-1');
+    click('Install');
+    http.expectOne('api/install').flush({ version: '0.2.0' });
+    http.expectOne('api/install/scheduler').flush({ ...state, cron_command: '* * * * * x' });
+    fixture.detectChanges();
+
+    click('Check now');
+    http.expectOne('api/install/scheduler').flush({ ...state, cron_command: '* * * * * x' });
+    fixture.detectChanges();
+
+    expect(text()).toContain(message);
   });
 
   it('blocks the next step while a requirement fails', () => {

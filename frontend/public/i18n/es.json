@@ -90,6 +90,15 @@
       "run": "Actualizar ahora",
       "done": "Actualización completa",
       "doneBody": "Atabey está ahora en la versión {{ to }}."
+    },
+    "cron": {
+      "title": "Último paso: la tarea programada",
+      "body": "Atabey necesita un cron que se ejecute cada minuto. En cPanel abre Cron Jobs, elige «Once Per Minute» y pega este comando. Si tu hosting muestra otra ruta de PHP, usa esa. Luego comprueba que funciona.",
+      "check": "Comprobar ahora",
+      "working": "La tarea programada se ejecuta cada minuto.",
+      "waiting": "Todavía no se ha ejecutado. Puede tardar hasta dos minutos tras guardar el cron.",
+      "stopped": "Se ejecutó antes, pero no en los últimos minutos. Revisa el cron en cPanel.",
+      "tooSlow": "Se ejecuta, pero con menos frecuencia que cada minuto. Puede que tu plan de hosting no permita crons de un minuto; consulta con el proveedor."
     }
   },
   "admin": {
