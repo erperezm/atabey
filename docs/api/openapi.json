@@ -373,6 +373,88 @@
         }
       }
     },
+    "/forgot-password": {
+      "post": {
+        "operationId": "password.email",
+        "tags": ["PasswordReset"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "operationId": "password.store",
+        "tags": ["PasswordReset"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/profile": {
       "patch": {
         "operationId": "profile.update",
@@ -632,6 +714,18 @@
         "required": ["host", "port", "database", "username", "password"],
         "title": "DatabaseRequest"
       },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "description": "The email a person types on \"forgot your password\" (ATB-1.4).",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": ["email"],
+        "title": "ForgotPasswordRequest"
+      },
       "InstallRequest": {
         "type": "object",
         "description": "Data typed in the installer wizard. The token was already checked by the middleware.",
@@ -708,6 +802,27 @@
         },
         "required": ["email", "password"],
         "title": "LoginRequest"
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "description": "The link's token and email plus the new password, typed twice (ATB-1.4).",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          },
+          "password_confirmation": {
+            "type": "string"
+          }
+        },
+        "required": ["token", "email", "password", "password_confirmation"],
+        "title": "ResetPasswordRequest"
       },
       "UpdateProfileRequest": {
         "type": "object",
