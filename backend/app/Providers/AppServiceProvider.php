@@ -6,6 +6,10 @@ use App\Install\InstallerToken;
 use App\Install\InstallRecord;
 use App\Projects\CurrentProject;
 use App\Scheduling\SchedulerHeartbeat;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +33,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->configureRateLimiting();
+        $this->configureTrustedProxies();
+    }
+
+    /** The limit applied to every API route: per signed-in user, or per IP address when signed out. */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) config('atabey.security.api_rate_limit'))
+            ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+    }
+
+    /** Believe the forwarded protocol and address only from proxies the administrator listed. */
+    private function configureTrustedProxies(): void
+    {
+        $proxies = config('atabey.security.trusted_proxies');
+
+        if (is_string($proxies) && $proxies !== '') {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     }
 }
