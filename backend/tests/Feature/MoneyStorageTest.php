@@ -83,7 +83,7 @@ class MoneyStorageTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $document = new MoneyDocument;
-        $document->total = '10.00';
+        $document->setAttribute('total', '10.00');
     }
 
     public function test_the_stored_value_does_not_drift_through_float_conversion(): void
