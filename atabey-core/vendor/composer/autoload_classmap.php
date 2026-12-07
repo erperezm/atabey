@@ -8,6 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'AllowDynamicProperties' => $vendorDir . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
     'App\\Backup\\ProjectDump' => $baseDir . '/app/Backup/ProjectDump.php',
+    'App\\Http\\Controllers\\Auth\\SessionController' => $baseDir . '/app/Http/Controllers/Auth/SessionController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\ErrorLogController' => $baseDir . '/app/Http/Controllers/ErrorLogController.php',
     'App\\Http\\Controllers\\HealthController' => $baseDir . '/app/Http/Controllers/HealthController.php',
@@ -20,8 +21,10 @@ return array(
     'App\\Http\\Middleware\\EnsureProjectMember' => $baseDir . '/app/Http/Middleware/EnsureProjectMember.php',
     'App\\Http\\Middleware\\RequireInstallerToken' => $baseDir . '/app/Http/Middleware/RequireInstallerToken.php',
     'App\\Http\\Middleware\\SetLocaleFromRequest' => $baseDir . '/app/Http/Middleware/SetLocaleFromRequest.php',
+    'App\\Http\\Requests\\Auth\\LoginRequest' => $baseDir . '/app/Http/Requests/Auth/LoginRequest.php',
     'App\\Http\\Requests\\Install\\DatabaseRequest' => $baseDir . '/app/Http/Requests/Install/DatabaseRequest.php',
     'App\\Http\\Requests\\Install\\InstallRequest' => $baseDir . '/app/Http/Requests/Install/InstallRequest.php',
+    'App\\Http\\Resources\\UserResource' => $baseDir . '/app/Http/Resources/UserResource.php',
     'App\\Install\\DatabaseSettings' => $baseDir . '/app/Install/DatabaseSettings.php',
     'App\\Install\\EnvFile' => $baseDir . '/app/Install/EnvFile.php',
     'App\\Install\\InstallRecord' => $baseDir . '/app/Install/InstallRecord.php',

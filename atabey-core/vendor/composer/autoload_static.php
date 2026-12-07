@@ -517,6 +517,7 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
     public static $classMap = array (
         'AllowDynamicProperties' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
         'App\\Backup\\ProjectDump' => __DIR__ . '/../..' . '/app/Backup/ProjectDump.php',
+        'App\\Http\\Controllers\\Auth\\SessionController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/SessionController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\ErrorLogController' => __DIR__ . '/../..' . '/app/Http/Controllers/ErrorLogController.php',
         'App\\Http\\Controllers\\HealthController' => __DIR__ . '/../..' . '/app/Http/Controllers/HealthController.php',
@@ -529,8 +530,10 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         'App\\Http\\Middleware\\EnsureProjectMember' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureProjectMember.php',
         'App\\Http\\Middleware\\RequireInstallerToken' => __DIR__ . '/../..' . '/app/Http/Middleware/RequireInstallerToken.php',
         'App\\Http\\Middleware\\SetLocaleFromRequest' => __DIR__ . '/../..' . '/app/Http/Middleware/SetLocaleFromRequest.php',
+        'App\\Http\\Requests\\Auth\\LoginRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/LoginRequest.php',
         'App\\Http\\Requests\\Install\\DatabaseRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Install/DatabaseRequest.php',
         'App\\Http\\Requests\\Install\\InstallRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Install/InstallRequest.php',
+        'App\\Http\\Resources\\UserResource' => __DIR__ . '/../..' . '/app/Http/Resources/UserResource.php',
         'App\\Install\\DatabaseSettings' => __DIR__ . '/../..' . '/app/Install/DatabaseSettings.php',
         'App\\Install\\EnvFile' => __DIR__ . '/../..' . '/app/Install/EnvFile.php',
         'App\\Install\\InstallRecord' => __DIR__ . '/../..' . '/app/Install/InstallRecord.php',
