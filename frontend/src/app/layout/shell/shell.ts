@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 
 import { Session } from '../../core/auth/session';
+import { Language } from '../../core/i18n/language';
+import { isLang } from '../../core/i18n/i18n.config';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 
 /** One entry of the side menu. */
@@ -40,6 +49,7 @@ export class Shell {
 
   private readonly allItems: readonly MenuItem[] = [
     { labelKey: 'layout.menu.home', icon: 'pi pi-home', route: '/' },
+    { labelKey: 'layout.menu.profile', icon: 'pi pi-user', route: '/profile' },
     {
       labelKey: 'layout.menu.errorLog',
       icon: 'pi pi-exclamation-triangle',
@@ -48,7 +58,19 @@ export class Shell {
     },
   ];
 
+  private readonly language = inject(Language);
+
   protected readonly user = this.session.user;
+
+  constructor() {
+    // The language saved in the profile follows the person to any device (ATB-1.2).
+    effect(() => {
+      const saved = this.user()?.language;
+      if (isLang(saved) && saved !== this.language.current()) {
+        this.language.use(saved);
+      }
+    });
+  }
 
   /** The entries this user may see. */
   protected readonly menu = computed(() =>

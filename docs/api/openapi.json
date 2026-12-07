@@ -346,6 +346,39 @@
         }
       }
     },
+    "/profile": {
+      "patch": {
+        "operationId": "profile.update",
+        "tags": ["Profile"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`UserResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}": {
       "get": {
         "operationId": "projects.show",
@@ -632,6 +665,21 @@
         "required": ["email", "password"],
         "title": "LoginRequest"
       },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "description": "What a user may change about their own profile: display name and interface language\n(ATB-1.2). Email, roles and activation are not here on purpose.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "language": {
+            "type": "string",
+            "enum": ["en", "es"]
+          }
+        },
+        "title": "UpdateProfileRequest"
+      },
       "UserResource": {
         "type": "object",
         "properties": {
@@ -643,6 +691,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "language": {
+            "type": ["string", "null"]
           },
           "is_platform_admin": {
             "type": "boolean"
@@ -669,7 +720,15 @@
             }
           }
         },
-        "required": ["id", "name", "email", "is_platform_admin", "last_project_id", "projects"],
+        "required": [
+          "id",
+          "name",
+          "email",
+          "language",
+          "is_platform_admin",
+          "last_project_id",
+          "projects"
+        ],
         "title": "UserResource"
       }
     },

@@ -25,6 +25,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'language' => $this->language,
             'is_platform_admin' => $this->is_platform_admin,
             'last_project_id' => $this->last_project_id,
             'projects' => $this->memberships(),

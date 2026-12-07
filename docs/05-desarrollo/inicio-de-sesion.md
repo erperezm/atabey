@@ -1,4 +1,4 @@
-# Signing in and out
+# Signing in, profile and language
 
 Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a session cookie, and the app never stores a token or a password.
 
@@ -22,3 +22,10 @@ Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a ses
 - `core/auth/session.ts` mirrors who is signed in; `core/auth/guards.ts` has `authGuard`, `guestGuard` and `platformAdminGuard`.
 - A 401 on a request made while signed in sends the person to `/login?returnUrl=…`. Only same-site paths are accepted as `returnUrl`.
 - Tests: `backend/tests/Feature/Auth/LoginTest.php`, the Vitest specs next to each file, and `frontend/e2e/login.e2e.ts`.
+
+## Profile and language (ATB-1.2)
+
+- `PATCH /api/profile` changes the signed-in user's own `name` and `language` (`en` or `es`, from `config('atabey.locales')`). Only the fields sent change. Email, activation and the platform admin flag cannot be changed here. It answers the same `UserResource`, which now includes `language` (null until the user picks one).
+- The language is stored in `users.language`, so it follows the person to any device. When it is null the app keeps following the browser.
+- Angular: the `/profile` screen ("My profile") edits both; the top bar language switch also saves the choice when someone is signed in. `Shell` applies the saved language whenever the signed-in user changes.
+- Tests: `backend/tests/Feature/Auth/ProfileTest.php`, `profile-page.spec.ts`, the switcher and shell specs, and `frontend/e2e/profile.e2e.ts`.

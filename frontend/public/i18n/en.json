@@ -8,7 +8,8 @@
       "toggle": "Toggle menu",
       "ariaLabel": "Main",
       "home": "Home",
-      "errorLog": "Error log"
+      "errorLog": "Error log",
+      "profile": "Profile"
     },
     "language": {
       "label": "Language",
@@ -121,5 +122,14 @@
     "password": "Password",
     "submit": "Sign in",
     "error": "We could not sign you in. Check your details and try again."
+  },
+  "profile": {
+    "title": "My profile",
+    "name": "Name",
+    "email": "Email",
+    "language": "Language",
+    "save": "Save",
+    "saved": "Your profile was saved.",
+    "error": "We could not save your profile. Try again."
   }
 }
