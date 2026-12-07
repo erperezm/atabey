@@ -38,6 +38,9 @@ class ApiDocumentationTest extends TestCase
 
     public function test_the_pages_are_closed_outside_the_local_environment(): void
     {
+        // The pages use the web middleware, which needs an application key (CI has no .env).
+        config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+
         $this->get('/api/docs')->assertForbidden();
         $this->get('/api/docs.json')->assertForbidden();
     }
