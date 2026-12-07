@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ErrorLogController;
@@ -23,23 +24,24 @@ Route::get('/health', HealthController::class)->name('health');
 
 // Installation-level routes: only the platform administrator.
 Route::prefix('admin')
-    ->middleware(['auth:sanctum', 'platform.admin'])
+    ->middleware(['session.password', 'auth:sanctum', 'platform.admin'])
     ->group(function (): void {
         Route::get('/error-log', ErrorLogController::class)->name('admin.error-log');
     });
 
 Route::post('/login', [SessionController::class, 'store'])->name('login');
 
-Route::middleware('auth:sanctum')->group(function (): void {
+Route::middleware(['session.password', 'auth:sanctum'])->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/user', [SessionController::class, 'show'])->name('user');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
 
 // Everything a project owns lives under /api/projects/{project}: the middleware lets members in
 // and sets the current project, which the models use to filter and stamp project_id (ADR 0007).
 Route::prefix('projects/{project}')
-    ->middleware(['auth:sanctum', 'project.member'])
+    ->middleware(['session.password', 'auth:sanctum', 'project.member'])
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

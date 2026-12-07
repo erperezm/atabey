@@ -131,5 +131,16 @@
     "save": "Save",
     "saved": "Your profile was saved.",
     "error": "We could not save your profile. Try again."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "hint": "At least {{ min }} characters. Your other sessions will be signed out.",
+    "confirmation": "Repeat the new password",
+    "submit": "Change password",
+    "mismatch": "The two new passwords are not the same.",
+    "changed": "Your password was changed.",
+    "error": "We could not change your password. Try again."
   }
 }

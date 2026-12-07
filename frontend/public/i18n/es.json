@@ -131,5 +131,16 @@
     "save": "Guardar",
     "saved": "Tu perfil se guardó.",
     "error": "No pudimos guardar tu perfil. Inténtalo de nuevo."
+  },
+  "password": {
+    "title": "Cambiar contraseña",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "hint": "Al menos {{ min }} caracteres. Se cerrarán tus otras sesiones.",
+    "confirmation": "Repite la nueva contraseña",
+    "submit": "Cambiar contraseña",
+    "mismatch": "Las dos contraseñas nuevas no coinciden.",
+    "changed": "Tu contraseña se cambió.",
+    "error": "No pudimos cambiar tu contraseña. Inténtalo de nuevo."
   }
 }

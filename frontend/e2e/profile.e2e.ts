@@ -42,3 +42,46 @@ test.describe('profile and language', () => {
     await expect(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
   });
 });
+
+test.describe('change password', () => {
+  test('sends the current and the new password', async ({ page }) => {
+    let body: unknown;
+    await page.route('**/api/user', (route) => route.fulfill({ json: user }));
+    await page.route('**/api/profile/password', (route) => {
+      body = route.request().postDataJSON();
+      return route.fulfill({ status: 204 });
+    });
+    await page.goto('/profile');
+
+    await page.getByLabel('Current password').fill('old-password-1');
+    await page.getByLabel('New password', { exact: true }).fill('new-password-2');
+    await page.getByLabel('Repeat the new password').fill('new-password-2');
+    await page.getByRole('button', { name: 'Change password' }).click();
+
+    await expect(page.getByText('Your password was changed.')).toBeVisible();
+    expect(body).toEqual({
+      current_password: 'old-password-1',
+      password: 'new-password-2',
+      password_confirmation: 'new-password-2',
+    });
+    await expect(page.getByLabel('New password', { exact: true })).toHaveValue('');
+  });
+
+  test('shows the server message when the current password is wrong', async ({ page }) => {
+    await page.route('**/api/user', (route) => route.fulfill({ json: user }));
+    await page.route('**/api/profile/password', (route) =>
+      route.fulfill({
+        status: 422,
+        json: { errors: { current_password: ['The password is incorrect.'] } },
+      }),
+    );
+    await page.goto('/profile');
+
+    await page.getByLabel('Current password').fill('nope-nope-1');
+    await page.getByLabel('New password', { exact: true }).fill('new-password-2');
+    await page.getByLabel('Repeat the new password').fill('new-password-2');
+    await page.getByRole('button', { name: 'Change password' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('The password is incorrect.');
+  });
+});

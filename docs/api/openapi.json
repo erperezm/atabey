@@ -346,6 +346,33 @@
         }
       }
     },
+    "/profile/password": {
+      "put": {
+        "operationId": "profile.password",
+        "tags": ["Password"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/profile": {
       "patch": {
         "operationId": "profile.update",
@@ -559,6 +586,23 @@
   },
   "components": {
     "schemas": {
+      "ChangePasswordRequest": {
+        "type": "object",
+        "description": "Current password plus the new one, typed twice (ATB-1.3). The new password needs at least\n8 characters and must differ from the current one.",
+        "properties": {
+          "current_password": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "password_confirmation": {
+            "type": "string"
+          }
+        },
+        "required": ["current_password", "password", "password_confirmation"],
+        "title": "ChangePasswordRequest"
+      },
       "DatabaseRequest": {
         "type": "object",
         "description": "Connection data typed in the wizard, to test it before installing.",

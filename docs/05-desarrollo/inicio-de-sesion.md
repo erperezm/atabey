@@ -29,3 +29,10 @@ Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a ses
 - The language is stored in `users.language`, so it follows the person to any device. When it is null the app keeps following the browser.
 - Angular: the `/profile` screen ("My profile") edits both; the top bar language switch also saves the choice when someone is signed in. `Shell` applies the saved language whenever the signed-in user changes.
 - Tests: `backend/tests/Feature/Auth/ProfileTest.php`, `profile-page.spec.ts`, the switcher and shell specs, and `frontend/e2e/profile.e2e.ts`.
+
+## Change password (ATB-1.3)
+
+- `PUT /api/profile/password` with `current_password`, `password` and `password_confirmation`. The current password must be right, the new one needs at least 8 characters, must match its confirmation and must differ from the current one. Answers 204.
+- **Other sessions end.** The new hash is recorded in the session that made the change, and the `session.password` middleware (`EndSessionsWithOldPassword`, Laravel's `AuthenticateSession` pinned to the `web` guard) signs out every other session of that user still carrying the old hash. It runs on every authenticated API route. Sessions are stored in the database in production, so this works across devices.
+- Spanish validation messages live in `backend/lang/es/validation.php`; a rule missing there falls back to English, so add it when a new rule is used.
+- Angular: the "Change password" section of `/profile` (`PasswordForm`). Tests: `PasswordTest`, `password-form.spec.ts`, `session.spec.ts` and `e2e/profile.e2e.ts`.

@@ -1,0 +1,35 @@
+<?php
+
+/*
+ | Spanish validation messages for the rules the app uses. Any rule missing here falls back to
+ | English until it is added. Messages the Angular app shows come from here.
+ */
+return [
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña es incorrecta.',
+    'different' => ':attribute y :other deben ser diferentes.',
+    'email' => ':attribute debe ser un correo electrónico válido.',
+    'in' => 'El valor de :attribute no es válido.',
+    'max' => [
+        'string' => ':attribute no puede tener más de :max caracteres.',
+    ],
+    'min' => [
+        'string' => ':attribute debe tener al menos :min caracteres.',
+    ],
+    'password' => [
+        'letters' => ':attribute debe contener al menos una letra.',
+        'mixed' => ':attribute debe contener mayúsculas y minúsculas.',
+        'numbers' => ':attribute debe contener al menos un número.',
+        'symbols' => ':attribute debe contener al menos un símbolo.',
+    ],
+    'required' => 'El campo :attribute es obligatorio.',
+    'string' => ':attribute debe ser texto.',
+
+    'attributes' => [
+        'current_password' => 'la contraseña actual',
+        'email' => 'el correo',
+        'language' => 'el idioma',
+        'name' => 'el nombre',
+        'password' => 'la contraseña',
+    ],
+];
