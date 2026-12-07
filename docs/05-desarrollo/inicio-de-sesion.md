@@ -36,3 +36,11 @@ Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a ses
 - **Other sessions end.** The new hash is recorded in the session that made the change, and the `session.password` middleware (`EndSessionsWithOldPassword`, Laravel's `AuthenticateSession` pinned to the `web` guard) signs out every other session of that user still carrying the old hash. It runs on every authenticated API route. Sessions are stored in the database in production, so this works across devices.
 - Spanish validation messages live in `backend/lang/es/validation.php`; a rule missing there falls back to English, so add it when a new rule is used.
 - Angular: the "Change password" section of `/profile` (`PasswordForm`). Tests: `PasswordTest`, `password-form.spec.ts`, `session.spec.ts` and `e2e/profile.e2e.ts`.
+
+## Password reset by email (ATB-1.4)
+
+- `POST /api/forgot-password` with `email` always answers 204, whether or not the email belongs to a user, so it cannot be used to find out who has an account. Deactivated users get no link. Limited to 5 requests per minute per address.
+- The email holds a link to `<APP_URL>/reset-password?token=…&email=…`. It works once and expires after 60 minutes (`auth.passwords.users.expire`). The text is sent in the language of the request (`backend/lang/{en,es}/mail.php`).
+- `POST /api/reset-password` with `token`, `email`, `password` and `password_confirmation` (at least 8 characters). A wrong, used or expired token answers 422 on `email`. A successful reset changes the remember token and password hash, so every session still open ends.
+- **Needs outgoing email.** Put the cPanel SMTP account in the core's `.env`: `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME` (`smtps` for port 465, empty for 587 with STARTTLS) and `MAIL_FROM_ADDRESS`. `APP_URL` must be the public address of the app, because the link is built from it. With the default `MAIL_MAILER=log` emails are only written to the log.
+- Angular: "Forgot your password?" on the sign-in screen, `/forgot-password` and `/reset-password`. Tests: `PasswordResetTest`, the page and service specs, and `e2e/password-reset.e2e.ts`.
