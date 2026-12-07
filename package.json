@@ -5,7 +5,7 @@
   "description": "Atabey Project Manager monorepo tooling: commit validation and releases",
   "scripts": {
     "prepare": "husky",
-    "test:tooling": "node --test tools/*.test.mjs",
+    "test:tooling": "node --test tools/*.test.mjs tools/deploy/*.test.mjs",
     "release": "commit-and-tag-version",
     "release:dry-run": "commit-and-tag-version --dry-run",
     "package": "node tools/package/build-package.mjs",

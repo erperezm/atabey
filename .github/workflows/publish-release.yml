@@ -1,0 +1,152 @@
+name: Publish release branch
+
+# Prepares what cPanel's Git Version Control deploys. Manual only: Actions tab > "Publish release
+# branch" > Run workflow.
+#
+# It writes to the branch "release", which holds the built package, a MODE file, a .cpanel.yml
+# and deploy.sh (tools/deploy). cPanel clones that branch and runs .cpanel.yml, which copies:
+#
+#   atabey-public -> /homes3/quarsec/public_html/atabey   (served by the web server)
+#   atabey-core   -> /homes3/quarsec/atabey_data          (private; never served)
+#
+# Nothing here needs SSH. See docs/06-instalacion/despliegue-cpanel-git.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: >
+          access-test only makes the server create claudeWasHere.txt in both folders (no build).
+          full builds the application and copies it.
+        type: choice
+        options:
+          - access-test
+          - full
+        default: access-test
+      base_href:
+        description: >
+          Path where the site is served (full mode). Use / when the (sub)domain points at the
+          public folder, or /atabey/ when it is served from a sub-folder of the domain.
+        required: false
+        default: /
+      auto_deploy:
+        description: >
+          Ask cPanel to update and deploy by itself after publishing. Needs the CPANEL_* secrets.
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+env:
+  PUBLIC_DIR: /homes3/quarsec/public_html/atabey
+  CORE_DIR: /homes3/quarsec/atabey_data
+
+jobs:
+  publish:
+    name: Publish the release branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.mode == 'full' }}
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        if: ${{ inputs.mode == 'full' }}
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, bcmath, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Build the package
+        if: ${{ inputs.mode == 'full' }}
+        env:
+          BASE_HREF: ${{ inputs.base_href }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm ci --prefix frontend
+          npm run package -- --base-href "$BASE_HREF" --skip-zip
+          # Point the public part at the private core.
+          file=dist/atabey-public/api/index.php
+          sed -i "s#^const ATABEY_CORE_PATH = '';#const ATABEY_CORE_PATH = '${CORE_DIR}';#" "$file"
+          grep -q "^const ATABEY_CORE_PATH = '${CORE_DIR}';" "$file"
+          # GitHub refuses files over 100 MB.
+          if [ -n "$(find dist -type f -size +90M)" ]; then
+            echo "A file in the package is too large for Git:"; find dist -type f -size +90M; exit 1
+          fi
+
+      - name: Update the release branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          src="$PWD"
+          git init -q "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          # Add a commit on top of the existing branch (never rewrite it: cPanel pulls it).
+          if git ls-remote --exit-code --heads origin release > /dev/null; then
+            git fetch -q --depth 1 origin release
+            git checkout -q -B release FETCH_HEAD
+          else
+            git checkout -q --orphan release
+          fi
+
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$src/tools/deploy/cpanel.yml" .cpanel.yml
+          cp "$src/tools/deploy/deploy.sh" deploy.sh
+          chmod +x deploy.sh
+          echo "$MODE" > MODE
+          if [ "$MODE" = "full" ]; then
+            cp -a "$src/dist/atabey-public" atabey-public
+            cp -a "$src/dist/atabey-core" atabey-core
+          fi
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The release branch is already up to date."
+          else
+            git commit -q -m "release: ${GITHUB_SHA::7} (${MODE})"
+            git push -q origin release
+            echo "Published $(git rev-parse --short HEAD) to the release branch."
+          fi
+
+      - name: Ask cPanel to deploy
+        if: ${{ inputs.auto_deploy }}
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          REPO_ROOT: /homes3/quarsec/atabey_repo
+        run: |
+          set -euo pipefail
+          if [ -z "$CPANEL_HOST" ] || [ -z "$CPANEL_USER" ] || [ -z "$CPANEL_TOKEN" ]; then
+            echo "::error::auto_deploy needs the secrets CPANEL_HOST, CPANEL_USER and CPANEL_TOKEN."
+            exit 1
+          fi
+          call() {
+            # The token goes in a header, never in the URL. The answer must report success.
+            curl -sS --fail-with-body --max-time 120 \
+              -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_TOKEN}" \
+              --data-urlencode "repository_root=${REPO_ROOT}" "$@" |
+              tee /dev/stderr | grep -q '"status":1'
+          }
+          # Pull the release branch into the cloned repository, then run .cpanel.yml.
+          call --data-urlencode "branch=release" "https://${CPANEL_HOST}:2083/execute/VersionControl/update"
+          call "https://${CPANEL_HOST}:2083/execute/VersionControlDeployment/create"
