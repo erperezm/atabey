@@ -116,6 +116,24 @@ describe('Session', () => {
     expect(session.user()?.language).toBe('es');
   });
 
+  it('changes the password with the current one and keeps the user signed in', () => {
+    session.login('ana@example.com', 'secret-pass').subscribe();
+    http.expectOne('sanctum/csrf-cookie').flush(null);
+    http.expectOne('api/login').flush(ana);
+
+    session.changePassword('secret-pass', 'another-pass-1', 'another-pass-1').subscribe();
+    const request = http.expectOne('api/profile/password');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      current_password: 'secret-pass',
+      password: 'another-pass-1',
+      password_confirmation: 'another-pass-1',
+    });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(session.user()).not.toBeNull();
+  });
+
   it('forgets the user even when the server cannot be reached on sign-out', () => {
     session.login('ana@example.com', 'secret-pass').subscribe();
     http.expectOne('sanctum/csrf-cookie').flush(null);

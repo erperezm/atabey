@@ -9,6 +9,7 @@ import { Session } from '../../core/auth/session';
 import { AVAILABLE_LANGS, DEFAULT_LANG, Lang, isLang } from '../../core/i18n/i18n.config';
 import { Language } from '../../core/i18n/language';
 import { Notifier } from '../../core/notifications/notifier';
+import { PasswordForm } from './password-form';
 
 /**
  * "My profile" (ATB-1.2): the signed-in user edits their name and chooses the language.
@@ -17,7 +18,7 @@ import { Notifier } from '../../core/notifications/notifier';
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [ReactiveFormsModule, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [ReactiveFormsModule, TranslocoPipe, ButtonModule, InputTextModule, PasswordForm],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

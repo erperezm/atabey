@@ -85,6 +85,19 @@ export class Session {
       .pipe(tap((user) => this.currentUser.set(user)));
   }
 
+  /** Changes the password (ATB-1.3). The server ends every other session; this one stays. */
+  changePassword(
+    currentPassword: string,
+    password: string,
+    passwordConfirmation: string,
+  ): Observable<void> {
+    return this.api.put<void>('profile/password', {
+      current_password: currentPassword,
+      password,
+      password_confirmation: passwordConfirmation,
+    });
+  }
+
   /** Ends the session on the server, forgets the user and goes to the sign-in screen. */
   logout(): Observable<void> {
     return this.api.post<void>('logout').pipe(

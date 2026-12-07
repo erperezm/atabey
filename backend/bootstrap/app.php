@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EndSessionsWithOldPassword;
 use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureProjectMember;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'project.member' => EnsureProjectMember::class,
             'platform.admin' => EnsurePlatformAdmin::class,
+            'session.password' => EndSessionsWithOldPassword::class,
         ]);
         // Check membership BEFORE route model binding, so a project the user cannot enter answers
         // 403 whether it exists or not (binding would answer 404 and reveal which ids exist).
