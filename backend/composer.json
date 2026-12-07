@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.4",
         "brick/math": "^1.0",
+        "dedoc/scramble": "^0.13",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0"
@@ -63,7 +64,8 @@
         ],
         "lint": "pint --test",
         "format": "pint",
-        "analyse": "phpstan analyse --memory-limit=1G"
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "docs:api": "@php artisan scramble:export"
     },
     "extra": {
         "laravel": {
