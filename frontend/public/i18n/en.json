@@ -127,7 +127,8 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "error": "We could not sign you in. Check your details and try again."
+    "error": "We could not sign you in. Check your details and try again.",
+    "forgot": "Forgot your password?"
   },
   "profile": {
     "title": "My profile",
@@ -148,6 +149,23 @@
     "mismatch": "The two new passwords are not the same.",
     "changed": "Your password was changed.",
     "error": "We could not change your password. Try again."
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "intro": "Type your email and we will send you a link to choose a new one.",
+    "submit": "Send the link",
+    "sent": "If that email has an account, a link to choose a new password is on its way. It works once and expires in 60 minutes.",
+    "error": "We could not send the link. Try again in a moment.",
+    "back": "Back to sign in"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "hint": "At least {{ min }} characters.",
+    "submit": "Save the new password",
+    "done": "Your password was changed. Sign in with the new one.",
+    "error": "We could not change your password. Ask for a new link and try again.",
+    "brokenLink": "This link is incomplete. Ask for a new one.",
+    "askAgain": "Ask for a new link"
   },
   "projects": {
     "title": "Projects",
