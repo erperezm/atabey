@@ -31,6 +31,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scheduler (ATB-0.17)
+    |--------------------------------------------------------------------------
+    |
+    | A single cron job in cPanel runs `php artisan schedule:run` every minute;
+    | the delivery queue, backups and notices hang from it. The heartbeat file
+    | tells the installer and the admin whether that job really runs.
+    |
+    */
+
+    'scheduler' => [
+        'heartbeat_path' => storage_path('app/scheduler.heartbeat'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Web installer (ATB-0.8)
     |--------------------------------------------------------------------------
     |
