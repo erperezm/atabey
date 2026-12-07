@@ -91,5 +91,16 @@
       "done": "Update complete",
       "doneBody": "Atabey is now at version {{ to }}."
     }
+  },
+  "admin": {
+    "errorLog": {
+      "title": "Error log",
+      "hint": "The latest errors of the application, newest first. They help find out why something failed.",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "empty": "No errors. All is well.",
+      "details": "Details",
+      "loadFailed": "The error log could not be loaded."
+    }
   }
 }
