@@ -33,6 +33,12 @@ class UserFactory extends Factory
         ];
     }
 
+    /** The platform administrator: creates projects and users (not tied to any project role). */
+    public function platformAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_platform_admin' => true]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */
