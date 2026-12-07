@@ -32,7 +32,9 @@ describe('ProjectHomePage', () => {
   afterEach(() => http.verify());
 
   it('shows the project name and the role of the user in it', () => {
-    http.expectOne('api/projects/1').flush({ id: 1, name: 'Cibao', role: 'operator' });
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'operator', permissions: [] });
     fixture.detectChanges();
 
     expect(root().querySelector('h1')?.textContent).toBe('Cibao');
@@ -40,14 +42,18 @@ describe('ProjectHomePage', () => {
   });
 
   it('offers the members to the admin of the project only', () => {
-    http.expectOne('api/projects/1').flush({ id: 1, name: 'Cibao', role: 'admin' });
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'admin', permissions: ['members.manage'] });
     fixture.detectChanges();
 
     expect(root().querySelector('a[href="/projects/1/members"]')).not.toBeNull();
   });
 
   it('does not offer the members to a viewer', () => {
-    http.expectOne('api/projects/1').flush({ id: 1, name: 'Cibao', role: 'viewer' });
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: [] });
     fixture.detectChanges();
 
     expect(root().querySelector('a')).toBeNull();
@@ -61,7 +67,9 @@ describe('ProjectHomePage', () => {
     expect(root().querySelector('h1')).toBeNull();
     expect(first.cancelled).toBe(true);
 
-    http.expectOne('api/projects/2').flush({ id: 2, name: 'Norte', role: 'viewer' });
+    http
+      .expectOne('api/projects/2')
+      .flush({ id: 2, name: 'Norte', role: 'viewer', permissions: [] });
     fixture.detectChanges();
     expect(root().querySelector('h1')?.textContent).toBe('Norte');
   });

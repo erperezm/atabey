@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Projects\CurrentProject;
 use Closure;
 use Illuminate\Http\Request;
+use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -40,6 +41,10 @@ class EnsureProjectMember
 
         $request->route()->setParameter('project', $project);
         $this->current->set($project);
+        // Roles and permissions are looked up in this project (spatie teams).
+        app(PermissionRegistrar::class)->setPermissionsTeamId($project->getKey());
+        // The user object caches its roles; drop them so they are read for this project.
+        $user?->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);
     }

@@ -21,7 +21,7 @@ class ProjectMembershipTest extends TestCase
 
         $this->getJson("/api/projects/{$project->id}")
             ->assertOk()
-            ->assertExactJson(['id' => $project->id, 'name' => 'Fertilizers', 'role' => 'operator']);
+            ->assertJsonPath('role', 'operator')->assertJsonPath('name', 'Fertilizers');
     }
 
     public function test_the_same_user_can_have_a_different_role_in_each_project(): void

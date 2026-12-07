@@ -1,9 +1,16 @@
 <?php
 
+use App\Projects\PermissionSync;
 use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+
+// Rebuilds the permission tables from the catalog and the memberships (ATB-2.4). Safe to repeat.
+Artisan::command('atabey:sync-permissions', function (PermissionSync $sync) {
+    $sync->all();
+    $this->info('Permissions are in sync.');
+})->purpose('Rebuild project roles and permissions from the catalog and the memberships');
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

@@ -31,6 +31,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Business modules with role permissions (ATB-2.4)
+    |--------------------------------------------------------------------------
+    |
+    | Each module story appends its name here (for example 'products'). It then gets the
+    | standard actions view, create, update, void, delete and correct as permissions
+    | `<module>.<action>`, assigned to the roles by App\Projects\Permissions. After a release
+    | adds a module, the updater rebuilds the permission tables.
+    */
+    'modules' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scheduler (ATB-0.17)
     |--------------------------------------------------------------------------
     |
