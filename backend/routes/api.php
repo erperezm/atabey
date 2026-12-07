@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,5 @@ Route::prefix('projects/{project}')
     ->middleware(['auth:sanctum', 'project.member'])
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
     });

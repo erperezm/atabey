@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureProjectMember;
 use App\Http\Middleware\SetLocaleFromRequest;
@@ -26,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         // Global (not just the api group) so that 404s for unknown URLs are translated too.
         $middleware->append(SetLocaleFromRequest::class);
+        // Production hardening (ATB-0.13): HTTPS first, then headers on whatever response comes back.
+        $middleware->prepend(EnforceHttps::class);
+        $middleware->append(AddSecurityHeaders::class);
+        // Per-user request limit for the whole API; the limiter itself is defined in AppServiceProvider.
+        $middleware->throttleApi();
         $middleware->alias([
             'project.member' => EnsureProjectMember::class,
             'platform.admin' => EnsurePlatformAdmin::class,
