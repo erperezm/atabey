@@ -190,7 +190,8 @@
     "cancel": "Cancel",
     "saved": "The project was saved.",
     "saveError": "We could not save the project. Try again.",
-    "loadError": "We could not load the projects. Try again."
+    "loadError": "We could not load the projects. Try again.",
+    "settings": "Settings"
   },
   "members": {
     "title": "Project members",
@@ -233,5 +234,36 @@
     "activate": "Reactivate",
     "loadError": "The users could not be loaded.",
     "error": "The change could not be saved."
+  },
+  "settings": {
+    "title": "Project settings",
+    "hint": "Defaults used for prices, taxes and stock in this project.",
+    "pricing": "Prices and taxes",
+    "stock": "Stock",
+    "profitMethod": "Profit method",
+    "profitMethods": {
+      "margin": "Margin (share of the price)",
+      "markup": "Markup (added to the cost)"
+    },
+    "profitHint": "A 30% margin on a cost of 70 gives a price of 100; a 30% markup gives 91.",
+    "profitPercent": "Profit percentage",
+    "itbisRate": "ITBIS rate (%)",
+    "pricesIncludeItbis": "Displayed prices include ITBIS",
+    "prorationMethod": "Default way to spread expenses",
+    "prorationMethods": {
+      "quantity": "By quantity",
+      "value": "By value",
+      "weight": "By weight",
+      "manual": "Manual"
+    },
+    "expiryDays": "Warn this many days before expiry",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "error": "The settings could not be saved.",
+    "loadError": "The settings could not be loaded.",
+    "backupTitle": "Backup",
+    "backupHint": "Download all the data of this project.",
+    "backupDownload": "Download backup",
+    "back": "Back to the project"
   }
 }

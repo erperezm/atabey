@@ -190,7 +190,8 @@
     "cancel": "Cancelar",
     "saved": "El proyecto se guardó.",
     "saveError": "No pudimos guardar el proyecto. Inténtalo de nuevo.",
-    "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo."
+    "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo.",
+    "settings": "Ajustes"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -233,5 +234,36 @@
     "activate": "Reactivar",
     "loadError": "No se pudieron cargar los usuarios.",
     "error": "No se pudo guardar el cambio."
+  },
+  "settings": {
+    "title": "Ajustes del proyecto",
+    "hint": "Valores por defecto de precios, impuestos e inventario en este proyecto.",
+    "pricing": "Precios e impuestos",
+    "stock": "Inventario",
+    "profitMethod": "Método de ganancia",
+    "profitMethods": {
+      "margin": "Margen (parte del precio)",
+      "markup": "Recargo (sobre el costo)"
+    },
+    "profitHint": "Un margen de 30 % sobre un costo de 70 da un precio de 100; un recargo de 30 % da 91.",
+    "profitPercent": "Porcentaje de ganancia",
+    "itbisRate": "Tasa de ITBIS (%)",
+    "pricesIncludeItbis": "Los precios mostrados incluyen ITBIS",
+    "prorationMethod": "Forma por defecto de repartir gastos",
+    "prorationMethods": {
+      "quantity": "Por cantidad",
+      "value": "Por valor",
+      "weight": "Por peso",
+      "manual": "Manual"
+    },
+    "expiryDays": "Avisar con estos días de anticipación al vencimiento",
+    "save": "Guardar ajustes",
+    "saved": "Ajustes guardados.",
+    "error": "No se pudieron guardar los ajustes.",
+    "loadError": "No se pudieron cargar los ajustes.",
+    "backupTitle": "Respaldo",
+    "backupHint": "Descarga todos los datos de este proyecto.",
+    "backupDownload": "Descargar respaldo",
+    "back": "Volver al proyecto"
   }
 }

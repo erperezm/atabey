@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Money\Currency;
 use App\Projects\PermissionSync;
+use App\Projects\ProfitMethod;
 use App\Projects\ProjectRole;
+use App\Projects\ProrationMethod;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +23,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $address
  * @property Currency $base_currency
  * @property Carbon|null $archived_at
+ * @property ProfitMethod $profit_method
+ * @property numeric-string $profit_percent
+ * @property numeric-string $itbis_rate
+ * @property bool $prices_include_itbis
+ * @property ProrationMethod $proration_method
+ * @property int $expiry_warning_days
  *
  * An independent business unit. Every business record belongs to exactly one project
  * (ADR 0007); people reach it only through a membership.
@@ -45,6 +53,12 @@ class Project extends Model
         return [
             'base_currency' => Currency::class,
             'archived_at' => 'datetime',
+            'profit_method' => ProfitMethod::class,
+            'profit_percent' => 'decimal:2',
+            'itbis_rate' => 'decimal:2',
+            'prices_include_itbis' => 'boolean',
+            'proration_method' => ProrationMethod::class,
+            'expiry_warning_days' => 'integer',
         ];
     }
 

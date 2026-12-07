@@ -34,6 +34,13 @@ interface ProjectInfo {
           'projectHome.role' | transloco: { role: ('members.roles.' + current.role | transloco) }
         }}
       </p>
+      @if (current.permissions.includes('settings.manage') || isPlatformAdmin()) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'settings']">{{
+            'projects.settings' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('members.manage') || isPlatformAdmin()) {
         <p>
           <a [routerLink]="['/projects', current.id, 'members']">{{

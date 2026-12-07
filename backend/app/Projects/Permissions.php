@@ -38,6 +38,7 @@ final class Permissions
         'stats.inventory.view' => ProjectRole::Viewer,
         'stats.finance.view' => ProjectRole::Admin,
         'members.manage' => ProjectRole::Admin,
+        'settings.manage' => ProjectRole::Admin,
     ];
 
     /**

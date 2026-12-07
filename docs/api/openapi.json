@@ -1044,6 +1044,146 @@
         }
       }
     },
+    "/projects/{project}/settings": {
+      "patch": {
+        "operationId": "projects.settings.update",
+        "tags": ["ProjectSettings"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profit_method": {
+                      "type": "string",
+                      "enum": ["margin", "markup"]
+                    },
+                    "profit_percent": {
+                      "type": "string"
+                    },
+                    "itbis_rate": {
+                      "type": "string"
+                    },
+                    "prices_include_itbis": {
+                      "type": "boolean"
+                    },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
+                    "expiry_warning_days": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "profit_method",
+                    "profit_percent",
+                    "itbis_rate",
+                    "prices_include_itbis",
+                    "proration_method",
+                    "expiry_warning_days"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "get": {
+        "operationId": "projects.settings.show",
+        "tags": ["ProjectSettings"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profit_method": {
+                      "type": "string",
+                      "enum": ["margin", "markup"]
+                    },
+                    "profit_percent": {
+                      "type": "string"
+                    },
+                    "itbis_rate": {
+                      "type": "string"
+                    },
+                    "prices_include_itbis": {
+                      "type": "string"
+                    },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
+                    "expiry_warning_days": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "profit_method",
+                    "profit_percent",
+                    "itbis_rate",
+                    "prices_include_itbis",
+                    "proration_method",
+                    "expiry_warning_days"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/login": {
       "post": {
         "operationId": "login",
@@ -1467,6 +1607,12 @@
         "required": ["email", "password"],
         "title": "LoginRequest"
       },
+      "ProfitMethod": {
+        "type": "string",
+        "description": "How the suggested sale price is derived from cost (ATB-2.6). Margin is a share of the price (price = cost / (1 - p)); markup is added on top of cost (price = cost * (1 + p)). The two give different prices for the same percentage.\n",
+        "enum": ["margin", "markup"],
+        "title": "ProfitMethod"
+      },
       "ProjectRequest": {
         "type": "object",
         "description": "Data the platform admin enters when creating or editing a project (ATB-2.1). The same rules\nserve both; on edit only the fields sent are validated and changed.",
@@ -1549,6 +1695,43 @@
         "description": "Role of a user inside one project. The same person can hold a different role in each project. What each role may do is decided by the permission story (ATB-2.4); here it is only stored.\n| |\n|---|\n| `viewer` <br/> Can only look. |\n| `operator` <br/> Creates and edits their own records and voids; never deletes. |\n| `admin` <br/> Everything in the project, including deleting. |",
         "enum": ["viewer", "operator", "admin"],
         "title": "ProjectRole"
+      },
+      "ProjectSettingsRequest": {
+        "type": "object",
+        "description": "The defaults a project admin sets for the business (ATB-2.6). Only the fields sent change.",
+        "properties": {
+          "profit_method": {
+            "$ref": "#/components/schemas/ProfitMethod"
+          },
+          "profit_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "itbis_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "prices_include_itbis": {
+            "type": "boolean"
+          },
+          "proration_method": {
+            "$ref": "#/components/schemas/ProrationMethod"
+          },
+          "expiry_warning_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          }
+        },
+        "title": "ProjectSettingsRequest"
+      },
+      "ProrationMethod": {
+        "type": "string",
+        "description": "How batch or container expenses are spread over its lines by default (ATB-2.6).\n",
+        "enum": ["quantity", "value", "weight", "manual"],
+        "title": "ProrationMethod"
       },
       "ResetPasswordRequest": {
         "type": "object",

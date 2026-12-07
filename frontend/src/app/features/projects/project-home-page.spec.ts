@@ -42,12 +42,16 @@ describe('ProjectHomePage', () => {
   });
 
   it('offers the members to the admin of the project only', () => {
-    http
-      .expectOne('api/projects/1')
-      .flush({ id: 1, name: 'Cibao', role: 'admin', permissions: ['members.manage'] });
+    http.expectOne('api/projects/1').flush({
+      id: 1,
+      name: 'Cibao',
+      role: 'admin',
+      permissions: ['members.manage', 'settings.manage'],
+    });
     fixture.detectChanges();
 
     expect(root().querySelector('a[href="/projects/1/members"]')).not.toBeNull();
+    expect(root().querySelector('a[href="/projects/1/settings"]')).not.toBeNull();
   });
 
   it('does not offer the members to a viewer', () => {

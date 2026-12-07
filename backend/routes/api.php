@@ -11,6 +11,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\ProjectSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,6 +58,11 @@ Route::middleware(['session.password', 'auth:sanctum', 'user.active'])->group(fu
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
 
+// Project defaults (ATB-2.6): the platform admin or the admin of that project changes them.
+Route::patch('projects/{project}/settings', [ProjectSettingsController::class, 'update'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
+    ->name('projects.settings.update');
+
 // Who belongs to a project (ATB-2.2): the platform admin or the admin of that project only.
 Route::prefix('projects/{project}/members')
     ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
@@ -73,5 +79,6 @@ Route::prefix('projects/{project}')
     ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.member'])
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/settings', [ProjectSettingsController::class, 'show'])->name('projects.settings.show');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
     });
