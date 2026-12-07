@@ -52,6 +52,7 @@ beforeEach(() => {
   put(join(release, 'atabey-public', 'api', 'index.php'), '<?php // new');
   put(join(release, 'atabey-core', 'artisan'), 'new artisan');
   put(join(release, 'atabey-core', 'VERSION'), '0.2.0');
+  put(join(release, 'atabey-core', 'vendor', 'autoload.php'), '<?php // autoload');
   put(join(release, 'atabey-core', 'storage', 'logs', '.gitignore'), '*');
   put(join(release, 'atabey-core', 'bootstrap', 'cache', 'packages.php'), 'new packages');
   put(join(release, 'atabey-core', 'bootstrap', 'cache', 'services.php'), 'new services');
@@ -73,6 +74,16 @@ test('an unknown mode fails and copies nothing', () => {
   assert.ok(!existsSync(join(pub, 'index.html')));
 });
 
+test('full refuses an incomplete release and copies nothing', () => {
+  put(join(core, 'artisan'), 'working artisan');
+  rmSync(join(release, 'atabey-core', 'vendor'), { recursive: true });
+
+  assert.throws(() => run('full'), /vendor\/autoload\.php is missing/);
+
+  assert.equal(readFileSync(join(core, 'artisan'), 'utf8'), 'working artisan');
+  assert.ok(!existsSync(join(pub, 'index.html')));
+});
+
 test('full copies both parts and creates the writable folders', () => {
   run('full');
 
@@ -81,6 +92,7 @@ test('full copies both parts and creates the writable folders', () => {
   assert.equal(readFileSync(join(core, 'VERSION'), 'utf8'), '0.2.0');
   assert.ok(existsSync(join(core, 'storage', 'logs', '.gitignore')));
   assert.ok(existsSync(join(core, 'bootstrap', 'cache', 'packages.php')));
+  assert.ok(existsSync(join(core, 'vendor', 'autoload.php')));
 });
 
 test('full never touches .env, install.token or storage', () => {

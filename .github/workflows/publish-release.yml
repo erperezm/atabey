@@ -118,7 +118,13 @@ jobs:
             cp -a "$src/dist/atabey-core" atabey-core
           fi
 
-          git add -A
+          # -f: the package carries Laravel's .gitignore, which hides vendor/ and bootstrap/cache,
+          # and this branch must hold them (the server does not run Composer).
+          git add -f -A
+          if [ "$MODE" = "full" ] && ! git ls-files --error-unmatch atabey-core/vendor/autoload.php > /dev/null 2>&1; then
+            echo "::error::atabey-core/vendor/autoload.php is missing from the release."
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "The release branch is already up to date."
           else
