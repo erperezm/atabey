@@ -31,6 +31,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scheduler (ATB-0.17)
+    |--------------------------------------------------------------------------
+    |
+    | A single cron job in cPanel runs `php artisan schedule:run` every minute;
+    | the delivery queue, backups and notices hang from it. The heartbeat file
+    | tells the installer and the admin whether that job really runs.
+    |
+    */
+
+    'scheduler' => [
+        'heartbeat_path' => storage_path('app/scheduler.heartbeat'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Web installer (ATB-0.8)
     |--------------------------------------------------------------------------
     |
@@ -51,6 +66,30 @@ return [
         'timezone' => 'America/Santo_Domingo',
         // Freeze the config after installing/updating (faster boot). Tests turn it off.
         'cache_config' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Production security (ATB-0.13)
+    |--------------------------------------------------------------------------
+    |
+    | HTTPS is enforced once the app is installed on an https:// address (the
+    | installer writes APP_URL). ATABEY_FORCE_HTTPS can override it either way.
+    | Trusted proxies are only needed when a proxy or CDN terminates TLS in front
+    | of the server: a comma-separated list of addresses, or * for all of them.
+    |
+    */
+
+    'security' => [
+        'force_https' => (bool) env(
+            'ATABEY_FORCE_HTTPS',
+            env('APP_ENV', 'production') === 'production' && str_starts_with((string) env('APP_URL', ''), 'https://'),
+        ),
+        // Seconds the browser must keep using HTTPS only. Sent on secure responses.
+        'hsts_max_age' => 31536000,
+        'trusted_proxies' => env('TRUSTED_PROXIES'),
+        // Requests per minute and user (or IP address when signed out) for the whole API.
+        'api_rate_limit' => (int) env('ATABEY_API_RATE_LIMIT', 120),
     ],
 
 ];

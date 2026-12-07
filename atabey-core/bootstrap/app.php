@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnforceHttps;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureProjectMember;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Support\ApiErrorResponder;
@@ -25,7 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         // Global (not just the api group) so that 404s for unknown URLs are translated too.
         $middleware->append(SetLocaleFromRequest::class);
-        $middleware->alias(['project.member' => EnsureProjectMember::class]);
+        // Production hardening (ATB-0.13): HTTPS first, then headers on whatever response comes back.
+        $middleware->prepend(EnforceHttps::class);
+        $middleware->append(AddSecurityHeaders::class);
+        // Per-user request limit for the whole API; the limiter itself is defined in AppServiceProvider.
+        $middleware->throttleApi();
+        $middleware->alias([
+            'project.member' => EnsureProjectMember::class,
+            'platform.admin' => EnsurePlatformAdmin::class,
+        ]);
         // Check membership BEFORE route model binding, so a project the user cannot enter answers
         // 403 whether it exists or not (binding would answer 404 and reveal which ids exist).
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureProjectMember::class);
