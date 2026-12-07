@@ -1,0 +1,67 @@
+name: Set up SSH
+description: >
+  Loads the deploy key from GitHub Secrets and trusts the server. Nothing is written to the
+  repository; the key lives only on the runner for the length of the job.
+inputs:
+  host:
+    description: Server host name or IP address
+    required: true
+  port:
+    description: SSH port
+    required: false
+    default: '22'
+  private-key:
+    description: Private key (OpenSSH format)
+    required: true
+  passphrase:
+    description: Passphrase of the key, if it has one
+    required: false
+    default: ''
+  known-hosts:
+    description: >
+      Output of `ssh-keyscan` for the server. Recommended: it pins the server identity. When empty,
+      the key is fetched with ssh-keyscan on this run (trust on first use).
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Configure SSH
+      shell: bash
+      env:
+        SSH_HOST: ${{ inputs.host }}
+        SSH_PORT: ${{ inputs.port }}
+        SSH_KEY: ${{ inputs.private-key }}
+        SSH_PASSPHRASE: ${{ inputs.passphrase }}
+        SSH_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        set -euo pipefail
+        install -d -m 700 ~/.ssh
+
+        if [ -n "$SSH_KNOWN_HOSTS" ]; then
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        else
+          echo "::warning::SSH_KNOWN_HOSTS is not set: trusting the server key seen on this run."
+          ssh-keyscan -p "$SSH_PORT" -T 15 "$SSH_HOST" > ~/.ssh/known_hosts
+        fi
+
+        # Start an agent and load the key through it, so a passphrase never touches a file.
+        eval "$(ssh-agent -s)" > /dev/null
+        echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+        echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
+
+        askpass="$(mktemp)"
+        printf '#!/bin/sh\nprintf "%%s" "$SSH_PASSPHRASE"\n' > "$askpass"
+        chmod 700 "$askpass"
+        printf '%s\n' "$SSH_KEY" | SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add - > /dev/null
+        rm -f "$askpass"
+
+        {
+          echo "Host deploy-server"
+          echo "  HostName $SSH_HOST"
+          echo "  Port $SSH_PORT"
+          echo "  StrictHostKeyChecking yes"
+          echo "  BatchMode yes"
+          echo "  ServerAliveInterval 30"
+        } > ~/.ssh/config
+        chmod 600 ~/.ssh/config
