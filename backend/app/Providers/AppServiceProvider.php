@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Install\InstallerToken;
 use App\Install\InstallRecord;
 use App\Projects\CurrentProject;
+use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         // Built from config when first needed, so they read the paths set for the environment.
         $this->app->bind(InstallerToken::class, fn () => InstallerToken::fromConfig());
         $this->app->bind(InstallRecord::class, fn () => InstallRecord::fromConfig());
+        $this->app->bind(SchedulerHeartbeat::class, fn () => SchedulerHeartbeat::fromConfig());
     }
 
     /**
