@@ -45,7 +45,7 @@ class DemoSeederTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $roles = User::query()->where('email', 'multi@atabey.test')->firstOrFail()
-            ->projects()->get()->mapWithKeys(fn (Project $p) => [$p->name => $p->pivot->role])->all();
+            ->projects()->pluck('project_user.role', 'projects.name')->all();
 
         $this->assertSame([
             DemoSeeder::PROJECTS[0] => 'admin',
@@ -72,7 +72,7 @@ class DemoSeederTest extends TestCase
 
         $this->assertSame(2, Project::query()->count());
         $this->assertSame(8, User::query()->count());
-        $this->assertSame('viewer', $viewer->projects()->first()->pivot->role);
+        $this->assertSame('viewer', $viewer->projects()->value('project_user.role'));
     }
 
     public function test_it_refuses_to_run_in_production(): void
