@@ -8,7 +8,10 @@
       "toggle": "Toggle menu",
       "ariaLabel": "Main",
       "home": "Home",
-      "errorLog": "Error log"
+      "errorLog": "Error log",
+      "profile": "Profile",
+      "projects": "Projects",
+      "users": "Users"
     },
     "language": {
       "label": "Language",
@@ -16,7 +19,11 @@
       "es": "Spanish"
     },
     "logout": "Sign out",
-    "signedInAs": "Signed in as {{ name }}"
+    "signedInAs": "Signed in as {{ name }}",
+    "project": {
+      "label": "Project",
+      "choose": "Choose a project"
+    }
   },
   "home": {
     "welcome": "Welcome."
@@ -120,6 +127,111 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "error": "We could not sign you in. Check your details and try again."
+    "error": "We could not sign you in. Check your details and try again.",
+    "forgot": "Forgot your password?"
+  },
+  "profile": {
+    "title": "My profile",
+    "name": "Name",
+    "email": "Email",
+    "language": "Language",
+    "save": "Save",
+    "saved": "Your profile was saved.",
+    "error": "We could not save your profile. Try again."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "hint": "At least {{ min }} characters. Your other sessions will be signed out.",
+    "confirmation": "Repeat the new password",
+    "submit": "Change password",
+    "mismatch": "The two new passwords are not the same.",
+    "changed": "Your password was changed.",
+    "error": "We could not change your password. Try again."
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "intro": "Type your email and we will send you a link to choose a new one.",
+    "submit": "Send the link",
+    "sent": "If that email has an account, a link to choose a new password is on its way. It works once and expires in 60 minutes.",
+    "error": "We could not send the link. Try again in a moment.",
+    "back": "Back to sign in"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "hint": "At least {{ min }} characters.",
+    "submit": "Save the new password",
+    "done": "Your password was changed. Sign in with the new one.",
+    "error": "We could not change your password. Ask for a new link and try again.",
+    "brokenLink": "This link is incomplete. Ask for a new one.",
+    "askAgain": "Ask for a new link"
+  },
+  "projects": {
+    "title": "Projects",
+    "new": "New project",
+    "newTitle": "New project",
+    "editTitle": "Edit project",
+    "showArchived": "Show archived projects",
+    "empty": "There are no projects yet.",
+    "name": "Name",
+    "description": "Description",
+    "taxId": "RNC or cédula",
+    "taxIdHint": "9 digits for an RNC, 11 for a cédula. Dashes are fine.",
+    "address": "Address",
+    "currency": "Base currency",
+    "members": "Members",
+    "actions": "Actions",
+    "archived": "Archived",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "save": "Save project",
+    "cancel": "Cancel",
+    "saved": "The project was saved.",
+    "saveError": "We could not save the project. Try again.",
+    "loadError": "We could not load the projects. Try again."
+  },
+  "members": {
+    "title": "Project members",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleOf": "Role of {{ name }}",
+    "roles": {
+      "viewer": "Viewer",
+      "operator": "Operator",
+      "admin": "Admin"
+    },
+    "addTitle": "Add a member",
+    "addHint": "For someone who already has an account, the email and the role are enough. For a new person, also give a name and a first password: they can change it from their profile.",
+    "newName": "Name (new users only)",
+    "newPassword": "First password (new users only)",
+    "add": "Add member",
+    "added": "The member was added.",
+    "roleChanged": "The role was changed.",
+    "error": "We could not save that. Try again.",
+    "loadError": "We could not load the members. Try again.",
+    "back": "Back to projects",
+    "remove": "Remove",
+    "confirmRemove": "Confirm removal",
+    "cancel": "Cancel",
+    "removed": "Member removed from the project.",
+    "removeOf": "Remove {{ name }}"
+  },
+  "projectHome": {
+    "role": "Your role: {{ role }}",
+    "error": "We could not open this project."
+  },
+  "users": {
+    "title": "Users",
+    "hint": "A deactivated user cannot sign in, but keeps their name on everything they did.",
+    "projects": "Projects",
+    "platformAdmin": "Platform admin",
+    "inactive": "Deactivated",
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "loadError": "The users could not be loaded.",
+    "error": "The change could not be saved."
   }
 }

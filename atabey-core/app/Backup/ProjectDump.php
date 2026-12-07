@@ -22,6 +22,13 @@ use stdClass;
  */
 class ProjectDump
 {
+    /**
+     * Tables that have a `project_id` but are not data to restore: the membership table is written
+     * explicitly, and the permission tables are rebuilt from the memberships by
+     * `atabey:sync-permissions` (ATB-2.4).
+     */
+    private const SKIPPED = ['project_user', 'roles', 'model_has_roles', 'model_has_permissions'];
+
     /** Rows read and written at a time, to keep memory flat on large tables. */
     private const CHUNK = 500;
 
@@ -65,7 +72,7 @@ class ProjectDump
         foreach ($db->getSchemaBuilder()->getTables() as $table) {
             $name = $table['name'];
 
-            if ($name !== 'project_user' && Schema::connection($this->connection)->hasColumn($name, 'project_id')) {
+            if (! in_array($name, self::SKIPPED, true) && Schema::connection($this->connection)->hasColumn($name, 'project_id')) {
                 $tables[] = $name;
             }
         }

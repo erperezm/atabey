@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
+class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -37,6 +37,7 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         '91892b814db86b8442ad76273bb7aec5' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Reflection/helpers.php',
         '493c6aea52f6009bab023b26c21a386a' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/functions.php',
         '58571171fd5812e6e447dce228f52f4d' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/helpers.php',
+        '377b22b161c09ed6e5152de788ca020a' => __DIR__ . '/..' . '/spatie/laravel-permission/src/helpers.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -82,6 +83,7 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
             'Symfony\\Component\\CssSelector\\' => 30,
             'Symfony\\Component\\Console\\' => 26,
             'Symfony\\Component\\Clock\\' => 24,
+            'Spatie\\Permission\\' => 18,
             'Spatie\\LaravelPackageTools\\' => 27,
         ),
         'R' =>
@@ -310,6 +312,10 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         array (
             0 => __DIR__ . '/..' . '/symfony/clock',
         ),
+        'Spatie\\Permission\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/spatie/laravel-permission/src',
+        ),
         'Spatie\\LaravelPackageTools\\' =>
         array (
             0 => __DIR__ . '/..' . '/spatie/laravel-package-tools/src',
@@ -517,6 +523,11 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
     public static $classMap = array (
         'AllowDynamicProperties' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
         'App\\Backup\\ProjectDump' => __DIR__ . '/../..' . '/app/Backup/ProjectDump.php',
+        'App\\Http\\Controllers\\Admin\\ProjectController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/ProjectController.php',
+        'App\\Http\\Controllers\\Admin\\UserController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/UserController.php',
+        'App\\Http\\Controllers\\Auth\\PasswordController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/PasswordController.php',
+        'App\\Http\\Controllers\\Auth\\PasswordResetController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/PasswordResetController.php',
+        'App\\Http\\Controllers\\Auth\\ProfileController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/ProfileController.php',
         'App\\Http\\Controllers\\Auth\\SessionController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/SessionController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\ErrorLogController' => __DIR__ . '/../..' . '/app/Http/Controllers/ErrorLogController.php',
@@ -524,15 +535,27 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         'App\\Http\\Controllers\\Install\\InstallController' => __DIR__ . '/../..' . '/app/Http/Controllers/Install/InstallController.php',
         'App\\Http\\Controllers\\ProjectBackupController' => __DIR__ . '/../..' . '/app/Http/Controllers/ProjectBackupController.php',
         'App\\Http\\Controllers\\ProjectController' => __DIR__ . '/../..' . '/app/Http/Controllers/ProjectController.php',
+        'App\\Http\\Controllers\\ProjectMemberController' => __DIR__ . '/../..' . '/app/Http/Controllers/ProjectMemberController.php',
         'App\\Http\\Middleware\\AddSecurityHeaders' => __DIR__ . '/../..' . '/app/Http/Middleware/AddSecurityHeaders.php',
+        'App\\Http\\Middleware\\EndSessionsWithOldPassword' => __DIR__ . '/../..' . '/app/Http/Middleware/EndSessionsWithOldPassword.php',
         'App\\Http\\Middleware\\EnforceHttps' => __DIR__ . '/../..' . '/app/Http/Middleware/EnforceHttps.php',
         'App\\Http\\Middleware\\EnsurePlatformAdmin' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsurePlatformAdmin.php',
+        'App\\Http\\Middleware\\EnsureProjectManager' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureProjectManager.php',
         'App\\Http\\Middleware\\EnsureProjectMember' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureProjectMember.php',
+        'App\\Http\\Middleware\\EnsureUserIsActive' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureUserIsActive.php',
         'App\\Http\\Middleware\\RequireInstallerToken' => __DIR__ . '/../..' . '/app/Http/Middleware/RequireInstallerToken.php',
         'App\\Http\\Middleware\\SetLocaleFromRequest' => __DIR__ . '/../..' . '/app/Http/Middleware/SetLocaleFromRequest.php',
+        'App\\Http\\Requests\\Admin\\ProjectRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Admin/ProjectRequest.php',
+        'App\\Http\\Requests\\Auth\\ChangePasswordRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/ChangePasswordRequest.php',
+        'App\\Http\\Requests\\Auth\\ForgotPasswordRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/ForgotPasswordRequest.php',
         'App\\Http\\Requests\\Auth\\LoginRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/LoginRequest.php',
+        'App\\Http\\Requests\\Auth\\ResetPasswordRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/ResetPasswordRequest.php',
+        'App\\Http\\Requests\\Auth\\UpdateProfileRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/UpdateProfileRequest.php',
         'App\\Http\\Requests\\Install\\DatabaseRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Install/DatabaseRequest.php',
         'App\\Http\\Requests\\Install\\InstallRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Install/InstallRequest.php',
+        'App\\Http\\Requests\\Projects\\AddMemberRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Projects/AddMemberRequest.php',
+        'App\\Http\\Requests\\Projects\\ChangeMemberRoleRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Projects/ChangeMemberRoleRequest.php',
+        'App\\Http\\Resources\\ProjectResource' => __DIR__ . '/../..' . '/app/Http/Resources/ProjectResource.php',
         'App\\Http\\Resources\\UserResource' => __DIR__ . '/../..' . '/app/Http/Resources/UserResource.php',
         'App\\Install\\DatabaseSettings' => __DIR__ . '/../..' . '/app/Install/DatabaseSettings.php',
         'App\\Install\\EnvFile' => __DIR__ . '/../..' . '/app/Install/EnvFile.php',
@@ -551,11 +574,15 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         'App\\Money\\MoneyCast' => __DIR__ . '/../..' . '/app/Money/MoneyCast.php',
         'App\\Money\\MoneyServiceProvider' => __DIR__ . '/../..' . '/app/Money/MoneyServiceProvider.php',
         'App\\Money\\Scale' => __DIR__ . '/../..' . '/app/Money/Scale.php',
+        'App\\Notifications\\ResetPasswordNotification' => __DIR__ . '/../..' . '/app/Notifications/ResetPasswordNotification.php',
         'App\\Numbering\\DocumentNumbering' => __DIR__ . '/../..' . '/app/Numbering/DocumentNumbering.php',
         'App\\Numbering\\DocumentType' => __DIR__ . '/../..' . '/app/Numbering/DocumentType.php',
         'App\\Projects\\BelongsToProject' => __DIR__ . '/../..' . '/app/Projects/BelongsToProject.php',
         'App\\Projects\\CurrentProject' => __DIR__ . '/../..' . '/app/Projects/CurrentProject.php',
+        'App\\Projects\\Members' => __DIR__ . '/../..' . '/app/Projects/Members.php',
         'App\\Projects\\MissingProjectException' => __DIR__ . '/../..' . '/app/Projects/MissingProjectException.php',
+        'App\\Projects\\PermissionSync' => __DIR__ . '/../..' . '/app/Projects/PermissionSync.php',
+        'App\\Projects\\Permissions' => __DIR__ . '/../..' . '/app/Projects/Permissions.php',
         'App\\Projects\\ProjectRole' => __DIR__ . '/../..' . '/app/Projects/ProjectRole.php',
         'App\\Projects\\ProjectScope' => __DIR__ . '/../..' . '/app/Projects/ProjectScope.php',
         'App\\Providers\\AppServiceProvider' => __DIR__ . '/../..' . '/app/Providers/AppServiceProvider.php',
@@ -5022,6 +5049,46 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
         'Spatie\\LaravelPackageTools\\Exceptions\\InvalidPackage' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/Exceptions/InvalidPackage.php',
         'Spatie\\LaravelPackageTools\\Package' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/Package.php',
         'Spatie\\LaravelPackageTools\\PackageServiceProvider' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/PackageServiceProvider.php',
+        'Spatie\\Permission\\Commands\\AssignRoleCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/AssignRoleCommand.php',
+        'Spatie\\Permission\\Commands\\CacheResetCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/CacheResetCommand.php',
+        'Spatie\\Permission\\Commands\\CreatePermissionCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/CreatePermissionCommand.php',
+        'Spatie\\Permission\\Commands\\CreateRoleCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/CreateRoleCommand.php',
+        'Spatie\\Permission\\Commands\\ShowCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/ShowCommand.php',
+        'Spatie\\Permission\\Commands\\UpgradeForTeamsCommand' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Commands/UpgradeForTeamsCommand.php',
+        'Spatie\\Permission\\Contracts\\Permission' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Contracts/Permission.php',
+        'Spatie\\Permission\\Contracts\\PermissionsTeamResolver' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Contracts/PermissionsTeamResolver.php',
+        'Spatie\\Permission\\Contracts\\Role' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Contracts/Role.php',
+        'Spatie\\Permission\\Contracts\\Wildcard' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Contracts/Wildcard.php',
+        'Spatie\\Permission\\DefaultTeamResolver' => __DIR__ . '/..' . '/spatie/laravel-permission/src/DefaultTeamResolver.php',
+        'Spatie\\Permission\\Events\\PermissionAttachedEvent' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Events/PermissionAttachedEvent.php',
+        'Spatie\\Permission\\Events\\PermissionDetachedEvent' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Events/PermissionDetachedEvent.php',
+        'Spatie\\Permission\\Events\\RoleAttachedEvent' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Events/RoleAttachedEvent.php',
+        'Spatie\\Permission\\Events\\RoleDetachedEvent' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Events/RoleDetachedEvent.php',
+        'Spatie\\Permission\\Exceptions\\GuardDoesNotMatch' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/GuardDoesNotMatch.php',
+        'Spatie\\Permission\\Exceptions\\PermissionAlreadyExists' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/PermissionAlreadyExists.php',
+        'Spatie\\Permission\\Exceptions\\PermissionDoesNotExist' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/PermissionDoesNotExist.php',
+        'Spatie\\Permission\\Exceptions\\RoleAlreadyExists' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/RoleAlreadyExists.php',
+        'Spatie\\Permission\\Exceptions\\RoleDoesNotExist' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php',
+        'Spatie\\Permission\\Exceptions\\TeamModelNotConfigured' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/TeamModelNotConfigured.php',
+        'Spatie\\Permission\\Exceptions\\TeamsNotEnabled' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/TeamsNotEnabled.php',
+        'Spatie\\Permission\\Exceptions\\UnauthorizedException' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/UnauthorizedException.php',
+        'Spatie\\Permission\\Exceptions\\WildcardPermissionInvalidArgument' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/WildcardPermissionInvalidArgument.php',
+        'Spatie\\Permission\\Exceptions\\WildcardPermissionNotImplementsContract' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/WildcardPermissionNotImplementsContract.php',
+        'Spatie\\Permission\\Exceptions\\WildcardPermissionNotProperlyFormatted' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Exceptions/WildcardPermissionNotProperlyFormatted.php',
+        'Spatie\\Permission\\Guard' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Guard.php',
+        'Spatie\\Permission\\Middleware\\PermissionMiddleware' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Middleware/PermissionMiddleware.php',
+        'Spatie\\Permission\\Middleware\\RoleMiddleware' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Middleware/RoleMiddleware.php',
+        'Spatie\\Permission\\Middleware\\RoleOrPermissionMiddleware' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Middleware/RoleOrPermissionMiddleware.php',
+        'Spatie\\Permission\\Models\\Permission' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Models/Permission.php',
+        'Spatie\\Permission\\Models\\Role' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Models/Role.php',
+        'Spatie\\Permission\\PermissionRegistrar' => __DIR__ . '/..' . '/spatie/laravel-permission/src/PermissionRegistrar.php',
+        'Spatie\\Permission\\PermissionServiceProvider' => __DIR__ . '/..' . '/spatie/laravel-permission/src/PermissionServiceProvider.php',
+        'Spatie\\Permission\\Support\\Config' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Support/Config.php',
+        'Spatie\\Permission\\Traits\\HasAssignedModels' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Traits/HasAssignedModels.php',
+        'Spatie\\Permission\\Traits\\HasPermissions' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Traits/HasPermissions.php',
+        'Spatie\\Permission\\Traits\\HasRoles' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Traits/HasRoles.php',
+        'Spatie\\Permission\\Traits\\RefreshesPermissionCache' => __DIR__ . '/..' . '/spatie/laravel-permission/src/Traits/RefreshesPermissionCache.php',
+        'Spatie\\Permission\\WildcardPermission' => __DIR__ . '/..' . '/spatie/laravel-permission/src/WildcardPermission.php',
         'Stringable' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Stringable.php',
         'Symfony\\Component\\Clock\\Clock' => __DIR__ . '/..' . '/symfony/clock/Clock.php',
         'Symfony\\Component\\Clock\\ClockAwareTrait' => __DIR__ . '/..' . '/symfony/clock/ClockAwareTrait.php',
@@ -6231,9 +6298,9 @@ class ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6cc5a04816963054b5f6079a0cc7de4c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Projects\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,10 +20,14 @@ class ProjectController extends Controller
             $user->forceFill(['last_project_id' => $project->id])->saveQuietly();
         }
 
+        $role = $project->roleOf($user);
+
         return response()->json([
             'id' => $project->id,
             'name' => $project->name,
-            'role' => $project->roleOf($request->user())?->value,
+            'role' => $role?->value,
+            // What this user may do here: the UI hides what is not allowed (the API enforces it).
+            'permissions' => $role === null ? [] : Permissions::for($role),
         ]);
     }
 }

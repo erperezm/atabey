@@ -8,7 +8,10 @@
       "toggle": "Mostrar u ocultar el menú",
       "ariaLabel": "Principal",
       "home": "Inicio",
-      "errorLog": "Registro de errores"
+      "errorLog": "Registro de errores",
+      "profile": "Perfil",
+      "projects": "Proyectos",
+      "users": "Usuarios"
     },
     "language": {
       "label": "Idioma",
@@ -16,7 +19,11 @@
       "es": "Español"
     },
     "logout": "Cerrar sesión",
-    "signedInAs": "Sesión de {{ name }}"
+    "signedInAs": "Sesión de {{ name }}",
+    "project": {
+      "label": "Proyecto",
+      "choose": "Elige un proyecto"
+    }
   },
   "home": {
     "welcome": "Bienvenido."
@@ -120,6 +127,111 @@
     "email": "Correo",
     "password": "Contraseña",
     "submit": "Entrar",
-    "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo."
+    "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo.",
+    "forgot": "¿Olvidaste tu contraseña?"
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "name": "Nombre",
+    "email": "Correo",
+    "language": "Idioma",
+    "save": "Guardar",
+    "saved": "Tu perfil se guardó.",
+    "error": "No pudimos guardar tu perfil. Inténtalo de nuevo."
+  },
+  "password": {
+    "title": "Cambiar contraseña",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "hint": "Al menos {{ min }} caracteres. Se cerrarán tus otras sesiones.",
+    "confirmation": "Repite la nueva contraseña",
+    "submit": "Cambiar contraseña",
+    "mismatch": "Las dos contraseñas nuevas no coinciden.",
+    "changed": "Tu contraseña se cambió.",
+    "error": "No pudimos cambiar tu contraseña. Inténtalo de nuevo."
+  },
+  "forgot": {
+    "title": "¿Olvidaste tu contraseña?",
+    "intro": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+    "submit": "Enviar el enlace",
+    "sent": "Si ese correo tiene una cuenta, un enlace para elegir una nueva contraseña va en camino. Sirve una sola vez y vence en 60 minutos.",
+    "error": "No pudimos enviar el enlace. Inténtalo de nuevo en un momento.",
+    "back": "Volver a iniciar sesión"
+  },
+  "reset": {
+    "title": "Elige una nueva contraseña",
+    "hint": "Al menos {{ min }} caracteres.",
+    "submit": "Guardar la nueva contraseña",
+    "done": "Tu contraseña se cambió. Inicia sesión con la nueva.",
+    "error": "No pudimos cambiar tu contraseña. Pide un enlace nuevo e inténtalo de nuevo.",
+    "brokenLink": "Este enlace está incompleto. Pide uno nuevo.",
+    "askAgain": "Pedir un enlace nuevo"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "new": "Nuevo proyecto",
+    "newTitle": "Nuevo proyecto",
+    "editTitle": "Editar proyecto",
+    "showArchived": "Mostrar proyectos archivados",
+    "empty": "Todavía no hay proyectos.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "taxId": "RNC o cédula",
+    "taxIdHint": "9 dígitos para un RNC, 11 para una cédula. Se aceptan guiones.",
+    "address": "Dirección",
+    "currency": "Moneda base",
+    "members": "Miembros",
+    "actions": "Acciones",
+    "archived": "Archivado",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "save": "Guardar proyecto",
+    "cancel": "Cancelar",
+    "saved": "El proyecto se guardó.",
+    "saveError": "No pudimos guardar el proyecto. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo."
+  },
+  "members": {
+    "title": "Miembros del proyecto",
+    "name": "Nombre",
+    "email": "Correo",
+    "role": "Rol",
+    "roleOf": "Rol de {{ name }}",
+    "roles": {
+      "viewer": "Lector",
+      "operator": "Operador",
+      "admin": "Admin"
+    },
+    "addTitle": "Agregar un miembro",
+    "addHint": "Para alguien que ya tiene cuenta basta el correo y el rol. Para una persona nueva, indica también un nombre y una primera contraseña: la puede cambiar desde su perfil.",
+    "newName": "Nombre (solo usuarios nuevos)",
+    "newPassword": "Primera contraseña (solo usuarios nuevos)",
+    "add": "Agregar miembro",
+    "added": "El miembro se agregó.",
+    "roleChanged": "El rol se cambió.",
+    "error": "No pudimos guardar eso. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar los miembros. Inténtalo de nuevo.",
+    "back": "Volver a proyectos",
+    "remove": "Quitar",
+    "confirmRemove": "Confirmar",
+    "cancel": "Cancelar",
+    "removed": "Miembro quitado del proyecto.",
+    "removeOf": "Quitar a {{ name }}"
+  },
+  "projectHome": {
+    "role": "Tu rol: {{ role }}",
+    "error": "No pudimos abrir este proyecto."
+  },
+  "users": {
+    "title": "Usuarios",
+    "hint": "Un usuario desactivado no puede entrar, pero conserva su nombre en todo lo que hizo.",
+    "projects": "Proyectos",
+    "platformAdmin": "Admin de plataforma",
+    "inactive": "Desactivado",
+    "deactivate": "Desactivar",
+    "activate": "Reactivar",
+    "loadError": "No se pudieron cargar los usuarios.",
+    "error": "No se pudo guardar el cambio."
   }
 }

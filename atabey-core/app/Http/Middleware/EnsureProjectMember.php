@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Projects\CurrentProject;
 use Closure;
 use Illuminate\Http\Request;
+use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -14,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Only members may enter. A project that does not exist and a project the user does not belong
  * to answer the same 403, so ids cannot be probed. On success the project becomes the current
  * project, and the route parameter is replaced by the Project model.
+ *
+ * An archived project answers 423 (locked) to anything that would change it.
  *
  * Even platform administrators need a membership: their power is creating projects and users,
  * not reading business data.
@@ -33,8 +36,15 @@ class EnsureProjectMember
             abort(403);
         }
 
+        // An archived project can be read (reports, backup) but nothing in it can change.
+        abort_if($project->isArchived() && ! $request->isMethodSafe(), 423);
+
         $request->route()->setParameter('project', $project);
         $this->current->set($project);
+        // Roles and permissions are looked up in this project (spatie teams).
+        app(PermissionRegistrar::class)->setPermissionsTeamId($project->getKey());
+        // The user object caches its roles; drop them so they are read for this project.
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);
     }
