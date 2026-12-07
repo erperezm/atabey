@@ -1,0 +1,41 @@
+<h1>{{ 'users.title' | transloco }}</h1>
+<p class="hint">{{ 'users.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'users.loadError' | transloco }}</p>
+} @else if (users(); as list) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'members.name' | transloco }}</th>
+        <th scope="col">{{ 'members.email' | transloco }}</th>
+        <th scope="col">{{ 'users.projects' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'projects.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of list; track user.id) {
+        <tr [class.inactive]="!user.is_active">
+          <th scope="row">
+            {{ user.name }}
+            @if (user.is_platform_admin) {
+              <span class="badge">{{ 'users.platformAdmin' | transloco }}</span>
+            }
+            @if (!user.is_active) {
+              <span class="badge">{{ 'users.inactive' | transloco }}</span>
+            }
+          </th>
+          <td>{{ user.email }}</td>
+          <td>{{ user.projects_count }}</td>
+          <td class="actions">
+            <button type="button" (click)="toggle(user)">
+              {{ (user.is_active ? 'users.deactivate' : 'users.activate') | transloco }}
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
