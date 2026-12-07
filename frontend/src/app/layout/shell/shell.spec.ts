@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
+import { CurrentUser, Session } from '../../core/auth/session';
 import { Language } from '../../core/i18n/language';
 import { Shell } from './shell';
 
@@ -10,26 +13,50 @@ describe('Shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Shell, translocoTesting],
-      providers: [provideRouter([]), MessageService],
+      providers: [
+        provideRouter([{ path: 'login', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        MessageService,
+      ],
     }).compileComponents();
   });
 
-  function render() {
+  const person = (admin = false): CurrentUser => ({
+    id: 1,
+    name: 'Ana',
+    email: 'ana@example.com',
+    is_platform_admin: admin,
+    last_project_id: null,
+    projects: [],
+  });
+
+  /** Renders the shell with `user` signed in, or with nobody signed in. */
+  function render(user: CurrentUser | null = person()) {
+    const restored = TestBed.inject(Session).restore();
+    const request = TestBed.inject(HttpTestingController).expectOne('api/user');
+    if (user) {
+      request.flush(user);
+    } else {
+      request.flush({}, { status: 401, statusText: 'Unauthorized' });
+    }
     const fixture = TestBed.createComponent(Shell);
-    fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return restored.then(() => {
+      fixture.detectChanges();
+      return { fixture, el: fixture.nativeElement as HTMLElement };
+    });
   }
 
-  it('renders the top bar, the side menu and the content area', () => {
-    const { el } = render();
+  it('renders the top bar, the side menu and the content area', async () => {
+    const { el } = await render();
 
     expect(el.querySelector('header.topbar')).not.toBeNull();
     expect(el.querySelector('nav.side-menu')).not.toBeNull();
     expect(el.querySelector('main.content')).not.toBeNull();
   });
 
-  it('starts with the side menu closed and opens it with the toggle button', () => {
-    const { fixture, el } = render();
+  it('starts with the side menu closed and opens it with the toggle button', async () => {
+    const { fixture, el } = await render();
     const menu = el.querySelector('nav.side-menu') as HTMLElement;
     expect(menu.classList).not.toContain('open');
 
@@ -40,8 +67,8 @@ describe('Shell', () => {
     expect(el.querySelector('.backdrop')).not.toBeNull();
   });
 
-  it('closes the side menu when the backdrop is clicked', () => {
-    const { fixture, el } = render();
+  it('closes the side menu when the backdrop is clicked', async () => {
+    const { fixture, el } = await render();
     (el.querySelector('.menu-toggle') as HTMLButtonElement).click();
     fixture.detectChanges();
 
@@ -52,7 +79,7 @@ describe('Shell', () => {
   });
 
   it('translates the menu when the language changes', async () => {
-    const { fixture, el } = render();
+    const { fixture, el } = await render();
     expect(el.querySelector('nav.side-menu')?.textContent).toContain('Home');
 
     TestBed.inject(Language).use('es');
@@ -62,8 +89,8 @@ describe('Shell', () => {
     expect(el.querySelector('nav.side-menu')?.textContent).toContain('Inicio');
   });
 
-  it('gives the menu button an accessible name and reflects its state', () => {
-    const { fixture, el } = render();
+  it('gives the menu button an accessible name and reflects its state', async () => {
+    const { fixture, el } = await render();
     const toggle = el.querySelector('.menu-toggle') as HTMLButtonElement;
 
     expect(toggle.getAttribute('aria-label')).toBe('Toggle menu');
@@ -73,5 +100,39 @@ describe('Shell', () => {
     fixture.detectChanges();
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('shows who is signed in and the error log entry to the platform admin only', async () => {
+    const admin = (await render(person(true))).el;
+    expect(admin.querySelector('.user')?.textContent).toContain('Ana');
+    expect(admin.querySelector('nav.side-menu')?.textContent).toContain('Error log');
+  });
+
+  it('hides the error log entry from everyone else', async () => {
+    const { el } = await render(person(false));
+    expect(el.querySelector('nav.side-menu')?.textContent).not.toContain('Error log');
+  });
+
+  it('hides the menu and the user box while nobody is signed in', async () => {
+    const { el } = await render(null);
+
+    expect(el.querySelector('nav.side-menu')).toBeNull();
+    expect(el.querySelector('.menu-toggle')).toBeNull();
+    expect(el.querySelector('.logout')).toBeNull();
+    expect(el.querySelector('main.content')).not.toBeNull();
+  });
+
+  it('signs out when the logout button is clicked', async () => {
+    const { fixture, el } = await render();
+
+    (el.querySelector('.logout') as HTMLButtonElement).click();
+    TestBed.inject(HttpTestingController).expectOne('api/logout').flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Session).user()).toBeNull();
+    expect(el.querySelector('nav.side-menu')).toBeNull();
   });
 });

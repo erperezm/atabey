@@ -1,0 +1,24 @@
+# Signing in and out
+
+Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a session cookie, and the app never stores a token or a password.
+
+## Flow
+
+1. The Angular app calls `GET /sanctum/csrf-cookie` (the `Session` service does it before every login).
+2. `POST /api/login` with `email` and `password`. On success the session id is regenerated and the user is answered (`UserResource`: id, name, email, platform admin flag, last project, projects with the role in each).
+3. `GET /api/user` answers the same resource for a live session, or 401. Guards call it once per page load.
+4. `POST /api/logout` ends the session (invalidates it and rotates the CSRF token). It answers 204.
+
+## Rules
+
+- **Lockout:** 5 failed attempts within 1 minute for the same email and IP answer 429 until the minute passes. A success clears the counter.
+- **One message:** unknown email, wrong password and deactivated account all answer the same text, so the API does not reveal which emails exist.
+- **Deactivated users** (`users.is_active = false`) cannot sign in. Deactivating from the screen arrives with ATB-2.5.
+- **Last project:** opening a project (`GET /api/projects/{project}`) stores `users.last_project_id`; the login answer returns it. The Angular app will open it once projects have screens (ATB-2.3); until then it goes to the page the person asked for, or home.
+- Messages are translated by `Accept-Language` (`backend/lang/{en,es}/auth.php`).
+
+## Frontend
+
+- `core/auth/session.ts` mirrors who is signed in; `core/auth/guards.ts` has `authGuard`, `guestGuard` and `platformAdminGuard`.
+- A 401 on a request made while signed in sends the person to `/login?returnUrl=…`. Only same-site paths are accepted as `returnUrl`.
+- Tests: `backend/tests/Feature/Auth/LoginTest.php`, the Vitest specs next to each file, and `frontend/e2e/login.e2e.ts`.

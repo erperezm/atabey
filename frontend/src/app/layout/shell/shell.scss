@@ -124,3 +124,29 @@ $breakpoint: 768px;
     margin-left: $menu-width;
   }
 }
+
+.user {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+
+  // The name makes the bar too wide on a phone; the button stays.
+  @media (max-width: $breakpoint) {
+    display: none;
+  }
+}
+
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  border-radius: var(--p-border-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--p-highlight-background);
+  }
+}

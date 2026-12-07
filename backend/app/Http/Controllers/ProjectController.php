@@ -13,6 +13,12 @@ class ProjectController extends Controller
 {
     public function show(Request $request, Project $project): JsonResponse
     {
+        // Remember it, so the next sign-in opens this project (ATB-1.1).
+        $user = $request->user();
+        if ($user->last_project_id !== $project->id) {
+            $user->forceFill(['last_project_id' => $project->id])->saveQuietly();
+        }
+
         return response()->json([
             'id' => $project->id,
             'name' => $project->name,

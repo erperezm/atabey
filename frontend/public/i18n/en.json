@@ -7,13 +7,16 @@
     "menu": {
       "toggle": "Toggle menu",
       "ariaLabel": "Main",
-      "home": "Home"
+      "home": "Home",
+      "errorLog": "Error log"
     },
     "language": {
       "label": "Language",
       "en": "English",
       "es": "Spanish"
-    }
+    },
+    "logout": "Sign out",
+    "signedInAs": "Signed in as {{ name }}"
   },
   "home": {
     "welcome": "Welcome."
@@ -111,5 +114,12 @@
       "details": "Details",
       "loadFailed": "The error log could not be loaded."
     }
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "error": "We could not sign you in. Check your details and try again."
   }
 }
