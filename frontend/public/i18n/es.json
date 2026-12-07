@@ -18,7 +18,11 @@
       "es": "Español"
     },
     "logout": "Cerrar sesión",
-    "signedInAs": "Sesión de {{ name }}"
+    "signedInAs": "Sesión de {{ name }}",
+    "project": {
+      "label": "Proyecto",
+      "choose": "Elige un proyecto"
+    }
   },
   "home": {
     "welcome": "Bienvenido."
@@ -208,5 +212,9 @@
     "error": "No pudimos guardar eso. Inténtalo de nuevo.",
     "loadError": "No pudimos cargar los miembros. Inténtalo de nuevo.",
     "back": "Volver a proyectos"
+  },
+  "projectHome": {
+    "role": "Tu rol: {{ role }}",
+    "error": "No pudimos abrir este proyecto."
   }
 }

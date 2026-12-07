@@ -12,6 +12,7 @@
     </button>
   }
   <span class="brand">{{ 'app.brand' | transloco }}</span>
+  <app-project-selector />
   <app-language-switcher class="language" />
   @if (user(); as current) {
     <span class="user" [title]="current.email">{{

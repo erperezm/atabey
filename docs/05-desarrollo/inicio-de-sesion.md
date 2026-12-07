@@ -14,7 +14,7 @@ Story ATB-1.1. Sign-in uses Laravel Sanctum in SPA mode: the browser holds a ses
 - **Lockout:** 5 failed attempts within 1 minute for the same email and IP answer 429 until the minute passes. A success clears the counter.
 - **One message:** unknown email, wrong password and deactivated account all answer the same text, so the API does not reveal which emails exist.
 - **Deactivated users** (`users.is_active = false`) cannot sign in. Deactivating from the screen arrives with ATB-2.5.
-- **Last project:** opening a project (`GET /api/projects/{project}`) stores `users.last_project_id`; the login answer returns it. The Angular app will open it once projects have screens (ATB-2.3); until then it goes to the page the person asked for, or home.
+- **Last project:** opening a project (`GET /api/projects/{project}`) stores `users.last_project_id`; the login answer returns it. The start page (`/`) sends the person to that project, or to the first one they belong to (ATB-2.3).
 - Messages are translated by `Accept-Language` (`backend/lang/{en,es}/auth.php`).
 
 ## Frontend

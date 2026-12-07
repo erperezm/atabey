@@ -46,3 +46,14 @@ Rules: nobody is added twice (422 on `email`); a project always keeps at least o
 **Pending:** the audit entry for each assignment or change waits for the audit log (ATB-9.3), and the fine permissions of each role for ATB-2.4.
 
 Angular: `/projects/:id/members` (list, change role, add member), linked from the projects list for the platform admin. Project admins reach it from the project selector when ATB-2.3 lands. Tests: `ProjectMembersTest`, the specs next to each file and `e2e/members.e2e.ts`.
+
+## Choosing the active project (ATB-2.3)
+
+Everything a project owns lives under `/projects/:id` in the Angular app, so **the address says which project is active**. `ActiveProject` (`core/projects`) reads it; on screens outside any project (the profile, for example) the last project seen stays active, starting with `last_project_id` from the sign-in answer.
+
+- **Top bar:** `ProjectSelector` lists only the projects where the user has a role (`projects` in `GET /api/user`, which leaves out archived ones). With one project it just shows its name; the active name is always visible.
+- **Switching** goes to `/projects/:id` of the other project. Its start page (`ProjectHomePage`) follows the address with `switchMap`: it clears what it showed and cancels the old request, so nothing of the previous project is shown or mixed in. Future project screens must read their project from the address the same way and reload on a change.
+- **Start page:** `/` redirects to the last used project, or the first, via `homeRedirectGuard`; someone with no projects (the platform admin before creating the first) stays on the welcome screen.
+- Opening a project tells the server (`GET /api/projects/{id}` stores `last_project_id`), so the next sign-in opens it.
+
+Tests: the specs of `ActiveProject`, `homeRedirectGuard`, `ProjectSelector` and `ProjectHomePage`, and `e2e/active-project.e2e.ts`.
