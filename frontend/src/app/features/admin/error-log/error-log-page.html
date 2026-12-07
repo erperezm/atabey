@@ -1,0 +1,36 @@
+<header class="page-header">
+  <h1>{{ 'admin.errorLog.title' | transloco }}</h1>
+  <p-button
+    [label]="'admin.errorLog.refresh' | transloco"
+    icon="pi pi-refresh"
+    severity="secondary"
+    (onClick)="reload()"
+  />
+</header>
+<p class="hint">{{ 'admin.errorLog.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p role="alert" class="error">{{ 'admin.errorLog.loadFailed' | transloco }}</p>
+} @else if (entries() === null) {
+  <p>{{ 'admin.errorLog.loading' | transloco }}</p>
+} @else if (entries()!.length === 0) {
+  <p class="empty">{{ 'admin.errorLog.empty' | transloco }}</p>
+} @else {
+  <ul class="entries">
+    @for (entry of entries(); track $index) {
+      <li class="entry" [class]="'level-' + entry.level.toLowerCase()">
+        <div class="entry-head">
+          <span class="level">{{ entry.level }}</span>
+          <time [attr.datetime]="entry.timestamp">{{ entry.timestamp | date: 'medium' }}</time>
+        </div>
+        <p class="message">{{ entry.message }}</p>
+        @if (entry.details) {
+          <details>
+            <summary>{{ 'admin.errorLog.details' | transloco }}</summary>
+            <pre>{{ entry.details }}</pre>
+          </details>
+        }
+      </li>
+    }
+  </ul>
+}

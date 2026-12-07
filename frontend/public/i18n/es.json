@@ -100,5 +100,16 @@
       "stopped": "Se ejecutó antes, pero no en los últimos minutos. Revisa el cron en cPanel.",
       "tooSlow": "Se ejecuta, pero con menos frecuencia que cada minuto. Puede que tu plan de hosting no permita crons de un minuto; consulta con el proveedor."
     }
+  },
+  "admin": {
+    "errorLog": {
+      "title": "Registro de errores",
+      "hint": "Los últimos errores de la aplicación, del más reciente al más antiguo. Ayudan a saber por qué algo falló.",
+      "refresh": "Actualizar",
+      "loading": "Cargando…",
+      "empty": "Sin errores. Todo va bien.",
+      "details": "Detalles",
+      "loadFailed": "No se pudo cargar el registro de errores."
+    }
   }
 }

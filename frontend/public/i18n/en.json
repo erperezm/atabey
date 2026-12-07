@@ -100,5 +100,16 @@
       "stopped": "It ran before but not in the last minutes. Check the cron job in cPanel.",
       "tooSlow": "It runs, but less often than every minute. Your hosting plan may not allow one-minute cron jobs; ask the hosting provider."
     }
+  },
+  "admin": {
+    "errorLog": {
+      "title": "Error log",
+      "hint": "The latest errors of the application, newest first. They help find out why something failed.",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "empty": "No errors. All is well.",
+      "details": "Details",
+      "loadFailed": "The error log could not be loaded."
+    }
   }
 }
