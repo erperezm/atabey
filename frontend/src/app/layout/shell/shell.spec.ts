@@ -26,6 +26,7 @@ describe('Shell', () => {
     id: 1,
     name: 'Ana',
     email: 'ana@example.com',
+    language: null,
     is_platform_admin: admin,
     last_project_id: null,
     projects: [],
@@ -134,5 +135,14 @@ describe('Shell', () => {
 
     expect(TestBed.inject(Session).user()).toBeNull();
     expect(el.querySelector('nav.side-menu')).toBeNull();
+  });
+
+  it('applies the language saved in the profile', async () => {
+    localStorage.clear();
+    const { fixture } = await render({ ...person(), language: 'es' });
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Language).current()).toBe('es');
+    localStorage.clear();
   });
 });

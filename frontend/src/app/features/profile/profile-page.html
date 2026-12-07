@@ -1,0 +1,35 @@
+<section class="profile">
+  <h1>{{ 'profile.title' | transloco }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="profile-name">{{ 'profile.name' | transloco }}</label>
+      <input pInputText id="profile-name" type="text" formControlName="name" autocomplete="name" />
+    </div>
+
+    <div class="field">
+      <label for="profile-email">{{ 'profile.email' | transloco }}</label>
+      <input pInputText id="profile-email" type="email" [value]="email" readonly />
+    </div>
+
+    <div class="field">
+      <label for="profile-language">{{ 'profile.language' | transloco }}</label>
+      <select id="profile-language" formControlName="language">
+        @for (lang of langs; track lang) {
+          <option [value]="lang">{{ 'layout.language.' + lang | transloco }}</option>
+        }
+      </select>
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <p-button
+      type="submit"
+      [label]="'profile.save' | transloco"
+      [loading]="busy()"
+      [disabled]="busy()"
+    />
+  </form>
+</section>

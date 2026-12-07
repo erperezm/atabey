@@ -8,7 +8,8 @@
       "toggle": "Mostrar u ocultar el menú",
       "ariaLabel": "Principal",
       "home": "Inicio",
-      "errorLog": "Registro de errores"
+      "errorLog": "Registro de errores",
+      "profile": "Perfil"
     },
     "language": {
       "label": "Idioma",
@@ -121,5 +122,14 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo."
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "name": "Nombre",
+    "email": "Correo",
+    "language": "Idioma",
+    "save": "Guardar",
+    "saved": "Tu perfil se guardó.",
+    "error": "No pudimos guardar tu perfil. Inténtalo de nuevo."
   }
 }

@@ -16,6 +16,7 @@ const user = (admin: boolean): CurrentUser => ({
   id: 1,
   name: 'Ana',
   email: 'ana@example.com',
+  language: null,
   is_platform_admin: admin,
   last_project_id: null,
   projects: [],

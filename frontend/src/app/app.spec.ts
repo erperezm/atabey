@@ -28,6 +28,7 @@ describe('App', () => {
       id: 1,
       name: 'Ana',
       email: 'ana@example.com',
+      language: null,
       is_platform_admin: false,
       last_project_id: null,
       projects: [],

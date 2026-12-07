@@ -6,6 +6,7 @@ import { Observable, catchError, finalize, firstValueFrom, map, of, switchMap, t
 import { ApiClient } from '../http/api-client';
 import { Csrf } from '../http/csrf';
 import { SessionEvents } from '../http/session-events';
+import { Lang } from '../i18n/i18n.config';
 
 /** A project the signed-in user belongs to, with their role in it. */
 export interface UserProject {
@@ -19,6 +20,8 @@ export interface CurrentUser {
   id: number;
   name: string;
   email: string;
+  /** Chosen interface language, saved in the profile; null until the user picks one. */
+  language: Lang | null;
   is_platform_admin: boolean;
   /** The project worked in last: it opens after signing in (used once projects have screens). */
   last_project_id: number | null;
@@ -73,6 +76,13 @@ export class Session {
         this.currentUser.set(user);
       }),
     );
+  }
+
+  /** What a user may change about themselves (ATB-1.2). Only the fields given are sent. */
+  updateProfile(changes: { name?: string; language?: Lang }): Observable<CurrentUser> {
+    return this.api
+      .patch<CurrentUser>('profile', changes)
+      .pipe(tap((user) => this.currentUser.set(user)));
   }
 
   /** Ends the session on the server, forgets the user and goes to the sign-in screen. */

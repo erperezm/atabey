@@ -10,6 +10,7 @@ const ana: CurrentUser = {
   id: 1,
   name: 'Ana',
   email: 'ana@example.com',
+  language: null,
   is_platform_admin: false,
   last_project_id: 7,
   projects: [{ id: 7, name: 'Cibao', role: 'admin' }],
@@ -98,6 +99,21 @@ describe('Session', () => {
     http.expectOne('api/logout').flush(null, { status: 204, statusText: 'No Content' });
 
     expect(await session.restore()).toBeNull();
+  });
+
+  it('updates the profile and keeps the answer as the current user', () => {
+    session.login('ana@example.com', 'secret-pass').subscribe();
+    http.expectOne('sanctum/csrf-cookie').flush(null);
+    http.expectOne('api/login').flush(ana);
+
+    session.updateProfile({ name: 'Ana María', language: 'es' }).subscribe();
+    const request = http.expectOne('api/profile');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ name: 'Ana María', language: 'es' });
+    request.flush({ ...ana, name: 'Ana María', language: 'es' });
+
+    expect(session.user()?.name).toBe('Ana María');
+    expect(session.user()?.language).toBe('es');
   });
 
   it('forgets the user even when the server cannot be reached on sign-out', () => {

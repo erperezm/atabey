@@ -11,6 +11,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
+  },
+  {
     // Web installer and updater (ATB-0.8). Works before any user exists.
     path: 'install',
     loadComponent: () => import('./features/install/install-page').then((m) => m.InstallPage),
