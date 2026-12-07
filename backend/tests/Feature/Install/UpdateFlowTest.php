@@ -30,8 +30,8 @@ class UpdateFlowTest extends InstallerTestCase
         $this->writeToken($newToken);
 
         // Simulate an old install: one migration not run yet and an older version in the record.
-        $last = DB::table('migrations')->orderByDesc('id')->first();
-        DB::table('migrations')->where('id', $last->id)->delete();
+        $pending = '2026_12_06_200000_add_is_platform_admin_to_users_table';
+        DB::table('migrations')->where('migration', $pending)->delete();
         Schema::table('users', fn ($table) => $table->dropColumn('is_platform_admin'));
         $record = $this->dir.'/storage/app/installed.json';
         file_put_contents($record, json_encode(['version' => '0.0.1'] + json_decode((string) file_get_contents($record), true)));
@@ -41,7 +41,7 @@ class UpdateFlowTest extends InstallerTestCase
             ->assertExactJson(['from' => '0.0.1', 'to' => config('atabey.version')]);
 
         $this->assertTrue(Schema::hasColumn('users', 'is_platform_admin'));
-        $this->assertDatabaseHas('migrations', ['migration' => $last->migration]);
+        $this->assertDatabaseHas('migrations', ['migration' => $pending]);
         $this->getJson('/api/install/status')
             ->assertJsonPath('state', 'locked')
             ->assertJsonPath('installed_version', config('atabey.version'));
