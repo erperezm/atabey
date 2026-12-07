@@ -28,3 +28,21 @@ Platform admins get a "Projects" entry in the menu: `/admin/projects` (list, sho
 ## API resources
 
 Resources are returned as is, not wrapped in `{"data": …}` (`JsonResource::withoutWrapping()` in `AppServiceProvider`).
+
+## Members and roles (ATB-2.2)
+
+One role per user and project (`project_user.role`: `viewer`, `operator` or `admin`). The same person can be admin in A, operator in B and absent from C.
+
+Who may manage members: the platform admin (even without a membership, because creating users is part of their job) and the **admin of that very project**. Everyone else, and a project that does not exist, get the same 403, so a project admin only ever manages their own projects. The check is the `project.manager` middleware (`EnsureProjectManager`); an archived project answers 423 to changes.
+
+| Call                                           | Does                                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/projects/{project}/members`          | Lists members with role and active flag                                                                             |
+| `POST /api/projects/{project}/members`         | Adds someone: an existing user by `email` and `role`, or a new user with also `name` and a first `password` (min 8) |
+| `PATCH /api/projects/{project}/members/{user}` | Changes the role                                                                                                    |
+
+Rules: nobody is added twice (422 on `email`); a project always keeps at least one admin, so the last one cannot be demoted (422 on `role`). New users get a first password from the admin and can change it from their profile (ATB-1.3). Removing a member and deactivating users is ATB-2.5.
+
+**Pending:** the audit entry for each assignment or change waits for the audit log (ATB-9.3), and the fine permissions of each role for ATB-2.4.
+
+Angular: `/projects/:id/members` (list, change role, add member), linked from the projects list for the platform admin. Project admins reach it from the project selector when ATB-2.3 lands. Tests: `ProjectMembersTest`, the specs next to each file and `e2e/members.e2e.ts`.

@@ -11,6 +11,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
+    // Who belongs to a project (ATB-2.2). The API lets in the platform admin and that project's admin.
+    path: 'projects/:id/members',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/projects/members-page').then((m) => m.MembersPage),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),

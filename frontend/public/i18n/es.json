@@ -168,5 +168,27 @@
     "saved": "El proyecto se guardó.",
     "saveError": "No pudimos guardar el proyecto. Inténtalo de nuevo.",
     "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo."
+  },
+  "members": {
+    "title": "Miembros del proyecto",
+    "name": "Nombre",
+    "email": "Correo",
+    "role": "Rol",
+    "roleOf": "Rol de {{ name }}",
+    "roles": {
+      "viewer": "Lector",
+      "operator": "Operador",
+      "admin": "Admin"
+    },
+    "addTitle": "Agregar un miembro",
+    "addHint": "Para alguien que ya tiene cuenta basta el correo y el rol. Para una persona nueva, indica también un nombre y una primera contraseña: la puede cambiar desde su perfil.",
+    "newName": "Nombre (solo usuarios nuevos)",
+    "newPassword": "Primera contraseña (solo usuarios nuevos)",
+    "add": "Agregar miembro",
+    "added": "El miembro se agregó.",
+    "roleChanged": "El rol se cambió.",
+    "error": "No pudimos guardar eso. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar los miembros. Inténtalo de nuevo.",
+    "back": "Volver a proyectos"
   }
 }

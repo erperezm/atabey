@@ -1,0 +1,88 @@
+<h1>{{ 'members.title' | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'members.loadError' | transloco }}</p>
+} @else if (members(); as list) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'members.name' | transloco }}</th>
+        <th scope="col">{{ 'members.email' | transloco }}</th>
+        <th scope="col">{{ 'members.role' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (member of list; track member.user_id) {
+        <tr [class.inactive]="!member.is_active">
+          <th scope="row">{{ member.name }}</th>
+          <td>{{ member.email }}</td>
+          <td>
+            <select
+              [attr.aria-label]="'members.roleOf' | transloco: { name: member.name }"
+              [value]="member.role"
+              (change)="changeRole(member, $any($event.target).value)"
+            >
+              @for (role of roles; track role) {
+                <option [value]="role" [selected]="role === member.role">
+                  {{ 'members.roles.' + role | transloco }}
+                </option>
+              }
+            </select>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<section class="add" aria-labelledby="add-title">
+  <h2 id="add-title">{{ 'members.addTitle' | transloco }}</h2>
+  <p class="hint">{{ 'members.addHint' | transloco }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <div class="field">
+      <label for="member-email">{{ 'members.email' | transloco }}</label>
+      <input pInputText id="member-email" type="email" formControlName="email" inputmode="email" />
+    </div>
+
+    <div class="field">
+      <label for="member-role">{{ 'members.role' | transloco }}</label>
+      <select id="member-role" formControlName="role">
+        @for (role of roles; track role) {
+          <option [value]="role">{{ 'members.roles.' + role | transloco }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="member-name">{{ 'members.newName' | transloco }}</label>
+      <input pInputText id="member-name" type="text" formControlName="name" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label for="member-password">{{ 'members.newPassword' | transloco }}</label>
+      <input
+        pInputText
+        id="member-password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+      />
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <p-button
+      type="submit"
+      [label]="'members.add' | transloco"
+      [loading]="busy()"
+      [disabled]="busy()"
+    />
+  </form>
+</section>
+
+<p>
+  <a routerLink="/admin/projects">{{ 'members.back' | transloco }}</a>
+</p>

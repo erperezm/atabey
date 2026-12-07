@@ -8,6 +8,7 @@ use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectMemberController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -45,6 +46,15 @@ Route::middleware(['session.password', 'auth:sanctum'])->group(function (): void
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
+
+// Who belongs to a project (ATB-2.2): the platform admin or the admin of that project only.
+Route::prefix('projects/{project}/members')
+    ->middleware(['session.password', 'auth:sanctum', 'project.manager'])
+    ->group(function (): void {
+        Route::get('/', [ProjectMemberController::class, 'index'])->name('projects.members.index');
+        Route::post('/', [ProjectMemberController::class, 'store'])->name('projects.members.store');
+        Route::patch('/{user}', [ProjectMemberController::class, 'update'])->name('projects.members.update');
+    });
 
 // Everything a project owns lives under /api/projects/{project}: the middleware lets members in
 // and sets the current project, which the models use to filter and stamp project_id (ADR 0007).
