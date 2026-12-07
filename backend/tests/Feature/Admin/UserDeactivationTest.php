@@ -34,7 +34,9 @@ class UserDeactivationTest extends TestCase
 
         $rows = $this->actingAs($platform, 'web')->getJson('/api/admin/users')->assertOk()->json();
 
-        $this->assertSame([0, 1], collect($rows)->pluck('projects_count')->sort()->values()->all());
+        $counts = array_column($rows, 'projects_count');
+        sort($counts);
+        $this->assertSame([0, 1], $counts);
         $this->assertTrue($rows[0]['is_active']);
     }
 
