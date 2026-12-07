@@ -1,0 +1,619 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Laravel",
+    "version": "1.0.0",
+    "description": "REST API of Atabey Project Manager. The Angular app is its first client; this document is the contract between the two."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api",
+      "description": "Local development"
+    }
+  ],
+  "paths": {
+    "/admin/error-log": {
+      "get": {
+        "operationId": "admin.error-log",
+        "tags": ["ErrorLog"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": ["Health"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["status", "version"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/install/status": {
+      "get": {
+        "operationId": "install.status",
+        "tags": ["Install"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": ["locked", "ready_to_update", "ready_to_install", "token_missing"]
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "installed_version": {
+                      "type": ["string", "null"]
+                    },
+                    "token_min_length": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["state", "version", "installed_version", "token_min_length"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/install/requirements": {
+      "post": {
+        "operationId": "install.requirements",
+        "tags": ["Install"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "const": "php_version"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "ok": {
+                                "type": ["integer", "boolean"]
+                              },
+                              "detail": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["key", "label", "ok", "detail"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "ok": {
+                                "type": "boolean"
+                              },
+                              "detail": {
+                                "type": "string",
+                                "enum": ["ok", "missing"]
+                              }
+                            },
+                            "required": ["key", "label", "ok", "detail"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "ok": {
+                                "type": "boolean"
+                              },
+                              "detail": {
+                                "type": "string",
+                                "enum": ["ok", "not writable"]
+                              }
+                            },
+                            "required": ["key", "label", "ok", "detail"]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "const": "writable_env"
+                              },
+                              "label": {
+                                "type": "string",
+                                "const": "Can create the .env file"
+                              },
+                              "ok": {
+                                "type": "boolean"
+                              },
+                              "detail": {
+                                "type": "string",
+                                "enum": ["ok", "not writable"]
+                              }
+                            },
+                            "required": ["key", "label", "ok", "detail"]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["passes", "checks"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/install/database": {
+      "post": {
+        "operationId": "install.database",
+        "tags": ["Install"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatabaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "server_version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["server_version"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/install": {
+      "post": {
+        "operationId": "install.run",
+        "tags": ["Install"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["version"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/install/scheduler": {
+      "post": {
+        "operationId": "install.scheduler",
+        "summary": "Whether the cron job runs, and the line to create it. Asked after installing",
+        "tags": ["Install"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "last_run_at": {
+                      "type": ["string", "null"]
+                    },
+                    "healthy": {
+                      "type": "boolean"
+                    },
+                    "every_minute": {
+                      "type": ["boolean", "null"]
+                    },
+                    "cron_command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["last_run_at", "healthy", "every_minute", "cron_command"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/install/update": {
+      "post": {
+        "operationId": "install.update",
+        "tags": ["Install"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": ["string", "null"]
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["from", "to"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{project}": {
+      "get": {
+        "operationId": "projects.show",
+        "tags": ["Project"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": ["string", "null"],
+                      "enum": ["viewer", "operator", "admin", null]
+                    }
+                  },
+                  "required": ["id", "name", "role"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/backup": {
+      "get": {
+        "operationId": "projects.backup",
+        "tags": ["ProjectBackup"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/sql; charset=UTF-8": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Transfer-Encoding": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": ["chunked"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": [""]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DatabaseRequest": {
+        "type": "object",
+        "description": "Connection data typed in the wizard, to test it before installing.",
+        "properties": {
+          "host": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "database": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "password": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          }
+        },
+        "required": ["host", "port", "database", "username", "password"],
+        "title": "DatabaseRequest"
+      },
+      "InstallRequest": {
+        "type": "object",
+        "description": "Data typed in the installer wizard. The token was already checked by the middleware.",
+        "properties": {
+          "database": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "database": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "username": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "password": {
+                "type": ["string", "null"],
+                "maxLength": 255
+              }
+            },
+            "required": ["host", "port", "database", "username", "password"]
+          },
+          "app_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 255
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["en", "es"]
+          },
+          "admin": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "maxLength": 255
+              },
+              "password": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "email", "password"]
+          }
+        },
+        "required": ["database", "app_url", "locale", "admin"],
+        "title": "InstallRequest"
+      }
+    },
+    "responses": {
+      "AuthenticationException": {
+        "description": "Unauthenticated",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "Error overview."
+                }
+              },
+              "required": ["message"]
+            }
+          }
+        }
+      },
+      "ModelNotFoundException": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "Error overview."
+                }
+              },
+              "required": ["message"]
+            }
+          }
+        }
+      },
+      "ValidationException": {
+        "description": "Validation error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "Errors overview."
+                },
+                "errors": {
+                  "type": "object",
+                  "description": "A detailed description of each field that failed validation.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "required": ["message", "errors"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

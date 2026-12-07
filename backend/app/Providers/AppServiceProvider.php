@@ -7,9 +7,11 @@ use App\Install\InstallRecord;
 use App\Logs\ErrorLogReader;
 use App\Projects\CurrentProject;
 use App\Scheduling\SchedulerHeartbeat;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
         $this->configureTrustedProxies();
+        $this->configureApiDocumentation();
     }
 
     /** The limit applied to every API route: per signed-in user, or per IP address when signed out. */
@@ -54,5 +57,19 @@ class AppServiceProvider extends ServiceProvider
         if (is_string($proxies) && $proxies !== '') {
             TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
+    }
+
+    /**
+     * Serves the OpenAPI document under /api, the only path Apache sends to Laravel (ATB-0.15).
+     *
+     * Scramble only opens these pages in the local environment; in production they answer 403.
+     * The committed copy in docs/api/openapi.json is the contract for everyone else.
+     */
+    private function configureApiDocumentation(): void
+    {
+        Scramble::configure()
+            ->expose(ui: 'api/docs', document: 'api/docs.json')
+            // Document the API itself, not the pages that show the document.
+            ->routes(fn (Route $route) => str_starts_with($route->uri, 'api/') && ! str_starts_with($route->uri, 'api/docs'));
     }
 }
