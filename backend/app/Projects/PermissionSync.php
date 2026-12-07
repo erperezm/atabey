@@ -32,7 +32,10 @@ class PermissionSync
             }
 
             foreach ($project->members()->get() as $member) {
-                $this->assign($member, ProjectRole::from($member->pivot->role));
+                $role = $project->roleOf($member);
+                if ($role !== null) {
+                    $this->assign($member, $role);
+                }
             }
         });
     }

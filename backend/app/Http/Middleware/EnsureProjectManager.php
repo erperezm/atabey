@@ -34,7 +34,7 @@ class EnsureProjectManager
         $request->route()->setParameter('project', $project);
         app(PermissionRegistrar::class)->setPermissionsTeamId($project->getKey());
         // The user object caches its roles; drop them so they are read for this project.
-        $user?->unsetRelation('roles')->unsetRelation('permissions');
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);
     }

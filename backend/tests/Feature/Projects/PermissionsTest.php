@@ -49,7 +49,7 @@ class PermissionsTest extends TestCase
         return $user;
     }
 
-    /** @return array<string, string> role => status for a probe route guarded by the permission */
+    /** @return array<string, int> role => status for a probe route guarded by the permission */
     private function statusesFor(Project $project, string $permission): array
     {
         $slug = str_replace('.', '-', $permission);
@@ -146,7 +146,7 @@ class PermissionsTest extends TestCase
     public function test_changing_a_role_changes_the_permissions_at_once(): void
     {
         $project = Project::factory()->create();
-        $admin = $this->member($project, ProjectRole::Admin);
+        $this->member($project, ProjectRole::Admin);
         $user = $this->member($project, ProjectRole::Operator);
         Route::middleware(['auth:sanctum', 'project.member', 'can:cost.view'])
             ->get('api/projects/{project}/costs', fn () => response()->noContent());
@@ -157,7 +157,6 @@ class PermissionsTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->flushSession();
         $this->actingAs($user->fresh(), 'web')->getJson("/api/projects/{$project->id}/costs")->assertForbidden();
-        $this->assertNotNull($admin);
     }
 
     public function test_the_project_answer_lists_what_the_user_may_do(): void
