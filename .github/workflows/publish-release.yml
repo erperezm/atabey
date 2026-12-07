@@ -47,8 +47,18 @@ env:
   CORE_DIR: /homes3/quarsec/atabey_data
 
 jobs:
+  # Tier 3: everything, plus the upgrade test. A full release is only published if it passes.
+  # (The access test builds nothing, so it needs no checks.)
+  checks:
+    name: Release checks
+    if: ${{ inputs.mode == 'full' }}
+    uses: ./.github/workflows/release-checks.yml
+
   publish:
     name: Publish the release branch
+    needs: checks
+    # Run when the checks passed or were not needed; never when they failed or were cancelled.
+    if: ${{ !cancelled() && (needs.checks.result == 'success' || needs.checks.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

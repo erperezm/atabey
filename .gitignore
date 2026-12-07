@@ -18,3 +18,4 @@ Thumbs.db
 
 # Root tooling dependencies
 /node_modules/
+.tmp/

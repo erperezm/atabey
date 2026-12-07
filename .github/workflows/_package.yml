@@ -1,0 +1,45 @@
+# Reusable: builds the cPanel package and checks what is inside it (tier 2 and 3).
+name: Package checks
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build. Empty means the one that triggered the workflow.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: cPanel package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, bcmath, intl
+          coverage: none
+          tools: composer:v2
+      - run: npm ci --ignore-scripts
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run package
+      - run: npm run test:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atabey-package
+          path: dist/atabey-*.zip
+          retention-days: 14

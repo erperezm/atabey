@@ -1,5 +1,9 @@
 name: CI
 
+# Tier 1: runs on every pull request and every push to main. It is the fast feedback and only runs
+# the parts a change can affect. A change that touches nothing but documentation runs no tests.
+# Slower checks (end-to-end, the cPanel package) run at night: see nightly.yml. The full set
+# plus the upgrade test gate a release: see release-checks.yml. Overview: docs/05-desarrollo/pruebas-y-ci.md.
 on:
   pull_request:
   push:
@@ -14,6 +18,26 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.areas.outputs.frontend }}
+      backend: ${{ steps.areas.outputs.backend }}
+      tooling: ${{ steps.areas.outputs.tooling }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_HEAD: ${{ github.sha }}
+        run: tools/ci/changed-areas.sh >> "$GITHUB_OUTPUT"
+
   commits:
     name: Commit messages
     if: github.event_name == 'pull_request'
@@ -33,116 +57,30 @@ jobs:
           npx --no-install commitlint
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
+
+  tooling:
+    name: Repository tooling tests
+    needs: changes
+    if: needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
       - run: npm run test:tooling
 
   frontend:
-    name: Frontend (lint, unit tests, build)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test -- --watch=false
-      - run: npm run build
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/_frontend.yml
 
   backend:
-    name: Backend (lint, static analysis, tests on MariaDB)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    services:
-      mariadb:
-        image: mariadb:10.11
-        env:
-          MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: atabey_test
-          MARIADB_USER: atabey
-          MARIADB_PASSWORD: atabey
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: mbstring, pdo_mysql, bcmath, intl
-          coverage: none
-          tools: composer:v2
-      - name: Cache Composer downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/composer/files
-          key: composer-${{ hashFiles('backend/composer.lock') }}
-          restore-keys: composer-
-      - run: composer install --no-interaction --prefer-dist --no-progress
-      - run: composer lint
-      - run: composer analyse
-      - run: composer test
-
-  e2e:
-    name: End-to-end (Playwright)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: frontend/playwright-report
-          retention-days: 7
-
-  package:
-    name: cPanel package
-    needs: [frontend, backend, e2e]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            frontend/package-lock.json
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: mbstring, pdo_mysql, bcmath, intl
-          coverage: none
-          tools: composer:v2
-      - run: npm ci --ignore-scripts
-      - run: npm ci
-        working-directory: frontend
-      - run: npm run package
-      - run: npm run test:package
-      - uses: actions/upload-artifact@v4
-        with:
-          name: atabey-package
-          path: dist/atabey-*.zip
-          retention-days: 14
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/_backend.yml

@@ -1,0 +1,121 @@
+name: Nightly
+
+# Tier 2: the slow checks, kept out of pull requests: end-to-end tests with Playwright and the
+# cPanel package. They run:
+#
+#   - every night at 3:00 AM Santo Domingo time (see the cron line below), on main;
+#   - on demand: put the label "run-e2e" on a pull request (it runs that pull request's code and
+#     the label is removed when it starts, so it can be put again), or use Actions > Nightly >
+#     Run workflow.
+#
+# When the scheduled run (or a manual one) fails, it opens a GitHub issue dated that day, so the
+# result is waiting in the morning. A labelled run reports on the pull request instead.
+on:
+  schedule:
+    # >>> THE TIME TO CHANGE <<<  GitHub reads cron in UTC. Santo Domingo is UTC-4 all year
+    # (no daylight saving), so 3:00 AM there is 07:00 UTC. For another hour, add 4 to it.
+    - cron: '0 7 * * *'
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+# One run at a time per target; a new night does not cancel a run that is still going.
+concurrency:
+  group: nightly-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Decide what to test
+    # A pull request only starts it with the right label; the other triggers always do.
+    if: github.event_name != 'pull_request' || github.event.label.name == 'run-e2e'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # to take the label off the pull request
+    outputs:
+      ref: ${{ steps.target.outputs.ref }}
+    steps:
+      - id: target
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "ref=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Take the label off, so it can be put again
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api -X DELETE
+          "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/run-e2e"
+          || true
+
+  e2e:
+    name: End-to-end
+    needs: setup
+    uses: ./.github/workflows/_e2e.yml
+    with:
+      ref: ${{ needs.setup.outputs.ref }}
+
+  package:
+    name: Package
+    needs: setup
+    uses: ./.github/workflows/_package.yml
+    with:
+      ref: ${{ needs.setup.outputs.ref }}
+
+  report:
+    name: Report failures
+    needs: [setup, e2e, package]
+    if: always() && needs.setup.result != 'skipped' && (needs.e2e.result == 'failure' || needs.package.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      E2E: ${{ needs.e2e.result }}
+      PACKAGE: ${{ needs.package.result }}
+    steps:
+      - name: Tell where it failed
+        run: |
+          set -euo pipefail
+          summary="- End-to-end tests: ${E2E}
+          - cPanel package: ${PACKAGE}
+
+          Details and the Playwright report: ${RUN_URL}"
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" \
+              --body "The on-demand end-to-end run failed.
+
+          ${summary}"
+            exit 0
+          fi
+
+          # The day is the one in Santo Domingo, whatever the hour of the server.
+          day="$(TZ=America/Santo_Domingo date +%F)"
+          title="Nightly tests failed (${day})"
+          gh label create nightly-failure --repo "$GITHUB_REPOSITORY" \
+            --color B60205 --description "The nightly end-to-end or package checks failed" || true
+
+          # One issue per day: a second failure the same day is added as a comment.
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --label nightly-failure --state open \
+            --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again.
+
+          ${summary}"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label nightly-failure --title "$title" \
+              --body "The scheduled checks failed on \`${GITHUB_REF_NAME}\`.
+
+          ${summary}"
+          fi

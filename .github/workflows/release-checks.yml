@@ -1,0 +1,88 @@
+name: Release checks
+
+# Tier 3: everything, plus the upgrade test. It decides whether a release may be published:
+#
+#   - "Publish release branch" (mode full) runs it first and stops if it fails;
+#   - pushing a version tag (v1.2.3) runs it too, so a tagged version is known to be good.
+#
+# The upgrade test installs the previous version, puts the new one over it and runs the updater
+# (tools/upgrade). See docs/05-desarrollo/pruebas-y-ci.md.
+on:
+  workflow_call:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    name: Repository tooling tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run test:tooling
+
+  frontend:
+    name: Frontend
+    uses: ./.github/workflows/_frontend.yml
+
+  backend:
+    name: Backend
+    uses: ./.github/workflows/_backend.yml
+
+  e2e:
+    name: End-to-end
+    uses: ./.github/workflows/_e2e.yml
+
+  package:
+    name: Package
+    uses: ./.github/workflows/_package.yml
+
+  upgrade:
+    name: Upgrade from the previous version
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: atabey_upgrade
+          MARIADB_USER: atabey
+          MARIADB_PASSWORD: atabey
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the previous version is found among the tags
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, bcmath, intl
+          coverage: none
+          tools: composer:v2
+      - run: npm ci --ignore-scripts
+      - run: npm run test:upgrade
+        env:
+          ATABEY_UPGRADE_DB_NAME: atabey_upgrade
+          ATABEY_UPGRADE_DB_USER: atabey
+          ATABEY_UPGRADE_DB_PASSWORD: atabey
