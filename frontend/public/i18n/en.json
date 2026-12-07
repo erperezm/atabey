@@ -10,7 +10,8 @@
       "home": "Home",
       "errorLog": "Error log",
       "profile": "Profile",
-      "projects": "Projects"
+      "projects": "Projects",
+      "users": "Users"
     },
     "language": {
       "label": "Language",
@@ -193,10 +194,26 @@
     "roleChanged": "The role was changed.",
     "error": "We could not save that. Try again.",
     "loadError": "We could not load the members. Try again.",
-    "back": "Back to projects"
+    "back": "Back to projects",
+    "remove": "Remove",
+    "confirmRemove": "Confirm removal",
+    "cancel": "Cancel",
+    "removed": "Member removed from the project.",
+    "removeOf": "Remove {{ name }}"
   },
   "projectHome": {
     "role": "Your role: {{ role }}",
     "error": "We could not open this project."
+  },
+  "users": {
+    "title": "Users",
+    "hint": "A deactivated user cannot sign in, but keeps their name on everything they did.",
+    "projects": "Projects",
+    "platformAdmin": "Platform admin",
+    "inactive": "Deactivated",
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "loadError": "The users could not be loaded.",
+    "error": "The change could not be saved."
   }
 }

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 
 /**
  * Who belongs to a project and with which role (ATB-2.2). The routes sit behind
@@ -39,6 +40,16 @@ class ProjectMemberController extends Controller
         $this->members->add($project, $user, ProjectRole::from($request->validated('role')));
 
         return response()->json($this->members->find($project, $user), 201);
+    }
+
+    /** Removes the member from this project only; their user and history stay (ATB-2.5). */
+    public function destroy(Project $project, User $user): Response
+    {
+        abort_unless($project->members()->whereKey($user->getKey())->exists(), 404);
+
+        $this->members->remove($project, $user);
+
+        return response()->noContent();
     }
 
     public function update(ChangeMemberRoleRequest $request, Project $project, User $user): JsonResponse

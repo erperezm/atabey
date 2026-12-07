@@ -58,6 +58,12 @@ export const routes: Routes = [
     ],
   },
   {
+    // Deactivating users, for the platform administrator (ATB-2.5). The API enforces it too.
+    path: 'admin/users',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () => import('./features/admin/users/users-page').then((m) => m.UsersPage),
+  },
+  {
     // Latest server errors, for the platform administrator (ATB-0.14). The API enforces the
     // permission as well; the guard only keeps the screen away from everyone else.
     path: 'admin/error-log',

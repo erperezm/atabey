@@ -6,6 +6,7 @@ use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureProjectManager;
 use App\Http\Middleware\EnsureProjectMember;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Support\ApiErrorResponder;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform.admin' => EnsurePlatformAdmin::class,
             'project.manager' => EnsureProjectManager::class,
             'session.password' => EndSessionsWithOldPassword::class,
+            'user.active' => EnsureUserIsActive::class,
         ]);
         // Check membership BEFORE route model binding, so a project the user cannot enter answers
         // 403 whether it exists or not (binding would answer 404 and reveal which ids exist).

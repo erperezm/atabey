@@ -100,6 +100,62 @@ describe('MembersPage', () => {
     http.expectOne('api/projects/4/members').flush([ana, bea]);
   });
 
+  const removeButton = (name: string) =>
+    root().querySelector(`button[aria-label="Remove ${name}"]`) as HTMLButtonElement;
+
+  it('asks for a second click before removing a member', () => {
+    open();
+
+    removeButton('Bea').click();
+    fixture.detectChanges();
+    expect(root().textContent).toContain('Confirm removal');
+    http.expectNone('api/projects/4/members/2');
+
+    const confirm = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Confirm removal'),
+    ) as HTMLButtonElement;
+    confirm.click();
+    http.expectOne({ method: 'DELETE', url: 'api/projects/4/members/2' }).flush(null);
+    http.expectOne('api/projects/4/members').flush([ana]);
+    fixture.detectChanges();
+
+    expect(root().textContent).not.toContain('Bea');
+  });
+
+  it('does not remove anyone when the removal is cancelled', () => {
+    open();
+
+    removeButton('Bea').click();
+    fixture.detectChanges();
+    const cancel = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Cancel'),
+    ) as HTMLButtonElement;
+    cancel.click();
+    fixture.detectChanges();
+
+    expect(removeButton('Bea')).not.toBeNull();
+  });
+
+  it('keeps the member when the server refuses the removal', () => {
+    open();
+
+    removeButton('Ana').click();
+    fixture.detectChanges();
+    const confirm = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Confirm removal'),
+    ) as HTMLButtonElement;
+    confirm.click();
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/members/1' })
+      .flush(
+        { errors: { user: ['A project needs at least one admin.'] } },
+        { status: 422, statusText: 'x' },
+      );
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Ana');
+  });
+
   it('adds an existing user with just an email and a role', () => {
     open();
     type('member-email', 'carlos@example.com');

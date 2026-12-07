@@ -9,6 +9,9 @@
         <th scope="col">{{ 'members.name' | transloco }}</th>
         <th scope="col">{{ 'members.email' | transloco }}</th>
         <th scope="col">{{ 'members.role' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'projects.actions' | transloco }}</span>
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -28,6 +31,24 @@
                 </option>
               }
             </select>
+          </td>
+          <td class="actions">
+            @if (removing() === member.user_id) {
+              <button type="button" (click)="remove(member)">
+                {{ 'members.confirmRemove' | transloco }}
+              </button>
+              <button type="button" (click)="removing.set(null)">
+                {{ 'members.cancel' | transloco }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                [attr.aria-label]="'members.removeOf' | transloco: { name: member.name }"
+                (click)="removing.set(member.user_id)"
+              >
+                {{ 'members.remove' | transloco }}
+              </button>
+            }
           </td>
         </tr>
       }

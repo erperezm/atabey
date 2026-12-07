@@ -46,6 +46,12 @@ class PermissionSync
         $this->inTeam($project, fn () => $this->assign($user, $role));
     }
 
+    /** Takes every role the user had in the project away. */
+    public function revoke(Project $project, User $user): void
+    {
+        $this->inTeam($project, fn () => $user->syncRoles([]));
+    }
+
     /** Rebuilds everything, for every project. */
     public function all(): void
     {

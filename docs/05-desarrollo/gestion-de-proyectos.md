@@ -80,3 +80,20 @@ Each role is limited to its own actions, **enforced on the server**; the screens
 `GET /api/projects/{project}` returns `permissions` for the caller. Angular: `ProjectPermissions` (`core/projects`) loads them for the active project and forgets them on a switch; `*appCan="'products.delete'"` shows an element only when granted.
 
 Tests: `PermissionsTest` (catalog, role × permission matrix over HTTP, same user in two projects, role change, sync, backup), and the specs of `ProjectPermissions` and `CanDirective`. The matrix of every role × every action of each module is extended as the modules arrive.
+
+## Deactivating users and removing members (ATB-2.5)
+
+Users are **never deleted**: documents and audit entries keep their name. Two separate tools:
+
+| Call (platform admin)                           | Does                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /api/admin/users`                          | Every user with status and number of projects                                |
+| `POST /api/admin/users/{user}/deactivate`       | Blocks sign-in and ends open sessions                                        |
+| `POST /api/admin/users/{user}/activate`         | Brings the user back                                                         |
+| `DELETE /api/projects/{project}/members/{user}` | Project admin or platform admin: takes the user out of **that project only** |
+
+Rules: nobody deactivates their own account, and the last active platform admin cannot be deactivated (422 on `user`). A project keeps at least one admin, so the last one cannot be removed. Removing a member drops their role in the project (permission tables included) and clears `last_project_id` when it pointed there.
+
+Sessions: sign-in already refused inactive users; the `user.active` middleware (`EnsureUserIsActive`, after `auth:sanctum` on every authenticated route) answers 401 and closes the session of someone deactivated while signed in, so it stops on their next request.
+
+Angular: `/admin/users` (menu "Users", platform admin only) and a "Remove" button per row in the members page, which asks for a second click. Tests: `UserDeactivationTest`, the specs of `UsersPage` and `MembersPage`, and `e2e/users.e2e.ts`.

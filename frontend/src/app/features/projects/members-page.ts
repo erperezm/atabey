@@ -40,6 +40,8 @@ export class MembersPage implements OnInit {
   protected readonly members = signal<Member[] | null>(null);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
+  /** The member whose removal is waiting for a second click, so it is never accidental. */
+  protected readonly removing = signal<number | null>(null);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -66,6 +68,17 @@ export class MembersPage implements OnInit {
         this.notifier.error(this.messageFor(err));
         this.reload(); // put the selector back to what the server has
       },
+    });
+  }
+
+  protected remove(member: Member): void {
+    this.removing.set(null);
+    this.api.remove(this.projectId, member.user_id).subscribe({
+      next: () => {
+        this.notifier.success(this.transloco.translate('members.removed'));
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => this.notifier.error(this.messageFor(err)),
     });
   }
 

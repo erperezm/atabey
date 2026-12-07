@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
@@ -26,9 +27,13 @@ Route::get('/health', HealthController::class)->name('health');
 
 // Installation-level routes: only the platform administrator.
 Route::prefix('admin')
-    ->middleware(['session.password', 'auth:sanctum', 'platform.admin'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'platform.admin'])
     ->group(function (): void {
         Route::get('/error-log', ErrorLogController::class)->name('admin.error-log');
+
+        Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+        Route::post('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('admin.users.deactivate');
+        Route::post('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('admin.users.activate');
 
         Route::get('/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
         Route::post('/projects', [AdminProjectController::class, 'store'])->name('admin.projects.store');
@@ -40,7 +45,7 @@ Route::prefix('admin')
 
 Route::post('/login', [SessionController::class, 'store'])->name('login');
 
-Route::middleware(['session.password', 'auth:sanctum'])->group(function (): void {
+Route::middleware(['session.password', 'auth:sanctum', 'user.active'])->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/user', [SessionController::class, 'show'])->name('user');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -49,17 +54,18 @@ Route::middleware(['session.password', 'auth:sanctum'])->group(function (): void
 
 // Who belongs to a project (ATB-2.2): the platform admin or the admin of that project only.
 Route::prefix('projects/{project}/members')
-    ->middleware(['session.password', 'auth:sanctum', 'project.manager'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
     ->group(function (): void {
         Route::get('/', [ProjectMemberController::class, 'index'])->name('projects.members.index');
         Route::post('/', [ProjectMemberController::class, 'store'])->name('projects.members.store');
         Route::patch('/{user}', [ProjectMemberController::class, 'update'])->name('projects.members.update');
+        Route::delete('/{user}', [ProjectMemberController::class, 'destroy'])->name('projects.members.destroy');
     });
 
 // Everything a project owns lives under /api/projects/{project}: the middleware lets members in
 // and sets the current project, which the models use to filter and stamp project_id (ADR 0007).
 Route::prefix('projects/{project}')
-    ->middleware(['session.password', 'auth:sanctum', 'project.member'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.member'])
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

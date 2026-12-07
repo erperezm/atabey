@@ -10,7 +10,8 @@
       "home": "Inicio",
       "errorLog": "Registro de errores",
       "profile": "Perfil",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "users": "Usuarios"
     },
     "language": {
       "label": "Idioma",
@@ -193,10 +194,26 @@
     "roleChanged": "El rol se cambió.",
     "error": "No pudimos guardar eso. Inténtalo de nuevo.",
     "loadError": "No pudimos cargar los miembros. Inténtalo de nuevo.",
-    "back": "Volver a proyectos"
+    "back": "Volver a proyectos",
+    "remove": "Quitar",
+    "confirmRemove": "Confirmar",
+    "cancel": "Cancelar",
+    "removed": "Miembro quitado del proyecto.",
+    "removeOf": "Quitar a {{ name }}"
   },
   "projectHome": {
     "role": "Tu rol: {{ role }}",
     "error": "No pudimos abrir este proyecto."
+  },
+  "users": {
+    "title": "Usuarios",
+    "hint": "Un usuario desactivado no puede entrar, pero conserva su nombre en todo lo que hizo.",
+    "projects": "Proyectos",
+    "platformAdmin": "Admin de plataforma",
+    "inactive": "Desactivado",
+    "deactivate": "Desactivar",
+    "activate": "Reactivar",
+    "loadError": "No se pudieron cargar los usuarios.",
+    "error": "No se pudo guardar el cambio."
   }
 }

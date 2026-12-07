@@ -59,6 +59,12 @@ export class Shell {
       platformAdminOnly: true,
     },
     {
+      labelKey: 'layout.menu.users',
+      icon: 'pi pi-users',
+      route: '/admin/users',
+      platformAdminOnly: true,
+    },
+    {
       labelKey: 'layout.menu.errorLog',
       icon: 'pi pi-exclamation-triangle',
       route: '/admin/error-log',

@@ -36,6 +36,11 @@ export class MembersApi {
     return this.api.post<Member>(`projects/${projectId}/members`, member);
   }
 
+  /** Takes the member out of this project; the user and their history stay (ATB-2.5). */
+  remove(projectId: number, userId: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/members/${userId}`);
+  }
+
   changeRole(projectId: number, userId: number, role: ProjectRole): Observable<Member> {
     return this.api.patch<Member>(`projects/${projectId}/members/${userId}`, { role });
   }

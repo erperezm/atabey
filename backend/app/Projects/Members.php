@@ -80,6 +80,26 @@ class Members
         $this->permissions->member($project, $user, $role);
     }
 
+    /**
+     * Takes the user out of the project (ATB-2.5). The user and everything they did stay, so
+     * documents and audit entries keep their name; they just cannot enter this project any more.
+     * A project always keeps at least one admin.
+     */
+    public function remove(Project $project, User $user): void
+    {
+        if ($project->roleOf($user) === ProjectRole::Admin && $this->adminCount($project) <= 1) {
+            throw ValidationException::withMessages(['user' => [__('members.last_admin_remove')]]);
+        }
+
+        $project->members()->detach($user->getKey());
+        $this->permissions->revoke($project, $user);
+
+        // Do not reopen, on the next sign-in, a project they can no longer enter.
+        if ($user->last_project_id === $project->getKey()) {
+            $user->forceFill(['last_project_id' => null])->save();
+        }
+    }
+
     private function adminCount(Project $project): int
     {
         return $project->members()->wherePivot('role', ProjectRole::Admin->value)->count();
