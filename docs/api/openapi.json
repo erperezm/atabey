@@ -811,8 +811,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": ["array", "null"],
-                  "items": {}
+                  "type": ["object", "null"],
+                  "properties": {
+                    "user_id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["user_id", "name", "email", "role", "is_active"]
                 }
               }
             }
@@ -869,8 +886,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": ["array", "null"],
-                  "items": {}
+                  "type": ["object", "null"],
+                  "properties": {
+                    "user_id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["user_id", "name", "email", "role", "is_active"]
                 }
               }
             }
