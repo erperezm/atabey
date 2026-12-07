@@ -19,10 +19,19 @@ const both = [
 test.describe('active project', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/api/projects/1', (route) =>
-      route.fulfill({ json: { id: 1, name: 'Abonos del Cibao', role: 'admin' } }),
+      route.fulfill({
+        json: {
+          id: 1,
+          name: 'Abonos del Cibao',
+          role: 'admin',
+          permissions: ['members.manage'],
+        },
+      }),
     );
     await page.route('**/api/projects/2', (route) =>
-      route.fulfill({ json: { id: 2, name: 'Agroquímicos Norte', role: 'viewer' } }),
+      route.fulfill({
+        json: { id: 2, name: 'Agroquímicos Norte', role: 'viewer', permissions: [] },
+      }),
     );
   });
 
