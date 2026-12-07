@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,3 +16,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/health', HealthController::class)->name('health');
+
+// Everything a project owns lives under /api/projects/{project}: the middleware lets members in
+// and sets the current project, which the models use to filter and stamp project_id (ADR 0007).
+Route::prefix('projects/{project}')
+    ->middleware(['auth:sanctum', 'project.member'])
+    ->group(function (): void {
+        Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
+    });

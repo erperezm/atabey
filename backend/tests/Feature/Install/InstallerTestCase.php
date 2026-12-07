@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Install;
 
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +44,8 @@ abstract class InstallerTestCase extends TestCase
     {
         $this->dropAllTables();
         $this->removeDirectory($this->dir);
+        // The database was emptied: the next RefreshDatabase test must migrate it again.
+        RefreshDatabaseState::$migrated = false;
 
         parent::tearDown();
     }
