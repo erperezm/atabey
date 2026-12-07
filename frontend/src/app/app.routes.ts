@@ -9,4 +9,11 @@ export const routes: Routes = [
     path: 'install',
     loadComponent: () => import('./features/install/install-page').then((m) => m.InstallPage),
   },
+  {
+    // Latest server errors, for the platform administrator (ATB-0.14). The backend enforces
+    // the permission; a sign-in guard and menu entry arrive with ATB-1.1 and ATB-2.4.
+    path: 'admin/error-log',
+    loadComponent: () =>
+      import('./features/admin/error-log/error-log-page').then((m) => m.ErrorLogPage),
+  },
 ];

@@ -201,6 +201,8 @@ class Installer
             'APP_URL' => $appUrl,
             'APP_LOCALE' => $locale,
             'APP_TIMEZONE' => (string) config('atabey.install.timezone'),
+            // One file per day, so the admin screen can show the latest errors without SSH.
+            'LOG_STACK' => 'daily',
             'LOG_LEVEL' => 'warning',
             'DB_CONNECTION' => 'mariadb',
             'DB_HOST' => $database->host,
