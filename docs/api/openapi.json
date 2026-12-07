@@ -12,6 +12,34 @@
     }
   ],
   "paths": {
+    "/admin/error-log": {
+      "get": {
+        "operationId": "admin.error-log",
+        "tags": ["ErrorLog"],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health",
@@ -525,8 +553,8 @@
       }
     },
     "responses": {
-      "ModelNotFoundException": {
-        "description": "Not found",
+      "AuthenticationException": {
+        "description": "Unauthenticated",
         "content": {
           "application/json": {
             "schema": {
@@ -542,8 +570,8 @@
           }
         }
       },
-      "AuthenticationException": {
-        "description": "Unauthenticated",
+      "ModelNotFoundException": {
+        "description": "Not found",
         "content": {
           "application/json": {
             "schema": {
