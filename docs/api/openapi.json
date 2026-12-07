@@ -373,6 +373,88 @@
         }
       }
     },
+    "/forgot-password": {
+      "post": {
+        "operationId": "password.email",
+        "tags": ["PasswordReset"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "operationId": "password.store",
+        "tags": ["PasswordReset"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/profile": {
       "patch": {
         "operationId": "profile.update",
@@ -402,215 +484,6 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationException"
-          }
-        }
-      }
-    },
-    "/admin/projects": {
-      "get": {
-        "operationId": "admin.projects.index",
-        "summary": "Archived projects are hidden unless `?include_archived=1` asks for them",
-        "tags": ["Project"],
-        "responses": {
-          "200": {
-            "description": "Array of `ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProjectResource"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
-          }
-        }
-      },
-      "post": {
-        "operationId": "admin.projects.store",
-        "tags": ["Project"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProjectRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "`ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
-          },
-          "422": {
-            "$ref": "#/components/responses/ValidationException"
-          }
-        }
-      }
-    },
-    "/admin/projects/{project}": {
-      "get": {
-        "operationId": "admin.projects.show",
-        "tags": ["Project"],
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "description": "The project ID",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "`ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/ModelNotFoundException"
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
-          }
-        }
-      },
-      "patch": {
-        "operationId": "admin.projects.update",
-        "tags": ["Project"],
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "description": "The project ID",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProjectRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "`ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/ModelNotFoundException"
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
-          },
-          "422": {
-            "$ref": "#/components/responses/ValidationException"
-          }
-        }
-      }
-    },
-    "/admin/projects/{project}/archive": {
-      "post": {
-        "operationId": "admin.projects.archive",
-        "summary": "Makes the project read-only and hides it from the selector",
-        "tags": ["Project"],
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "description": "The project ID",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "`ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/ModelNotFoundException"
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
-          }
-        }
-      }
-    },
-    "/admin/projects/{project}/restore": {
-      "post": {
-        "operationId": "admin.projects.restore",
-        "tags": ["Project"],
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "description": "The project ID",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "`ProjectResource`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/ModelNotFoundException"
-          },
-          "401": {
-            "$ref": "#/components/responses/AuthenticationException"
           }
         }
       }
@@ -812,12 +685,6 @@
         "required": ["current_password", "password", "password_confirmation"],
         "title": "ChangePasswordRequest"
       },
-      "Currency": {
-        "type": "string",
-        "description": "Currencies Atabey works with. The code is what gets stored (a 3-letter column).\n| |\n|---|\n| `DOP` <br/> Dominican peso: the currency of the books and of every tax document. |\n| `USD` <br/>  |",
-        "enum": ["DOP", "USD"],
-        "title": "Currency"
-      },
       "DatabaseRequest": {
         "type": "object",
         "description": "Connection data typed in the wizard, to test it before installing.",
@@ -846,6 +713,18 @@
         },
         "required": ["host", "port", "database", "username", "password"],
         "title": "DatabaseRequest"
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "description": "The email a person types on \"forgot your password\" (ATB-1.4).",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": ["email"],
+        "title": "ForgotPasswordRequest"
       },
       "InstallRequest": {
         "type": "object",
@@ -924,82 +803,26 @@
         "required": ["email", "password"],
         "title": "LoginRequest"
       },
-      "ProjectRequest": {
+      "ResetPasswordRequest": {
         "type": "object",
-        "description": "Data the platform admin enters when creating or editing a project (ATB-2.1). The same rules\nserve both; on edit only the fields sent are validated and changed.",
+        "description": "The link's token and email plus the new password, typed twice (ATB-1.4).",
         "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "description": {
-            "type": ["string", "null"],
-            "maxLength": 2000
-          },
-          "tax_id": {
-            "type": ["string", "null"],
-            "description": "RNC has 9 digits, a c\u00e9dula 11.",
-            "pattern": "^(\\d{9}|\\d{11})$"
-          },
-          "address": {
-            "type": ["string", "null"],
-            "maxLength": 255
-          },
-          "base_currency": {
-            "$ref": "#/components/schemas/Currency"
-          }
-        },
-        "required": ["name", "base_currency"],
-        "title": "ProjectRequest"
-      },
-      "ProjectResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
+          "token": {
             "type": "string"
           },
-          "description": {
-            "type": ["string", "null"]
-          },
-          "tax_id": {
-            "type": ["string", "null"]
-          },
-          "address": {
-            "type": ["string", "null"]
-          },
-          "base_currency": {
+          "email": {
             "type": "string",
-            "enum": ["DOP", "USD"]
+            "format": "email"
           },
-          "archived": {
-            "type": "boolean"
+          "password": {
+            "type": "string"
           },
-          "members_count": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "integer",
-                "minimum": 0
-              }
-            ]
+          "password_confirmation": {
+            "type": "string"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "tax_id",
-          "address",
-          "base_currency",
-          "archived",
-          "members_count"
-        ],
-        "title": "ProjectResource"
+        "required": ["token", "email", "password", "password_confirmation"],
+        "title": "ResetPasswordRequest"
       },
       "UpdateProfileRequest": {
         "type": "object",
