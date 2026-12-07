@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Money\Currency;
 use App\Projects\ProjectRole;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -13,11 +15,38 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * An independent business unit. Every business record belongs to exactly one project
  * (ADR 0007); people reach it only through a membership.
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'description', 'tax_id', 'address', 'base_currency'])]
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'base_currency' => Currency::class,
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    /** Archived projects are read-only and hidden from the project selector. */
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    /**
+     * Projects that are not archived.
+     *
+     * @param  Builder<Project>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereNull('archived_at');
+    }
 
     /**
      * @return BelongsToMany<User, $this>

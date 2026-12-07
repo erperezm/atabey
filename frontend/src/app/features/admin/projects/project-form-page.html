@@ -1,0 +1,57 @@
+<h1>{{ (editing ? 'projects.editTitle' : 'projects.newTitle') | transloco }}</h1>
+
+@if (loadFailed()) {
+  <p class="error" role="alert">{{ 'projects.loadError' | transloco }}</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="project-name">{{ 'projects.name' | transloco }}</label>
+      <input pInputText id="project-name" type="text" formControlName="name" />
+    </div>
+
+    <div class="field">
+      <label for="project-description">{{ 'projects.description' | transloco }}</label>
+      <textarea id="project-description" rows="3" formControlName="description"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="project-tax-id">{{ 'projects.taxId' | transloco }}</label>
+      <input
+        pInputText
+        id="project-tax-id"
+        type="text"
+        inputmode="numeric"
+        formControlName="tax_id"
+      />
+      <small>{{ 'projects.taxIdHint' | transloco }}</small>
+    </div>
+
+    <div class="field">
+      <label for="project-address">{{ 'projects.address' | transloco }}</label>
+      <input pInputText id="project-address" type="text" formControlName="address" />
+    </div>
+
+    <div class="field">
+      <label for="project-currency">{{ 'projects.currency' | transloco }}</label>
+      <select id="project-currency" formControlName="base_currency">
+        @for (currency of currencies; track currency) {
+          <option [value]="currency">{{ currency }}</option>
+        }
+      </select>
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="'projects.save' | transloco"
+        [loading]="busy()"
+        [disabled]="busy()"
+      />
+      <a routerLink="/admin/projects">{{ 'projects.cancel' | transloco }}</a>
+    </div>
+  </form>
+}

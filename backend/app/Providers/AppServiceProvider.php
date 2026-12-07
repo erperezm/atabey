@@ -11,6 +11,7 @@ use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // API answers are the resource itself, never wrapped in {"data": …}.
+        JsonResource::withoutWrapping();
+
         $this->configureRateLimiting();
         $this->configureTrustedProxies();
         $this->configureApiDocumentation();

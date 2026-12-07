@@ -51,6 +51,12 @@ export class Shell {
     { labelKey: 'layout.menu.home', icon: 'pi pi-home', route: '/' },
     { labelKey: 'layout.menu.profile', icon: 'pi pi-user', route: '/profile' },
     {
+      labelKey: 'layout.menu.projects',
+      icon: 'pi pi-briefcase',
+      route: '/admin/projects',
+      platformAdminOnly: true,
+    },
+    {
       labelKey: 'layout.menu.errorLog',
       icon: 'pi pi-exclamation-triangle',
       route: '/admin/error-log',

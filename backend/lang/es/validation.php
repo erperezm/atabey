@@ -22,6 +22,7 @@ return [
         'numbers' => ':attribute debe contener al menos un número.',
         'symbols' => ':attribute debe contener al menos un símbolo.',
     ],
+    'tax_id' => 'Escribe un RNC válido (9 dígitos) o una cédula (11 dígitos).',
     'required' => 'El campo :attribute es obligatorio.',
     'string' => ':attribute debe ser texto.',
 

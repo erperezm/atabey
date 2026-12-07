@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  * to answer the same 403, so ids cannot be probed. On success the project becomes the current
  * project, and the route parameter is replaced by the Project model.
  *
+ * An archived project answers 423 (locked) to anything that would change it.
+ *
  * Even platform administrators need a membership: their power is creating projects and users,
  * not reading business data.
  */
@@ -32,6 +34,9 @@ class EnsureProjectMember
         if ($user === null || $project === null || ! $project->members()->whereKey($user->getKey())->exists()) {
             abort(403);
         }
+
+        // An archived project can be read (reports, backup) but nothing in it can change.
+        abort_if($project->isArchived() && ! $request->isMethodSafe(), 423);
 
         $request->route()->setParameter('project', $project);
         $this->current->set($project);

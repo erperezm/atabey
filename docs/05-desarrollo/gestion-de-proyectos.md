@@ -1,0 +1,30 @@
+# Managing projects
+
+Story ATB-2.1. Only the **platform administrator** (the `is_platform_admin` flag on the user) creates, edits and archives projects. It is separate from the per-project roles (viewer, operator, admin), and it does not make them a member: who works in a project is decided with memberships (ATB-2.2).
+
+## What a project holds
+
+`name`, `description`, `tax_id` (RNC with 9 digits or cédula with 11; dashes are accepted and removed), `address` and `base_currency` (`DOP` or `USD`, default `DOP`). The logo arrives with ATB-3.5.
+
+## API (all behind `platform.admin`)
+
+| Call                                         | Does                                                          |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| `GET /api/admin/projects`                    | Lists projects; archived ones only with `?include_archived=1` |
+| `POST /api/admin/projects`                   | Creates one (`name` and `base_currency` required)             |
+| `GET /api/admin/projects/{project}`          | Shows one                                                     |
+| `PATCH /api/admin/projects/{project}`        | Changes only the fields sent                                  |
+| `POST /api/admin/projects/{project}/archive` | Archives it                                                   |
+| `POST /api/admin/projects/{project}/restore` | Brings it back                                                |
+
+## Archived projects
+
+An archived project is read-only: members can still read it and download its backup, but any request that would change it answers **423 Locked** (`EnsureProjectMember`, translated message `errors.project_archived`). It leaves the user's project list (`projects` in `GET /api/user`) so it will not appear in the selector (ATB-2.3). Nothing is deleted.
+
+## Angular
+
+Platform admins get a "Projects" entry in the menu: `/admin/projects` (list, show archived, archive and restore), `/admin/projects/new` and `/admin/projects/:id`. Tests: `Admin/ProjectAdminTest`, the specs next to each file and `e2e/projects.e2e.ts`.
+
+## API resources
+
+Resources are returned as is, not wrapped in `{"data": …}` (`JsonResource::withoutWrapping()` in `AppServiceProvider`).

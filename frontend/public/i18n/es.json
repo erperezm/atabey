@@ -9,7 +9,8 @@
       "ariaLabel": "Principal",
       "home": "Inicio",
       "errorLog": "Registro de errores",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "projects": "Proyectos"
     },
     "language": {
       "label": "Idioma",
@@ -142,5 +143,30 @@
     "mismatch": "Las dos contraseñas nuevas no coinciden.",
     "changed": "Tu contraseña se cambió.",
     "error": "No pudimos cambiar tu contraseña. Inténtalo de nuevo."
+  },
+  "projects": {
+    "title": "Proyectos",
+    "new": "Nuevo proyecto",
+    "newTitle": "Nuevo proyecto",
+    "editTitle": "Editar proyecto",
+    "showArchived": "Mostrar proyectos archivados",
+    "empty": "Todavía no hay proyectos.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "taxId": "RNC o cédula",
+    "taxIdHint": "9 dígitos para un RNC, 11 para una cédula. Se aceptan guiones.",
+    "address": "Dirección",
+    "currency": "Moneda base",
+    "members": "Miembros",
+    "actions": "Acciones",
+    "archived": "Archivado",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "save": "Guardar proyecto",
+    "cancel": "Cancelar",
+    "saved": "El proyecto se guardó.",
+    "saveError": "No pudimos guardar el proyecto. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo."
   }
 }

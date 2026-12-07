@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
@@ -27,6 +28,13 @@ Route::prefix('admin')
     ->middleware(['session.password', 'auth:sanctum', 'platform.admin'])
     ->group(function (): void {
         Route::get('/error-log', ErrorLogController::class)->name('admin.error-log');
+
+        Route::get('/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
+        Route::post('/projects', [AdminProjectController::class, 'store'])->name('admin.projects.store');
+        Route::get('/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
+        Route::patch('/projects/{project}', [AdminProjectController::class, 'update'])->name('admin.projects.update');
+        Route::post('/projects/{project}/archive', [AdminProjectController::class, 'archive'])->name('admin.projects.archive');
+        Route::post('/projects/{project}/restore', [AdminProjectController::class, 'restore'])->name('admin.projects.restore');
     });
 
 Route::post('/login', [SessionController::class, 'store'])->name('login');
