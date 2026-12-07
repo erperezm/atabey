@@ -65,6 +65,16 @@ test('public part: no private file can be reached from the web', () => {
   }
 });
 
+test('public .htaccess forces HTTPS and sets the security headers', () => {
+  const htaccess = readFileSync(join(publicDir, '.htaccess'), 'utf8');
+  const redirect = htaccess.indexOf('RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]');
+  assert.ok(redirect > -1, 'plain http is redirected to https');
+  assert.ok(redirect < htaccess.indexOf('api/index.php [L]'), 'before any other rule');
+  assert.match(htaccess, /X-Content-Type-Options "nosniff"/);
+  assert.match(htaccess, /X-Frame-Options "DENY"/);
+  assert.match(htaccess, /Strict-Transport-Security/);
+});
+
 test('public .htaccess keeps /api and /sanctum out of the Angular rewrite', () => {
   const htaccess = readFileSync(join(publicDir, '.htaccess'), 'utf8');
   const apiRule = htaccess.indexOf('RewriteRule ^(api|sanctum)(/|$) api/index.php [L]');
