@@ -86,3 +86,13 @@ select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.cron-command {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--p-content-hover-background, rgb(0 0 0 / 5%));
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

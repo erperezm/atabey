@@ -227,6 +227,29 @@
               <p>{{ 'install.done.body' | transloco }}</p>
               <a href="./">{{ 'install.done.open' | transloco }}</a>
             </div>
+
+            <section class="notice" aria-labelledby="cron-title">
+              <h2 id="cron-title">{{ 'install.cron.title' | transloco }}</h2>
+              <p>{{ 'install.cron.body' | transloco }}</p>
+              @if (scheduler(); as cron) {
+                <pre class="cron-command"><code>{{ cron.cron_command }}</code></pre>
+                @if (cron.healthy && cron.every_minute !== false) {
+                  <p class="success" role="status">{{ 'install.cron.working' | transloco }}</p>
+                } @else if (cron.last_run_at && cron.every_minute === false) {
+                  <p role="status">{{ 'install.cron.tooSlow' | transloco }}</p>
+                } @else if (cron.last_run_at) {
+                  <p role="status">{{ 'install.cron.stopped' | transloco }}</p>
+                } @else {
+                  <p role="status">{{ 'install.cron.waiting' | transloco }}</p>
+                }
+              }
+              <p-button
+                [label]="'install.cron.check' | transloco"
+                severity="secondary"
+                [disabled]="busy()"
+                (onClick)="checkScheduler()"
+              />
+            </section>
           }
         }
       }

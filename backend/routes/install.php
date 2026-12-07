@@ -21,5 +21,6 @@ Route::middleware(RequireInstallerToken::class)->group(function (): void {
     Route::post('/requirements', [InstallController::class, 'requirements'])->name('install.requirements');
     Route::post('/database', [InstallController::class, 'testDatabase'])->name('install.database');
     Route::post('/', [InstallController::class, 'install'])->name('install.run');
+    Route::post('/scheduler', [InstallController::class, 'scheduler'])->name('install.scheduler');
     Route::post('/update', [InstallController::class, 'update'])->name('install.update');
 });
