@@ -122,7 +122,8 @@
     "email": "Correo",
     "password": "Contraseña",
     "submit": "Entrar",
-    "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo."
+    "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo.",
+    "forgot": "¿Olvidaste tu contraseña?"
   },
   "profile": {
     "title": "Mi perfil",
@@ -143,6 +144,23 @@
     "mismatch": "Las dos contraseñas nuevas no coinciden.",
     "changed": "Tu contraseña se cambió.",
     "error": "No pudimos cambiar tu contraseña. Inténtalo de nuevo."
+  },
+  "forgot": {
+    "title": "¿Olvidaste tu contraseña?",
+    "intro": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+    "submit": "Enviar el enlace",
+    "sent": "Si ese correo tiene una cuenta, un enlace para elegir una nueva contraseña va en camino. Sirve una sola vez y vence en 60 minutos.",
+    "error": "No pudimos enviar el enlace. Inténtalo de nuevo en un momento.",
+    "back": "Volver a iniciar sesión"
+  },
+  "reset": {
+    "title": "Elige una nueva contraseña",
+    "hint": "Al menos {{ min }} caracteres.",
+    "submit": "Guardar la nueva contraseña",
+    "done": "Tu contraseña se cambió. Inicia sesión con la nueva.",
+    "error": "No pudimos cambiar tu contraseña. Pide un enlace nuevo e inténtalo de nuevo.",
+    "brokenLink": "Este enlace está incompleto. Pide uno nuevo.",
+    "askAgain": "Pedir un enlace nuevo"
   },
   "projects": {
     "title": "Proyectos",

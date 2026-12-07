@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ErrorLogController;
@@ -39,6 +40,10 @@ Route::prefix('admin')
     });
 
 Route::post('/login', [SessionController::class, 'store'])->name('login');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+    ->middleware('throttle:5,1')->name('password.email');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+    ->middleware('throttle:10,1')->name('password.store');
 
 Route::middleware(['session.password', 'auth:sanctum'])->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
