@@ -33,6 +33,16 @@ case "$MODE" in
     ;;
 esac
 
+# Refuse an incomplete release before touching anything: without vendor/ the application cannot
+# start, and a half-copied core would replace a working one.
+for required in atabey-core/vendor/autoload.php atabey-core/bootstrap/cache/packages.php \
+  atabey-core/bootstrap/cache/services.php atabey-public/index.html atabey-public/api/index.php; do
+  if [ ! -f "$required" ]; then
+    echo "The release is incomplete: $required is missing. Nothing was copied." >&2
+    exit 1
+  fi
+done
+
 # Replace the whole folder tree with the release, keeping what belongs to the installation.
 # rsync is used when the server has it; cp is the fallback (it cannot delete old files).
 sync_tree() {
