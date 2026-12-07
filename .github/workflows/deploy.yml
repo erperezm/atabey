@@ -1,0 +1,115 @@
+name: Deploy to cPanel
+
+# Builds the cPanel package and uploads it over SSH. Manual only: Actions tab > "Deploy to cPanel"
+# > Run workflow. Run "Deploy access check" first to prove the connection.
+#
+#   atabey-public -> /homes3/quarsec/public_html/atabey   (served by the web server)
+#   atabey-core   -> /homes3/quarsec/atabey_data          (private; never served)
+#
+# Files that belong to the installation are never touched: .env, install.token, storage/ and the
+# cached config. After a deploy, open /install with a new install.token to run the updater.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "deploy" to confirm that this uploads to the live server
+        required: true
+      base_href:
+        description: >
+          Path where the site is served. Use / when the (sub)domain points at the public folder,
+          or /atabey/ when it is served from a sub-folder of the domain.
+        required: false
+        default: /
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+env:
+  PUBLIC_DIR: /homes3/quarsec/public_html/atabey
+  CORE_DIR: /homes3/quarsec/atabey_data
+
+jobs:
+  deploy:
+    name: Build and upload
+    if: ${{ inputs.confirm == 'deploy' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, bcmath, intl
+          coverage: none
+          tools: composer:v2
+      - run: npm ci --ignore-scripts
+      - run: npm ci
+        working-directory: frontend
+      - name: Build the package
+        env:
+          BASE_HREF: ${{ inputs.base_href }}
+        run: npm run package -- --base-href "$BASE_HREF" --skip-zip
+      - name: Point the public part at the private core
+        run: |
+          set -euo pipefail
+          file=dist/atabey-public/api/index.php
+          sed -i "s#^const ATABEY_CORE_PATH = '';#const ATABEY_CORE_PATH = '${CORE_DIR}';#" "$file"
+          grep -q "^const ATABEY_CORE_PATH = '${CORE_DIR}';" "$file"
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+      - name: Check the server has what the deploy needs
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+          ssh "$SSH_USER@deploy-server" "command -v rsync >/dev/null && test -d '$PUBLIC_DIR' && test -d '$CORE_DIR'"
+      - name: Upload the public part
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+          rsync -rltz --delete --chmod=D755,F644 \
+            --exclude '/claudeWasHere.txt' \
+            dist/atabey-public/ "$SSH_USER@deploy-server:$PUBLIC_DIR/"
+      - name: Upload the private core
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+          # First deploy only: create the writable folders without touching what exists.
+          rsync -rltz --ignore-existing --chmod=D775,F664 \
+            dist/atabey-core/storage/ "$SSH_USER@deploy-server:$CORE_DIR/storage/"
+          rsync -rltz --ignore-existing --chmod=D775,F664 \
+            dist/atabey-core/bootstrap/cache/ "$SSH_USER@deploy-server:$CORE_DIR/bootstrap/cache/"
+          # Code and dependencies. Installation state stays where it is.
+          rsync -rltz --delete --chmod=D755,F644 \
+            --exclude '/.env' \
+            --exclude '/install.token' \
+            --exclude '/claudeWasHere.txt' \
+            --exclude '/storage/' \
+            --exclude '/bootstrap/cache/' \
+            dist/atabey-core/ "$SSH_USER@deploy-server:$CORE_DIR/"
+          # The package manifests must follow the new dependencies.
+          rsync -rltz --chmod=F644 \
+            dist/atabey-core/bootstrap/cache/packages.php dist/atabey-core/bootstrap/cache/services.php \
+            "$SSH_USER@deploy-server:$CORE_DIR/bootstrap/cache/"
+          # A cached config from the previous version could miss new settings. Laravel runs fine
+          # without it; the updater at /install caches it again.
+          ssh "$SSH_USER@deploy-server" "rm -f '$CORE_DIR/bootstrap/cache/config.php'"
