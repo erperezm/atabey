@@ -1,10 +1,19 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard, platformAdminGuard } from './core/auth/guards';
+import { homeRedirectGuard } from './core/projects/home-redirect';
 import { Home } from './features/home/home';
 
 export const routes: Routes = [
-  { path: '', component: Home, pathMatch: 'full', canActivate: [authGuard] },
+  { path: '', component: Home, pathMatch: 'full', canActivate: [authGuard, homeRedirectGuard] },
+  {
+    // Everything a project owns lives under /projects/:id, so the address says which project.
+    path: 'projects/:id',
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/projects/project-home-page').then((m) => m.ProjectHomePage),
+  },
   {
     path: 'login',
     canActivate: [guestGuard],

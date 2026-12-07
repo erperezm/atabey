@@ -1,0 +1,22 @@
+@if (projects().length > 0) {
+  @if (projects().length === 1) {
+    <span class="current" [attr.title]="'layout.project.label' | transloco">{{
+      projects()[0].name
+    }}</span>
+  } @else {
+    <select
+      class="switch"
+      [attr.aria-label]="'layout.project.label' | transloco"
+      (change)="select($any($event.target).value)"
+    >
+      @if (!active.project()) {
+        <option value="" selected disabled>{{ 'layout.project.choose' | transloco }}</option>
+      }
+      @for (project of projects(); track project.id) {
+        <option [value]="project.id" [selected]="project.id === active.project()?.id">
+          {{ project.name }}
+        </option>
+      }
+    </select>
+  }
+}

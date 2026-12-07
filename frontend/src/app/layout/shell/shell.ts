@@ -14,6 +14,7 @@ import { Session } from '../../core/auth/session';
 import { Language } from '../../core/i18n/language';
 import { isLang } from '../../core/i18n/i18n.config';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
+import { ProjectSelector } from '../project-selector/project-selector';
 
 /** One entry of the side menu. */
 interface MenuItem {
@@ -38,6 +39,7 @@ interface MenuItem {
     ToastModule,
     TranslocoPipe,
     LanguageSwitcher,
+    ProjectSelector,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',

@@ -1,0 +1,21 @@
+:host {
+  display: contents;
+}
+
+.current,
+.switch {
+  max-width: 14rem;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.switch {
+  padding: 0.25rem 0.5rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+}
