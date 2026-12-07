@@ -42,6 +42,9 @@
             <td>{{ project.base_currency }}</td>
             <td>{{ project.members_count }}</td>
             <td class="actions">
+              <a [routerLink]="['/projects', project.id, 'members']">{{
+                'projects.members' | transloco
+              }}</a>
               <a [routerLink]="['/admin/projects', project.id]">{{
                 'projects.edit' | transloco
               }}</a>

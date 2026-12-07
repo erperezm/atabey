@@ -186,5 +186,27 @@
     "saved": "The project was saved.",
     "saveError": "We could not save the project. Try again.",
     "loadError": "We could not load the projects. Try again."
+  },
+  "members": {
+    "title": "Project members",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleOf": "Role of {{ name }}",
+    "roles": {
+      "viewer": "Viewer",
+      "operator": "Operator",
+      "admin": "Admin"
+    },
+    "addTitle": "Add a member",
+    "addHint": "For someone who already has an account, the email and the role are enough. For a new person, also give a name and a first password: they can change it from their profile.",
+    "newName": "Name (new users only)",
+    "newPassword": "First password (new users only)",
+    "add": "Add member",
+    "added": "The member was added.",
+    "roleChanged": "The role was changed.",
+    "error": "We could not save that. Try again.",
+    "loadError": "We could not load the members. Try again.",
+    "back": "Back to projects"
   }
 }
