@@ -1,41 +1,54 @@
 <header class="topbar">
-  <button
-    type="button"
-    class="menu-toggle"
-    [attr.aria-label]="'layout.menu.toggle' | transloco"
-    [attr.aria-expanded]="menuOpen()"
-    aria-controls="side-menu"
-    (click)="toggleMenu()"
-  >
-    <i class="pi pi-bars" aria-hidden="true"></i>
-  </button>
+  @if (user()) {
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-label]="'layout.menu.toggle' | transloco"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="side-menu"
+      (click)="toggleMenu()"
+    >
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+  }
   <span class="brand">{{ 'app.brand' | transloco }}</span>
   <app-language-switcher class="language" />
+  @if (user(); as current) {
+    <span class="user" [title]="current.email">{{
+      'layout.signedInAs' | transloco: { name: current.name }
+    }}</span>
+    <button type="button" class="logout" (click)="logout()">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      <span>{{ 'layout.logout' | transloco }}</span>
+    </button>
+  }
 </header>
 
 <div class="body">
-  <nav
-    id="side-menu"
-    class="side-menu"
-    [class.open]="menuOpen()"
-    [attr.aria-label]="'layout.menu.ariaLabel' | transloco"
-  >
-    <ul>
-      @for (item of menu; track item.route) {
-        <li>
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-            (click)="closeMenu()"
-          >
-            <i [class]="item.icon" aria-hidden="true"></i>
-            <span>{{ item.labelKey | transloco }}</span>
-          </a>
-        </li>
-      }
-    </ul>
-  </nav>
+  @if (user()) {
+    <nav
+      id="side-menu"
+      class="side-menu"
+      [class.open]="menuOpen()"
+      [attr.aria-label]="'layout.menu.ariaLabel' | transloco"
+    >
+      <ul>
+        @for (item of menu(); track item.route) {
+          <li>
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+              (click)="closeMenu()"
+            >
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span>{{ item.labelKey | transloco }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  }
 
   @if (menuOpen()) {
     <div class="backdrop" (click)="closeMenu()" aria-hidden="true"></div>

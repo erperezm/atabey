@@ -7,13 +7,16 @@
     "menu": {
       "toggle": "Mostrar u ocultar el menú",
       "ariaLabel": "Principal",
-      "home": "Inicio"
+      "home": "Inicio",
+      "errorLog": "Registro de errores"
     },
     "language": {
       "label": "Idioma",
       "en": "Inglés",
       "es": "Español"
-    }
+    },
+    "logout": "Cerrar sesión",
+    "signedInAs": "Sesión de {{ name }}"
   },
   "home": {
     "welcome": "Bienvenido."
@@ -111,5 +114,12 @@
       "details": "Detalles",
       "loadFailed": "No se pudo cargar el registro de errores."
     }
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "email": "Correo",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "error": "No pudimos iniciar tu sesión. Revisa tus datos e inténtalo de nuevo."
   }
 }

@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+const user = {
+  id: 1,
+  name: 'Ana',
+  email: 'ana@example.com',
+  is_platform_admin: false,
+  last_project_id: null,
+  projects: [],
+};
+
 test.describe('application shell', () => {
+  // The shell is for signed-in users: the API says who is signed in.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/user', (route) => route.fulfill({ json: user }));
+  });
+
   test('shows the home screen in English by default', async ({ page }) => {
     await page.goto('/');
 

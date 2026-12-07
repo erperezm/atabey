@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProjectBackupController;
@@ -25,6 +26,13 @@ Route::prefix('admin')
     ->group(function (): void {
         Route::get('/error-log', ErrorLogController::class)->name('admin.error-log');
     });
+
+Route::post('/login', [SessionController::class, 'store'])->name('login');
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+    Route::get('/user', [SessionController::class, 'show'])->name('user');
+});
 
 // Everything a project owns lives under /api/projects/{project}: the middleware lets members in
 // and sets the current project, which the models use to filter and stamp project_id (ADR 0007).

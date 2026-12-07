@@ -1,18 +1,25 @@
 import { Routes } from '@angular/router';
 
+import { authGuard, guestGuard, platformAdminGuard } from './core/auth/guards';
 import { Home } from './features/home/home';
 
 export const routes: Routes = [
-  { path: '', component: Home, pathMatch: 'full' },
+  { path: '', component: Home, pathMatch: 'full', canActivate: [authGuard] },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
   {
     // Web installer and updater (ATB-0.8). Works before any user exists.
     path: 'install',
     loadComponent: () => import('./features/install/install-page').then((m) => m.InstallPage),
   },
   {
-    // Latest server errors, for the platform administrator (ATB-0.14). The backend enforces
-    // the permission; a sign-in guard and menu entry arrive with ATB-1.1 and ATB-2.4.
+    // Latest server errors, for the platform administrator (ATB-0.14). The API enforces the
+    // permission as well; the guard only keeps the screen away from everyone else.
     path: 'admin/error-log',
+    canActivate: [authGuard, platformAdminGuard],
     loadComponent: () =>
       import('./features/admin/error-log/error-log-page').then((m) => m.ErrorLogPage),
   },

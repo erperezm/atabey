@@ -456,6 +456,72 @@
           }
         }
       }
+    },
+    "/login": {
+      "post": {
+        "operationId": "login",
+        "tags": ["Session"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`UserResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": ["Session"],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/user": {
+      "get": {
+        "operationId": "user",
+        "tags": ["Session"],
+        "responses": {
+          "200": {
+            "description": "`UserResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -550,28 +616,66 @@
         },
         "required": ["database", "app_url", "locale", "admin"],
         "title": "InstallRequest"
+      },
+      "LoginRequest": {
+        "type": "object",
+        "description": "Email and password of a sign-in attempt, with the lockout rule: 5 failed attempts in one\nminute lock that email (from that address) for the rest of the minute (ATB-1.1).",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": ["email", "password"],
+        "title": "LoginRequest"
+      },
+      "UserResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "is_platform_admin": {
+            "type": "boolean"
+          },
+          "last_project_id": {
+            "type": ["integer", "null"]
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "role"]
+            }
+          }
+        },
+        "required": ["id", "name", "email", "is_platform_admin", "last_project_id", "projects"],
+        "title": "UserResource"
       }
     },
     "responses": {
       "AuthenticationException": {
         "description": "Unauthenticated",
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "description": "Error overview."
-                }
-              },
-              "required": ["message"]
-            }
-          }
-        }
-      },
-      "ModelNotFoundException": {
-        "description": "Not found",
         "content": {
           "application/json": {
             "schema": {
@@ -610,6 +714,23 @@
                 }
               },
               "required": ["message", "errors"]
+            }
+          }
+        }
+      },
+      "ModelNotFoundException": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "Error overview."
+                }
+              },
+              "required": ["message"]
             }
           }
         }
