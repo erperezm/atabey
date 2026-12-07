@@ -4,7 +4,7 @@ namespace App\Backup;
 
 use App\Models\Project;
 use Closure;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use stdClass;
@@ -58,7 +58,7 @@ class ProjectDump
      *
      * @return list<string>
      */
-    private function projectTables(ConnectionInterface $db): array
+    private function projectTables(Connection $db): array
     {
         $tables = [];
 
@@ -78,7 +78,7 @@ class ProjectDump
     /**
      * @param  Closure(string): void  $emit
      */
-    private function table(ConnectionInterface $db, string $table, string $column, int|string $value, Closure $emit): void
+    private function table(Connection $db, string $table, string $column, int|string $value, Closure $emit): void
     {
         $query = $db->table($table)->where($column, $value);
         $hasId = Schema::connection($this->connection)->hasColumn($table, 'id');
@@ -98,7 +98,7 @@ class ProjectDump
      * @param  iterable<int, stdClass>  $rows
      * @param  Closure(string): void  $emit
      */
-    private function rows(ConnectionInterface $db, string $table, iterable $rows, Closure $emit): void
+    private function rows(Connection $db, string $table, iterable $rows, Closure $emit): void
     {
         $columns = null;
         $values = [];
@@ -120,7 +120,7 @@ class ProjectDump
     }
 
     /** A value as a SQL literal. Text that is not valid UTF-8 (binary data) is written as hex. */
-    private function literal(ConnectionInterface $db, mixed $value): string
+    private function literal(Connection $db, mixed $value): string
     {
         return match (true) {
             $value === null => 'NULL',
@@ -131,7 +131,7 @@ class ProjectDump
         };
     }
 
-    private function db(): ConnectionInterface
+    private function db(): Connection
     {
         return DB::connection($this->connection);
     }
