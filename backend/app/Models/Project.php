@@ -10,8 +10,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 
 /**
+ * @property int $id
+ * @property string $name
+ * @property string|null $description
+ * @property string|null $tax_id
+ * @property string|null $address
+ * @property Currency $base_currency
+ * @property Carbon|null $archived_at
+ *
  * An independent business unit. Every business record belongs to exactly one project
  * (ADR 0007); people reach it only through a membership.
  */
