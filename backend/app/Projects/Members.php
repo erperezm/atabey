@@ -35,7 +35,11 @@ class Members
             ->all();
     }
 
-    /** One member in the shape of {@see list()}, or null when the user is not a member. */
+    /**
+     * One member in the shape of {@see list()}, or null when the user is not a member.
+     *
+     * @return array{user_id: int, name: string, email: string, role: string, is_active: bool}|null
+     */
     public function find(Project $project, User $user): ?array
     {
         foreach ($this->list($project) as $member) {
