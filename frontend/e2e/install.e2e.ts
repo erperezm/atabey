@@ -42,6 +42,16 @@ test.describe('web installer', () => {
     await page.route('**/api/install/database', (route) =>
       route.fulfill({ json: { server_version: '10.11.0-MariaDB' } }),
     );
+    await page.route('**/api/install/scheduler', (route) =>
+      route.fulfill({
+        json: {
+          last_run_at: null,
+          healthy: false,
+          every_minute: null,
+          cron_command: '* * * * * cd /core && php artisan schedule:run',
+        },
+      }),
+    );
     await page.route('**/api/install', async (route) => {
       installBody = route.request().postDataJSON();
       await route.fulfill({ status: 201, json: { version: '0.2.0' } });
@@ -69,6 +79,10 @@ test.describe('web installer', () => {
     await page.getByRole('button', { name: 'Instalar' }).click();
 
     await expect(page.getByRole('heading', { name: 'Atabey está instalado' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Último paso: la tarea programada' }),
+    ).toBeVisible();
+    await expect(page.getByText('* * * * * cd /core && php artisan schedule:run')).toBeVisible();
     expect(installBody).toMatchObject({
       database: { database: 'atabey', username: 'atabey', password: 'db-secret' },
       locale: 'es',
