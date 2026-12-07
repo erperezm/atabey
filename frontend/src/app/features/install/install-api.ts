@@ -37,6 +37,18 @@ export interface DatabaseForm {
   password: string;
 }
 
+/** Whether the hosting's cron job runs `schedule:run` (see `App\Scheduling\SchedulerHeartbeat`). */
+export interface SchedulerStatus {
+  /** ISO 8601 time of the last run, null if it never ran. */
+  last_run_at: string | null;
+  /** It ran in the last three minutes. */
+  healthy: boolean;
+  /** The last two runs were a minute apart; null while there is only one. */
+  every_minute: boolean | null;
+  /** The cron line to paste in cPanel. */
+  cron_command: string;
+}
+
 export interface InstallForm {
   database: DatabaseForm;
   app_url: string;
@@ -72,6 +84,10 @@ export class InstallApi {
 
   install(token: string, form: InstallForm): Observable<{ version: string }> {
     return this.http.post<{ version: string }>(this.base, form, this.auth(token));
+  }
+
+  scheduler(token: string): Observable<SchedulerStatus> {
+    return this.http.post<SchedulerStatus>(`${this.base}/scheduler`, {}, this.auth(token));
   }
 
   update(token: string): Observable<{ from: string | null; to: string }> {
