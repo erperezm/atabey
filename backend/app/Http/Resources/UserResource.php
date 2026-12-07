@@ -42,6 +42,7 @@ class UserResource extends JsonResource
         return DB::table('project_user')
             ->join('projects', 'projects.id', '=', 'project_user.project_id')
             ->where('project_user.user_id', $this->id)
+            ->whereNull('projects.archived_at') // archived projects stay out of the selector
             ->orderBy('projects.name')
             ->get(['projects.id', 'projects.name', 'project_user.role'])
             ->map(fn (object $row): array => [

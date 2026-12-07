@@ -33,6 +33,28 @@ export const routes: Routes = [
     loadComponent: () => import('./features/install/install-page').then((m) => m.InstallPage),
   },
   {
+    // Projects are managed by the platform administrator (ATB-2.1). The API enforces it too.
+    path: 'admin/projects',
+    canActivate: [authGuard, platformAdminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/admin/projects/projects-page').then((m) => m.ProjectsPage),
+      },
+      {
+        path: 'new',
+        loadComponent: () =>
+          import('./features/admin/projects/project-form-page').then((m) => m.ProjectFormPage),
+      },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./features/admin/projects/project-form-page').then((m) => m.ProjectFormPage),
+      },
+    ],
+  },
+  {
     // Latest server errors, for the platform administrator (ATB-0.14). The API enforces the
     // permission as well; the guard only keeps the screen away from everyone else.
     path: 'admin/error-log',

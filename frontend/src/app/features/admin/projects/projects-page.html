@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h1>{{ 'projects.title' | transloco }}</h1>
+  <a routerLink="/admin/projects/new" class="new">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    {{ 'projects.new' | transloco }}
+  </a>
+</div>
+
+<label class="toggle">
+  <input type="checkbox" [checked]="showArchived()" (change)="toggleArchived()" />
+  {{ 'projects.showArchived' | transloco }}
+</label>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'projects.loadError' | transloco }}</p>
+} @else if (projects(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'projects.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'projects.name' | transloco }}</th>
+          <th scope="col">{{ 'projects.taxId' | transloco }}</th>
+          <th scope="col">{{ 'projects.currency' | transloco }}</th>
+          <th scope="col">{{ 'projects.members' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'projects.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (project of list; track project.id) {
+          <tr [class.archived]="project.archived">
+            <th scope="row">
+              {{ project.name }}
+              @if (project.archived) {
+                <span class="badge">{{ 'projects.archived' | transloco }}</span>
+              }
+            </th>
+            <td>{{ project.tax_id }}</td>
+            <td>{{ project.base_currency }}</td>
+            <td>{{ project.members_count }}</td>
+            <td class="actions">
+              <a [routerLink]="['/admin/projects', project.id]">{{
+                'projects.edit' | transloco
+              }}</a>
+              @if (project.archived) {
+                <button type="button" (click)="restore(project)">
+                  {{ 'projects.restore' | transloco }}
+                </button>
+              } @else {
+                <button type="button" (click)="archive(project)">
+                  {{ 'projects.archive' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

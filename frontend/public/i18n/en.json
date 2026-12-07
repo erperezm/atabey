@@ -9,7 +9,8 @@
       "ariaLabel": "Main",
       "home": "Home",
       "errorLog": "Error log",
-      "profile": "Profile"
+      "profile": "Profile",
+      "projects": "Projects"
     },
     "language": {
       "label": "Language",
@@ -160,5 +161,30 @@
     "error": "We could not change your password. Ask for a new link and try again.",
     "brokenLink": "This link is incomplete. Ask for a new one.",
     "askAgain": "Ask for a new link"
+  },
+  "projects": {
+    "title": "Projects",
+    "new": "New project",
+    "newTitle": "New project",
+    "editTitle": "Edit project",
+    "showArchived": "Show archived projects",
+    "empty": "There are no projects yet.",
+    "name": "Name",
+    "description": "Description",
+    "taxId": "RNC or cédula",
+    "taxIdHint": "9 digits for an RNC, 11 for a cédula. Dashes are fine.",
+    "address": "Address",
+    "currency": "Base currency",
+    "members": "Members",
+    "actions": "Actions",
+    "archived": "Archived",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "save": "Save project",
+    "cancel": "Cancel",
+    "saved": "The project was saved.",
+    "saveError": "We could not save the project. Try again.",
+    "loadError": "We could not load the projects. Try again."
   }
 }

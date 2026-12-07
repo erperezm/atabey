@@ -27,6 +27,7 @@ class ApiErrorResponder
         404 => 'errors.not_found',
         405 => 'errors.method_not_allowed',
         419 => 'errors.csrf_mismatch',
+        423 => 'errors.project_archived',
         426 => 'errors.https_required',
         429 => 'errors.too_many_requests',
     ];
