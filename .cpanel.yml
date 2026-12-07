@@ -1,0 +1,6 @@
+---
+# cPanel runs these tasks from the repository folder every time a deployment is started
+# (Git Version Control > Manage > Deploy HEAD Commit). All the work is in deploy.sh.
+deployment:
+  tasks:
+    - /bin/bash ./deploy.sh
