@@ -21,7 +21,10 @@ class PasswordTest extends TestCase
         $this->withHeaders(['Referer' => 'http://localhost', 'Origin' => 'http://localhost']);
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param  array<string, string>  $overrides
+     * @return array<string, string>
+     */
     private function payload(array $overrides = []): array
     {
         return array_merge([
