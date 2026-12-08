@@ -23,10 +23,14 @@ export interface Customer {
   /** Pesos as a decimal string; null means no limit. */
   credit_limit: string | null;
   active: boolean;
+  /** The project's own customer for internal use; it cannot be deleted or deactivated. */
+  is_internal: boolean;
 }
 
 /** What the form sends. */
-export type CustomerInput = Omit<Customer, 'id' | 'credit_limit'> & { credit_limit: number | null };
+export type CustomerInput = Omit<Customer, 'id' | 'credit_limit' | 'is_internal'> & {
+  credit_limit: number | null;
+};
 
 /** What the list can be searched and filtered by. */
 export interface CustomerQuery {

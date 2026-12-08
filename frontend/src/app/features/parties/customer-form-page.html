@@ -154,7 +154,9 @@
       }
     </div>
 
-    @if (customerId !== null) {
+    @if (internal()) {
+      <p class="hint">{{ 'customers.internalHint' | transloco }}</p>
+    } @else if (customerId !== null) {
       <label class="check">
         <input type="checkbox" formControlName="active" />
         {{ 'customers.activeLabel' | transloco }}
