@@ -63,6 +63,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalog/units-page').then((m) => m.UnitsPage),
   },
   {
+    // Products (ATB-3.3). `new` is listed before the id so it is not taken for one.
+    path: 'projects/:id/products',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/catalog/products-page').then((m) => m.ProductsPage),
+  },
+  {
+    path: 'projects/:id/products/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/catalog/product-form-page').then((m) => m.ProductFormPage),
+  },
+  {
+    path: 'projects/:id/products/:productId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/catalog/product-form-page').then((m) => m.ProductFormPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

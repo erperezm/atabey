@@ -1,0 +1,145 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { forkJoin, of } from 'rxjs';
+
+import { Notifier } from '../../core/notifications/notifier';
+import { CategoriesApi, Category } from './categories-api';
+import { Product, ProductInput, ProductsApi } from './products-api';
+import { Unit, UnitsApi } from './units-api';
+
+/**
+ * Creates or edits a product (ATB-3.3). The same form serves both: with a `productId` in the
+ * address it loads that product. Category and unit come from the project's own lists.
+ */
+@Component({
+  selector: 'app-product-form-page',
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule],
+  templateUrl: './product-form-page.html',
+  styleUrl: './product-form-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductFormPage implements OnInit {
+  private readonly products = inject(ProductsApi);
+  private readonly categoriesApi = inject(CategoriesApi);
+  private readonly unitsApi = inject(UnitsApi);
+  private readonly notifier = inject(Notifier);
+  private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly params = inject(ActivatedRoute).snapshot.paramMap;
+
+  protected readonly projectId = Number(this.params.get('id'));
+  /** The product being edited; null when creating. */
+  protected readonly productId = this.params.get('productId')
+    ? Number(this.params.get('productId'))
+    : null;
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly units = signal<Unit[]>([]);
+  protected readonly loaded = signal(false);
+  protected readonly failed = signal(false);
+  protected readonly busy = signal(false);
+  /** Messages of the server by field, plus `_` for a failure without a field. */
+  protected readonly errors = signal<Record<string, string>>({});
+  protected readonly listLink = ['/projects', this.projectId, 'products'];
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    code: ['', [Validators.required, Validators.maxLength(40), Validators.pattern(/^\S+$/)]],
+    name: ['', [Validators.required, Validators.maxLength(160)]],
+    category_id: [null as number | null, Validators.required],
+    unit_id: [null as number | null, Validators.required],
+    weight_per_unit: [null as number | null, Validators.min(0)],
+    min_stock: [0, [Validators.required, Validators.min(0)]],
+    profit_percent: [null as number | null, [Validators.min(0), Validators.max(1000)]],
+    itbis_applies: [true],
+    tracks_expiry: [false],
+    active: [true],
+  });
+
+  ngOnInit(): void {
+    forkJoin({
+      categories: this.categoriesApi.list(this.projectId),
+      units: this.unitsApi.list(this.projectId),
+      product:
+        this.productId === null ? of(null) : this.products.get(this.projectId, this.productId),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ categories, units, product }) => {
+          this.categories.set(categories);
+          this.units.set(units);
+          if (product) this.fill(product);
+          this.loaded.set(true);
+        },
+        error: () => this.failed.set(true),
+      });
+  }
+
+  protected save(): void {
+    if (this.form.invalid || this.busy()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.busy.set(true);
+    this.errors.set({});
+
+    const value = this.form.getRawValue();
+    const input: ProductInput = {
+      ...value,
+      code: value.code.trim(),
+      name: value.name.trim(),
+      category_id: value.category_id as number,
+      unit_id: value.unit_id as number,
+    };
+    const request =
+      this.productId === null
+        ? this.products.create(this.projectId, input)
+        : this.products.update(this.projectId, this.productId, input);
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.notifier.success(this.transloco.translate('products.saved'));
+        void this.router.navigate(this.listLink);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        const fields = (err.error as { errors?: Record<string, string[]> } | null)?.errors;
+        const first = Object.fromEntries(
+          Object.entries(fields ?? {}).map(([field, messages]) => [field, messages[0]]),
+        );
+        this.errors.set(
+          err.status === 422 && Object.keys(first).length > 0
+            ? first
+            : { _: this.transloco.translate('products.error') },
+        );
+      },
+    });
+  }
+
+  private fill(product: Product): void {
+    this.form.setValue({
+      code: product.code,
+      name: product.name,
+      category_id: product.category.id,
+      unit_id: product.unit.id,
+      weight_per_unit: product.weight_per_unit === null ? null : Number(product.weight_per_unit),
+      min_stock: Number(product.min_stock),
+      profit_percent: product.profit_percent === null ? null : Number(product.profit_percent),
+      itbis_applies: product.itbis_applies,
+      tracks_expiry: product.tracks_expiry,
+      active: product.active,
+    });
+  }
+}

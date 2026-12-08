@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\UnitRequest;
+use App\Models\Product;
 use App\Models\Project;
 use App\Models\Unit;
 use Illuminate\Http\JsonResponse;
@@ -36,8 +37,13 @@ class UnitController extends Controller
         return response()->json($this->present($unit));
     }
 
-    public function destroy(Project $project, Unit $unit): Response
+    /** A unit with products is kept: deleted products still count, because they keep their row. */
+    public function destroy(Project $project, Unit $unit): Response|JsonResponse
     {
+        if (Product::withTrashed()->where('unit_id', $unit->id)->exists()) {
+            return response()->json(['message' => __('catalog.unit_in_use')], 409);
+        }
+
         $unit->delete();
 
         return response()->noContent();

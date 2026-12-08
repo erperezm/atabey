@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\CategoryRequest;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -36,8 +37,13 @@ class CategoryController extends Controller
         return response()->json($this->present($category));
     }
 
-    public function destroy(Project $project, Category $category): Response
+    /** A category with products is kept: deleted products still count, because they keep their row. */
+    public function destroy(Project $project, Category $category): Response|JsonResponse
     {
+        if (Product::withTrashed()->where('category_id', $category->id)->exists()) {
+            return response()->json(['message' => __('catalog.category_in_use')], 409);
+        }
+
         $category->delete();
 
         return response()->noContent();

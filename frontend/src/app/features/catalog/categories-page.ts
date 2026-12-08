@@ -107,11 +107,15 @@ export class CategoriesPage implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.busy.set(false);
-        const fields = (err.error as { errors?: Record<string, string[]> } | null)?.errors;
-        this.error.set(
-          (err.status === 422 ? Object.values(fields ?? {})[0]?.[0] : undefined) ??
-            this.transloco.translate('categories.error'),
-        );
+        const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
+        // A refused change (422) names the field; a conflict (409) says why in one sentence.
+        const reason =
+          err.status === 422
+            ? Object.values(body?.errors ?? {})[0]?.[0]
+            : err.status === 409
+              ? body?.message
+              : undefined;
+        this.error.set(reason ?? this.transloco.translate('categories.error'));
       },
     });
   }
