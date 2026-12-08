@@ -155,11 +155,18 @@ class CostReportsTest extends TestCase
         $response = $this->getJson($this->url('reports/inventory-valuation'))->assertOk()
             ->assertJsonPath('total', '3000.00')
             ->assertJsonCount(2, 'rows');
-        $byName = collect($response->json('warehouses'))->keyBy('name');
-        $this->assertSame('2250.00', $byName[$this->general->warehouse->name]['value']);
-        $this->assertSame('750.00', $byName['Annex']['value']);
-        $this->assertSame('750.00', $byName['Annex']['in_transit']);
-        $transit = collect($response->json('rows'))->firstWhere('in_transit', true);
+        $values = [];
+        foreach ($response->json('warehouses') as $warehouse) {
+            $values[$warehouse['name']] = [$warehouse['value'], $warehouse['in_transit']];
+        }
+        $this->assertSame(['2250.00', '0.00'], $values[$this->general->warehouse->name]);
+        $this->assertSame(['750.00', '750.00'], $values['Annex']);
+        $transit = [];
+        foreach ($response->json('rows') as $row) {
+            if ($row['in_transit']) {
+                $transit = $row;
+            }
+        }
         $this->assertSame('5.000', $transit['quantity']);
         $this->assertSame('150.0000', $transit['unit_cost']);
 
