@@ -68,13 +68,22 @@ class CustomerController extends Controller
 
     public function update(CustomerRequest $request, Project $project, Customer $customer): JsonResponse
     {
-        $customer->update($request->payload());
+        $data = $request->payload();
+        if ($customer->is_internal) {
+            // It is always there to be used: it can be renamed but never switched off.
+            $data['active'] = true;
+        }
+        $customer->update($data);
 
         return response()->json($this->present($customer->refresh()));
     }
 
-    public function destroy(Project $project, Customer $customer): Response
+    public function destroy(Project $project, Customer $customer): Response|JsonResponse
     {
+        if ($customer->is_internal) {
+            return response()->json(['message' => __('customers.internal_protected')], 409);
+        }
+
         $customer->delete();
 
         return response()->noContent();
@@ -98,6 +107,7 @@ class CustomerController extends Controller
             'credit_days' => $customer->credit_days,
             'credit_limit' => $customer->credit_limit,
             'active' => $customer->active,
+            'is_internal' => $customer->is_internal,
         ];
     }
 }

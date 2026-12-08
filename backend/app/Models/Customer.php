@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Projects\BelongsToProject;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $credit_days
  * @property numeric-string|null $credit_limit Null: no limit
  * @property bool $active
+ * @property bool $is_internal The project's own customer for internal use (ATB-4.3)
  */
 class Customer extends Model
 {
@@ -33,8 +35,18 @@ class Customer extends Model
     /** @var list<string> */
     protected $fillable = [
         'document_type', 'document_number', 'name', 'email', 'phone', 'whatsapp', 'telegram',
-        'preferred_channels', 'credit_days', 'credit_limit', 'active',
+        'preferred_channels', 'credit_days', 'credit_limit', 'active', 'is_internal',
     ];
+
+    /**
+     * Leaves out the internal-use customer; sales reports use it to show only real customers.
+     *
+     * @param  Builder<Customer>  $query
+     */
+    public function scopeExternal(Builder $query): void
+    {
+        $query->where('is_internal', false);
+    }
 
     protected function auditLogName(): string
     {
@@ -50,6 +62,7 @@ class Customer extends Model
             'preferred_channels' => 'array',
             'credit_days' => 'integer',
             'active' => 'boolean',
+            'is_internal' => 'boolean',
         ];
     }
 }
