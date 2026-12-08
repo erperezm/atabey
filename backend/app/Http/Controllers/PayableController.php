@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Payables\PayableDueDateRequest;
 use App\Http\Requests\Payables\PayableListRequest;
-use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\Project;
 use App\Models\Purchase;
@@ -80,8 +79,8 @@ class PayableController extends Controller
             'source' => [
                 'type' => $payable->source_type,
                 'id' => $payable->source_id,
-                'number' => $source instanceof Purchase || $source instanceof Expense ? $source->reference() : null,
-                'supplier_invoice' => $source instanceof Purchase ? $source->supplier_invoice : ($source instanceof Expense ? $source->receipt_number : null),
+                'number' => $source->reference(),
+                'supplier_invoice' => $source instanceof Purchase ? $source->supplier_invoice : $source->receipt_number,
             ],
             'supplier' => ['id' => $payable->supplier->id, 'name' => $payable->supplier->name],
             'issued_on' => $payable->issued_on->toDateString(),
