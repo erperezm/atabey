@@ -39,7 +39,7 @@ return [
     | `<module>.<action>`, assigned to the roles by App\Projects\Permissions. After a release
     | adds a module, the updater rebuilds the permission tables.
     */
-    'modules' => ['categories', 'units', 'products', 'suppliers'],
+    'modules' => ['categories', 'units', 'products', 'suppliers', 'customers'],
 
     /*
     |--------------------------------------------------------------------------

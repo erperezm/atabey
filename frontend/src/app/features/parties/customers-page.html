@@ -1,0 +1,129 @@
+<h1>{{ 'customers.title' | transloco }}</h1>
+<p class="hint">{{ 'customers.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p *appCan="'customers.create'">
+  <a [routerLink]="['/projects', projectId, 'customers', 'new']">{{
+    'customers.add' | transloco
+  }}</a>
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'customers.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'customers.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-status">{{ 'customers.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'customers.anyStatus' | transloco }}</option>
+    <option value="active">{{ 'customers.active' | transloco }}</option>
+    <option value="inactive">{{ 'customers.inactive' | transloco }}</option>
+  </select>
+  <button type="submit">{{ 'customers.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'customers.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'customers.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'customers.noMatches' : 'customers.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'customers.name' | transloco }}</th>
+          <th scope="col">{{ 'customers.document' | transloco }}</th>
+          <th scope="col">{{ 'customers.contact' | transloco }}</th>
+          <th scope="col">{{ 'customers.creditDays' | transloco }}</th>
+          <th scope="col">{{ 'customers.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'customers.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (customer of current.data; track customer.id) {
+          <tr [class.inactive]="!customer.active">
+            <th scope="row">{{ customer.name }}</th>
+            <td>
+              @if (customer.document_type && customer.document_number) {
+                {{ 'customers.type.' + customer.document_type | transloco }}
+                {{ formatDocument(customer.document_type, customer.document_number) }}
+              } @else {
+                —
+              }
+            </td>
+            <td>{{ customer.phone || customer.whatsapp || customer.email || '—' }}</td>
+            <td>{{ customer.credit_days }}</td>
+            <td>{{ (customer.active ? 'customers.active' : 'customers.inactive') | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === customer.id) {
+                <button type="button" (click)="remove(customer.id)">
+                  {{ 'customers.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'customers.cancel' | transloco }}
+                </button>
+              } @else {
+                <a
+                  *appCan="'customers.update'"
+                  [routerLink]="['/projects', projectId, 'customers', customer.id]"
+                  [attr.aria-label]="'customers.editOf' | transloco: { name: customer.name }"
+                  >{{ 'customers.edit' | transloco }}</a
+                >
+                <button
+                  *appCan="'customers.delete'"
+                  type="button"
+                  [attr.aria-label]="'customers.deleteOf' | transloco: { name: customer.name }"
+                  (click)="deleting.set(customer.id)"
+                >
+                  {{ 'customers.delete' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'customers.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'customers.previous' | transloco }}
+      </button>
+      <span>{{
+        'customers.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'customers.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'customers.back' | transloco }}</a>
+</p>
