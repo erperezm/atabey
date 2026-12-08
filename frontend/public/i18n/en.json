@@ -828,6 +828,8 @@
     "removeLine": "Remove line {{ n }}",
     "save": "Save draft",
     "saved": "The purchase was saved.",
-    "backToList": "Back to the list"
+    "backToList": "Back to the list",
+    "rate": "Rate for this purchase",
+    "rateHint": "Leave it empty to use the rate of the day. Only an admin can set it."
   }
 }

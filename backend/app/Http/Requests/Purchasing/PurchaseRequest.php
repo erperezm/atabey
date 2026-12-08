@@ -62,6 +62,11 @@ class PurchaseRequest extends FormRequest
             'payment_terms' => ['required', Rule::enum(PaymentTerms::class)],
             'origin' => ['nullable', 'string', 'max:80'],
             'currency' => ['required', Rule::enum(Currency::class)],
+            // Only an admin may fix the rate of one document; everyone else gets the rate of the day (ATB-5.2).
+            'exchange_rate' => [
+                Rule::prohibitedIf(fn () => $this->user()?->can('exchange_rate.set') !== true),
+                'nullable', 'numeric', 'gt:0', 'max:999999999.999999', 'decimal:0,6',
+            ],
 
             'lines' => ['required', 'array', 'min:1', 'max:200'],
             'lines.*.id' => ['nullable', 'integer'],

@@ -21,6 +21,7 @@ const purchase = (id: number, overrides: Partial<Purchase> = {}): Purchase => ({
   origin: null,
   currency: 'DOP',
   exchange_rate: '1.000000',
+  rate_overridden: false,
   line_count: 2,
   total: '3010.00',
   total_dop: '3010.00',

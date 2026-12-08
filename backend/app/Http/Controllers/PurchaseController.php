@@ -15,6 +15,8 @@ use App\Money\DailyRates;
 use App\Money\Money;
 use App\Money\Scale;
 use App\Purchasing\PurchaseStatus;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -90,7 +92,7 @@ class PurchaseController extends Controller
         $this->assertEditable($purchase, $request->user());
 
         DB::transaction(function () use ($request, $purchase): void {
-            $purchase->update($this->header($request));
+            $purchase->update($this->header($request, $purchase));
             $this->saveLines($purchase, $request->validated('lines'));
         });
 
@@ -127,20 +129,40 @@ class PurchaseController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function header(PurchaseRequest $request): array
+    private function header(PurchaseRequest $request, ?Purchase $purchase = null): array
     {
-        $data = $request->safe()->except('lines');
+        $data = $request->safe()->except(['lines', 'exchange_rate']);
         $currency = Currency::from($data['currency']);
         $supplier = Supplier::query()->findOrFail($data['supplier_id']);
 
-        return $data + [
-            // A dollar purchase takes the rate of the day, and without it nothing in dollars is saved (ATB-2.7).
-            'exchange_rate' => $currency === Currency::DOP ? '1.000000' : $this->rates->requireToday()->value(),
+        return $data + $this->rate($request, $currency, $purchase) + [
             // What is owed falls due the supplier's credit days after the purchase date.
             'due_date' => $data['payment_terms'] === PaymentTerms::Credit->value
                 ? Carbon::parse($data['purchase_date'])->addDays($supplier->credit_days)->toDateString()
                 : null,
         ];
+    }
+
+    /**
+     * The rate the document is saved with (ATB-5.2): pesos are 1; an admin's own rate for this
+     * document wins and is kept on later edits; otherwise the rate of the day, and without one
+     * nothing in dollars is saved (ATB-2.7).
+     *
+     * @return array{exchange_rate: string, rate_overridden: bool}
+     */
+    private function rate(PurchaseRequest $request, Currency $currency, ?Purchase $purchase): array
+    {
+        if ($currency === Currency::DOP) {
+            return ['exchange_rate' => '1.000000', 'rate_overridden' => false];
+        }
+        if ($request->filled('exchange_rate')) {
+            return ['exchange_rate' => (string) BigDecimal::of((string) $request->input('exchange_rate'))->toScale(Scale::RATE, RoundingMode::HalfUp), 'rate_overridden' => true];
+        }
+        if ($purchase !== null && $purchase->rate_overridden && $purchase->currency === $currency->value) {
+            return ['exchange_rate' => $purchase->exchange_rate, 'rate_overridden' => true];
+        }
+
+        return ['exchange_rate' => $this->rates->requireToday()->value(), 'rate_overridden' => false];
     }
 
     /**
@@ -210,11 +232,10 @@ class PurchaseController extends Controller
             'origin' => $purchase->origin,
             'currency' => $purchase->currency,
             'exchange_rate' => $purchase->exchange_rate,
+            'rate_overridden' => $purchase->rate_overridden,
             'line_count' => $purchase->lines->count(),
             'total' => $total->amount(Scale::TOTAL),
-            'total_dop' => $currency === Currency::DOP
-                ? $total->amount(Scale::TOTAL)
-                : $total->times($purchase->exchange_rate)->rounded(Scale::TOTAL)->amount(Scale::TOTAL),
+            'total_dop' => $this->inPesos($total, $purchase)->amount(Scale::TOTAL),
             'created_by' => $purchase->creator === null ? null : ['id' => $purchase->creator->id, 'name' => $purchase->creator->name],
             'confirmed_at' => $purchase->confirmed_at?->toIso8601String(),
             // Whether the person asking may change it, so the screen can offer it.
@@ -229,6 +250,7 @@ class PurchaseController extends Controller
                 'quantity' => $line->quantity,
                 'unit_cost' => $line->unit_cost,
                 'line_total' => $this->lineTotal($line, $currency)->amount(Scale::TOTAL),
+                'line_total_dop' => $this->inPesos($this->lineTotal($line, $currency), $purchase)->amount(Scale::TOTAL),
                 'batch_number' => $line->batch_number,
                 'expiry_date' => $line->expiry_date?->toDateString(),
                 'location' => ['id' => $line->location->id, 'name' => $line->location->name],
@@ -237,6 +259,14 @@ class PurchaseController extends Controller
         }
 
         return $data;
+    }
+
+    /** An amount of the purchase in pesos, at the rate the document stores. */
+    private function inPesos(Money $amount, Purchase $purchase): Money
+    {
+        return $amount->currency === Currency::DOP
+            ? $amount
+            : Money::of($amount->times($purchase->exchange_rate)->rounded(Scale::TOTAL)->amount(Scale::TOTAL), Currency::DOP);
     }
 
     private function lineTotal(PurchaseLine $line, Currency $currency): Money

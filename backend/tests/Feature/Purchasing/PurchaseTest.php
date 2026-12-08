@@ -173,6 +173,54 @@ class PurchaseTest extends TestCase
             ->assertJsonPath('total', '20.00')->assertJsonPath('total_dop', '1170.00');
     }
 
+    public function test_amounts_are_shown_in_both_currencies(): void
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['currency' => 'USD', 'lines' => [$this->line(['quantity' => '3', 'unit_cost' => '12.3456'])]]))
+            ->assertCreated()->assertJsonPath('lines.0.line_total', '37.04')->assertJsonPath('lines.0.line_total_dop', '2166.84')
+            ->assertJsonPath('total_dop', '2166.84')->assertJsonPath('rate_overridden', false);
+    }
+
+    public function test_an_admin_can_set_the_rate_of_one_purchase_and_it_stays_when_others_edit_it(): void
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Admin);
+        $id = $this->draft(['currency' => 'USD', 'exchange_rate' => '60.25', 'lines' => [$this->line(['quantity' => '2', 'unit_cost' => '10'])]]);
+
+        $this->getJson($this->url("/{$id}"))->assertJsonPath('exchange_rate', '60.250000')->assertJsonPath('rate_overridden', true)
+            ->assertJsonPath('total_dop', '1205.00');
+
+        // Another admin edits without a rate: the document keeps the one it was given.
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}"), $this->data(['currency' => 'USD', 'origin' => 'Haina']))
+            ->assertOk()->assertJsonPath('exchange_rate', '60.250000')->assertJsonPath('rate_overridden', true);
+
+        // Typing another rate replaces it; switching to pesos or to no override goes back to normal.
+        $this->putJson($this->url("/{$id}"), $this->data(['currency' => 'USD', 'exchange_rate' => '61']))->assertJsonPath('exchange_rate', '61.000000');
+        $this->putJson($this->url("/{$id}"), $this->data(['currency' => 'DOP']))->assertJsonPath('exchange_rate', '1.000000')->assertJsonPath('rate_overridden', false);
+        $this->putJson($this->url("/{$id}"), $this->data(['currency' => 'USD']))->assertJsonPath('exchange_rate', '58.500000')->assertJsonPath('rate_overridden', false);
+    }
+
+    public function test_the_rate_override_is_validated_and_only_for_admins(): void
+    {
+        $this->setRate();
+        $this->as(ProjectRole::Admin);
+        $this->postJson($this->url(), $this->data(['currency' => 'USD', 'exchange_rate' => '0']))->assertJsonValidationErrors('exchange_rate');
+        $this->postJson($this->url(), $this->data(['currency' => 'USD', 'exchange_rate' => '1.0000001']))->assertJsonValidationErrors('exchange_rate');
+
+        $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data(['currency' => 'USD', 'exchange_rate' => '60']))
+            ->assertUnprocessable()->assertJsonValidationErrors('exchange_rate');
+    }
+
+    public function test_an_admin_rate_on_a_peso_purchase_is_ignored(): void
+    {
+        $this->as(ProjectRole::Admin);
+
+        $this->postJson($this->url(), $this->data(['currency' => 'DOP', 'exchange_rate' => '60']))
+            ->assertCreated()->assertJsonPath('exchange_rate', '1.000000')->assertJsonPath('rate_overridden', false);
+    }
+
     public function test_a_credit_purchase_falls_due_after_the_suppliers_credit_days(): void
     {
         $this->as(ProjectRole::Operator);
