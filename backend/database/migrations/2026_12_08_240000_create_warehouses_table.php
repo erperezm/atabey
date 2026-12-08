@@ -53,8 +53,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('locations', function (Blueprint $table) {
+            // The foreign key leans on the unique index, so it goes first.
+            $table->dropForeign(['warehouse_id']);
             $table->dropUnique(['warehouse_id', 'name']);
-            $table->dropConstrainedForeignId('warehouse_id');
+            $table->dropColumn('warehouse_id');
             $table->unique(['project_id', 'name']);
             $table->dropIndex(['project_id']);
         });
