@@ -12,6 +12,13 @@ const categories = [
   { id: 2, name: 'Seeds' },
 ];
 
+const accounts = [
+  { id: 7, code: '6101', name: 'Alquiler', type: 'expense', active: true },
+  { id: 8, code: '6110', name: 'Reparaciones', type: 'expense', active: true },
+  { id: 9, code: '6120', name: 'Apagada', type: 'expense', active: false },
+  { id: 1, code: '1101', name: 'Efectivo', type: 'asset', active: true },
+];
+
 describe('ExpenseCategoriesPage', () => {
   let fixture: ComponentFixture<ExpenseCategoriesPage>;
   let http: HttpTestingController;
@@ -37,6 +44,9 @@ describe('ExpenseCategoriesPage', () => {
     fixture = TestBed.createComponent(ExpenseCategoriesPage);
     fixture.detectChanges();
     http.expectOne('api/projects/4/expense-categories').flush(categories);
+    if (allowed.includes('accounts.view')) {
+      http.expectOne('api/projects/4/accounts').flush(accounts);
+    }
     fixture.detectChanges();
   }
 
@@ -116,5 +126,32 @@ describe('ExpenseCategoriesPage', () => {
 
     http.expectOne({ method: 'DELETE', url: 'api/projects/4/expense-categories/1' }).flush(null);
     http.expectOne('api/projects/4/expense-categories').flush([categories[1]]);
+  });
+
+  it('lets the admin choose the expense account of a category', () => {
+    open([
+      'expense_categories.view',
+      'expenseCategories.update',
+      'expenseCategories.create',
+      'accounts.view',
+      'accounts.manage',
+    ]);
+
+    const options = [...root().querySelectorAll('#new-account option')].map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(options).toEqual(['General expenses', '6101 Alquiler', '6110 Reparaciones']);
+
+    button('Rename')?.click();
+    fixture.detectChanges();
+    const select = root().querySelector('tbody select') as HTMLSelectElement;
+    select.value = '8';
+    select.dispatchEvent(new Event('change'));
+    button('Save')?.click();
+
+    const req = http.expectOne({ method: 'PATCH', url: 'api/projects/4/expense-categories/1' });
+    expect(req.request.body).toEqual({ name: 'Fungicides', account_id: 8 });
+    req.flush({ id: 1, name: 'Fungicides', account_id: 8 });
+    http.expectOne('api/projects/4/expense-categories').flush(categories);
   });
 });

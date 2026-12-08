@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Accounting\AccountRequest;
 use App\Models\Account;
 use App\Models\AccountMapping;
+use App\Models\ExpenseCategory;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -63,7 +64,8 @@ class AccountController extends Controller
 
     private function isMapped(Account $account): bool
     {
-        return AccountMapping::query()->where('account_id', $account->id)->exists();
+        return AccountMapping::query()->where('account_id', $account->id)->exists()
+            || ExpenseCategory::query()->where('account_id', $account->id)->exists();
     }
 
     /**

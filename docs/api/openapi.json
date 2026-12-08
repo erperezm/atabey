@@ -268,7 +268,7 @@
                   "properties": {
                     "message": {
                       "type": "string",
-                      "const": "This account does a job in the books (see the mapping). Point that job at another account first."
+                      "const": "This account does a job in the books (see the mapping or the expense categories). Point that job at another account first."
                     }
                   },
                   "required": ["message"]
@@ -338,7 +338,7 @@
                       "properties": {
                         "message": {
                           "type": "string",
-                          "const": "This account does a job in the books (see the mapping). Point that job at another account first."
+                          "const": "This account does a job in the books (see the mapping or the expense categories). Point that job at another account first."
                         }
                       },
                       "required": ["message"]
@@ -568,6 +568,8 @@
                 "warehouse",
                 "account",
                 "account_mapping",
+                "journal_entry",
+                "journal_line",
                 "location",
                 "expense_category",
                 "expense",
@@ -3983,9 +3985,12 @@
                       },
                       "name": {
                         "type": "string"
+                      },
+                      "account_id": {
+                        "type": ["integer", "null"]
                       }
                     },
-                    "required": ["id", "name"]
+                    "required": ["id", "name", "account_id"]
                   }
                 }
               }
@@ -4039,9 +4044,12 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "account_id": {
+                      "type": ["integer", "null"]
                     }
                   },
-                  "required": ["id", "name"]
+                  "required": ["id", "name", "account_id"]
                 }
               }
             }
@@ -4108,9 +4116,12 @@
                     },
                     "name": {
                       "type": "string"
+                    },
+                    "account_id": {
+                      "type": "string"
                     }
                   },
-                  "required": ["id", "name"]
+                  "required": ["id", "name", "account_id"]
                 }
               }
             }
@@ -17944,6 +17955,10 @@
           "name": {
             "type": "string",
             "maxLength": 80
+          },
+          "account_id": {
+            "type": ["integer", "null"],
+            "description": "The expense account it posts to (ATB-16.3); empty means general expenses."
           }
         },
         "required": ["name"],

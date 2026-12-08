@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounting\PurchasePoster;
 use App\Expenses\ExpenseAmounts;
 use App\Expenses\ExpenseStatus;
 use App\Expenses\PaymentTerms;
@@ -35,6 +36,7 @@ class ExpenseController extends Controller
         private readonly ExpenseAmounts $amounts,
         private readonly DocumentNumbering $numbering,
         private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
 
     /** One page of expenses, newest first; `q` looks in description, receipt number and supplier. */
@@ -100,7 +102,7 @@ class ExpenseController extends Controller
     {
         $this->assertEditable($expense, $request->user());
 
-        DB::transaction(function () use ($expense, $project): void {
+        DB::transaction(function () use ($expense, $project, $request): void {
             // Lock the row so two confirmations of the same draft cannot both get a number.
             $locked = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === ExpenseStatus::Draft, 409, __('expenses.already_confirmed'));
@@ -114,6 +116,7 @@ class ExpenseController extends Controller
             ])->save();
             // On credit it is owed to the supplier until it is paid (ATB-10.1).
             $this->payables->sync($locked);
+            $this->books->postExpense($locked->refresh(), $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
@@ -135,6 +138,7 @@ class ExpenseController extends Controller
             $locked->forceFill(['status' => ExpenseStatus::Voided])->save();
             $locked->markVoided($userId, $reason);
             $this->payables->void($locked);
+            $this->books->voidExpense($locked, $userId);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));

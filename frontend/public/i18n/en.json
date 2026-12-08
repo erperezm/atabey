@@ -725,7 +725,9 @@
     "cancel": "Cancel",
     "error": "The change could not be saved.",
     "loadError": "The categories could not be loaded.",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "account": "Account",
+    "generalAccount": "General expenses"
   },
   "warehouses": {
     "title": "Warehouses",

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounting\PurchasePoster;
 use App\Expenses\ExpenseAmounts;
 use App\Expenses\PaymentTerms;
 use App\Http\Requests\Purchasing\PurchaseCorrectionRequest;
@@ -53,6 +54,7 @@ class PurchaseController extends Controller
         private readonly DocumentNumbering $numbering,
         private readonly PurchaseVoider $voider,
         private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
@@ -146,6 +148,7 @@ class PurchaseController extends Controller
             ])->save();
             // On credit it is owed to the supplier until it is paid (ATB-10.1).
             $this->payables->sync($locked->refresh());
+            $this->books->post($locked, $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
@@ -173,6 +176,7 @@ class PurchaseController extends Controller
             $this->saveExpenses($locked, $request->validated('expenses') ?? []);
             $this->receive($locked->refresh(), $project, $userId);
             $this->payables->sync($locked->refresh());
+            $this->books->post($locked, $userId);
             $locked->markCorrected($userId, $reason);
         });
 

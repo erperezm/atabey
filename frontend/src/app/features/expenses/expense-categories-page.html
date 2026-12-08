@@ -8,6 +8,15 @@
 <form *appCan="'expenseCategories.create'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
   <label for="new-name">{{ 'expenseCategories.name' | transloco }}</label>
   <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
+  @if (accounts().length > 0) {
+    <label for="new-account">{{ 'expenseCategories.account' | transloco }}</label>
+    <select id="new-account" formControlName="account_id">
+      <option value="">{{ 'expenseCategories.generalAccount' | transloco }}</option>
+      @for (account of accounts(); track account.id) {
+        <option [value]="account.id">{{ account.code }} {{ account.name }}</option>
+      }
+    </select>
+  }
   <p-button
     type="submit"
     [label]="'expenseCategories.add' | transloco"
@@ -26,6 +35,9 @@
       <thead>
         <tr>
           <th scope="col">{{ 'expenseCategories.name' | transloco }}</th>
+          @if (accounts().length > 0) {
+            <th scope="col">{{ 'expenseCategories.account' | transloco }}</th>
+          }
           <th scope="col">
             <span class="visually-hidden">{{ 'expenseCategories.actions' | transloco }}</span>
           </th>
@@ -44,6 +56,17 @@
                     autocomplete="off"
                     [attr.aria-label]="'expenseCategories.name' | transloco"
                   />
+                  @if (accounts().length > 0) {
+                    <select
+                      formControlName="account_id"
+                      [attr.aria-label]="'expenseCategories.account' | transloco"
+                    >
+                      <option value="">{{ 'expenseCategories.generalAccount' | transloco }}</option>
+                      @for (account of accounts(); track account.id) {
+                        <option [value]="account.id">{{ account.code }} {{ account.name }}</option>
+                      }
+                    </select>
+                  }
                   <button type="submit" [disabled]="busy()">
                     {{ 'expenseCategories.save' | transloco }}
                   </button>
@@ -52,9 +75,17 @@
                   </button>
                 </form>
               </td>
+              @if (accounts().length > 0) {
+                <td></td>
+              }
               <td></td>
             } @else {
               <th scope="row">{{ category.name }}</th>
+              @if (accounts().length > 0) {
+                <td>
+                  {{ accountLabel(category) || ('expenseCategories.generalAccount' | transloco) }}
+                </td>
+              }
               <td class="actions">
                 @if (deleting() === category.id) {
                   <button type="button" [disabled]="busy()" (click)="remove(category)">
