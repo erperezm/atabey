@@ -3,7 +3,6 @@
 namespace Tests\Feature\Accounting;
 
 use App\Models\Customer;
-use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\Product;
 use App\Models\Project;
@@ -12,8 +11,8 @@ use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
 use App\Stock\StockLedger;
-use Brick\Math\BigDecimal;
 use Tests\Concerns\BuildsStock;
+use Tests\Concerns\ReadsBooks;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
 
@@ -21,6 +20,7 @@ use Tests\TestCase;
 class SaleEntriesTest extends TestCase
 {
     use BuildsStock;
+    use ReadsBooks;
     use RefreshesDatabase;
 
     private Project $project;
@@ -72,37 +72,6 @@ class SaleEntriesTest extends TestCase
         ], $overrides);
     }
 
-    /**
-     * Net balance (debit less credit) of every account the books touched, by account code.
-     *
-     * @return array<string, string>
-     */
-    private function books(): array
-    {
-        return app(CurrentProject::class)->runAs($this->project, function (): array {
-            $net = [];
-            foreach (JournalLine::query()->with('account')->get() as $line) {
-                $code = $line->account->code;
-                $net[$code] = ($net[$code] ?? BigDecimal::zero())->plus($line->debit)->minus($line->credit);
-            }
-            ksort($net);
-
-            $books = [];
-            foreach ($net as $code => $amount) {
-                if (! $amount->isZero()) {
-                    $books[$code] = (string) $amount->toScale(2);
-                }
-            }
-
-            return $books;
-        });
-    }
-
-    private function entryCount(): int
-    {
-        return app(CurrentProject::class)->runAs($this->project, fn () => JournalEntry::query()->count());
-    }
-
     public function test_a_cash_sale_posts_the_balanced_entry_of_the_proposal(): void
     {
         // 2 x 100 taxable (+18%) and 4 x 50 exempt; cost 6 x 10.
@@ -118,34 +87,34 @@ class SaleEntriesTest extends TestCase
         ], $this->books());
     }
 
-    public function test_a_card_sale_lands_in_the_bank_and_a_credit_sale_in_receivable(): void
+    public function test_a_card_sale_lands_in_the_bank(): void
     {
         $this->postJson($this->url(), $this->sale(['payment_method' => 'card']))->assertCreated();
-        $this->assertSame('436.00', ($this->books()['1103'] ?? null));
 
-        $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => [], 'credit_days' => 30]));
-        $this->postJson($this->url(), $this->sale(['payment_type' => 'credit', 'customer_id' => $customer->id]))->assertCreated();
-        $this->assertSame('436.00', ($this->books()['1201'] ?? null));
+        $this->assertSame([
+            '1103' => '436.00', '1301' => '-60.00', '2201' => '-36.00', '4101' => '-200.00', '4102' => '-200.00', '5101' => '60.00',
+        ], $this->books());
     }
 
-    public function test_a_collection_moves_money_from_receivable_to_the_bank(): void
+    public function test_a_credit_sale_is_owed_until_the_collection_arrives_and_a_void_of_it_owes_again(): void
     {
         $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => [], 'credit_days' => 30]));
         $id = $this->postJson($this->url(), $this->sale(['payment_type' => 'credit', 'customer_id' => $customer->id]))->json('id');
+        $owed = [
+            '1201' => '436.00', '1301' => '-60.00', '2201' => '-36.00', '4101' => '-200.00', '4102' => '-200.00', '5101' => '60.00',
+        ];
+        $this->assertSame($owed, $this->books());
 
         $payment = $this->postJson($this->url('/customer-payments'), [
             'customer_id' => $customer->id, 'paid_on' => now()->toDateString(), 'method' => 'transfer',
             'allocations' => [['sale_id' => $id, 'amount' => '100.00']],
         ])->assertCreated()->json('id');
-
-        $books = $this->books();
-        $this->assertSame('336.00', ($books['1201'] ?? null));
-        $this->assertSame('100.00', ($books['1103'] ?? null));
+        $this->assertSame([
+            '1103' => '100.00', '1201' => '336.00', '1301' => '-60.00', '2201' => '-36.00', '4101' => '-200.00', '4102' => '-200.00', '5101' => '60.00',
+        ], $this->books());
 
         $this->postJson($this->url("/customer-payments/{$payment}/void"), ['reason' => 'Bounced'])->assertOk();
-        $books = $this->books();
-        $this->assertSame('436.00', ($books['1201'] ?? null));
-        $this->assertArrayNotHasKey('1103', $books);
+        $this->assertSame($owed, $this->books());
     }
 
     public function test_voiding_a_sale_reverses_its_entry_and_leaves_the_history(): void
