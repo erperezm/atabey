@@ -12408,6 +12408,61 @@
         }
       }
     },
+    "/projects/{project}/sales/{sale}/pdf": {
+      "get": {
+        "operationId": "projects.sales.pdf",
+        "summary": "The full-page PDF of an invoice, the one that is sent to the customer (ATB-13.7)",
+        "tags": ["Sale"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/login": {
       "post": {
         "operationId": "login",
