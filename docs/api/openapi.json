@@ -5700,6 +5700,115 @@
         }
       }
     },
+    "/projects/{project}/import/planilla": {
+      "post": {
+        "operationId": "projects.import.planilla",
+        "tags": ["PlanillaImport"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanillaImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "simulated": {
+                      "type": "boolean"
+                    },
+                    "saved": {
+                      "type": "boolean",
+                      "description": "Saved only when it was for real and nothing was wrong."
+                    },
+                    "counts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    }
+                  },
+                  "required": ["simulated", "saved", "counts", "problems"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "403": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": [""]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/products": {
       "get": {
         "operationId": "projects.products.index",
@@ -18179,6 +18288,24 @@
         "description": "Paid at once, or owed to the supplier (a credit expense creates a payable, ATB-10.1).\n",
         "enum": ["cash", "credit"],
         "title": "PaymentTerms"
+      },
+      "PlanillaImportRequest": {
+        "type": "object",
+        "description": "The planilla to import (ATB-5.10) and whether it is only a simulation.",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "description": "Maximum file size: 10240 kilobytes."
+          },
+          "simulate": {
+            "type": "boolean",
+            "description": "A simulation is the default: nothing is saved unless it is explicitly turned off."
+          }
+        },
+        "required": ["file"],
+        "title": "PlanillaImportRequest"
       },
       "ProductPhotoRequest": {
         "type": "object",
