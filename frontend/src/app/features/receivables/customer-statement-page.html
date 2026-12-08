@@ -1,0 +1,77 @@
+@if (failed()) {
+  <p class="error" role="alert">{{ 'customerStatement.loadError' | transloco }}</p>
+} @else if (statement(); as current) {
+  <h1>{{ 'customerStatement.title' | transloco: { name: current.customer.name } }}</h1>
+}
+
+<form class="filters" [formGroup]="range" (ngSubmit)="load()">
+  <label for="from">{{ 'customerStatement.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'customerStatement.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  <button type="submit">{{ 'customerStatement.show' | transloco }}</button>
+</form>
+
+@if (statement(); as current) {
+  <table class="summary">
+    <caption class="visually-hidden">
+      {{
+        'customerStatement.summary' | transloco
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="amount">{{ 'customerStatement.opening' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.invoiced' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.paid' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.closing' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="amount">{{ current.opening }}</td>
+        <td class="amount">{{ current.invoiced }}</td>
+        <td class="amount">{{ current.paid }}</td>
+        <td class="amount">
+          <strong>{{ current.closing }}</strong>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'customerStatement.date' | transloco }}</th>
+        <th scope="col">{{ 'customerStatement.document' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.charge' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.payment' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'customerStatement.balance' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of current.lines; track $index) {
+        <tr>
+          <td>{{ line.date }}</td>
+          <th scope="row">
+            {{ line.document }}
+            @if (line.reference) {
+              <small>{{ line.reference }}</small>
+            }
+          </th>
+          <td class="amount">{{ line.charge === '0.00' ? '' : line.charge }}</td>
+          <td class="amount">{{ line.payment === '0.00' ? '' : line.payment }}</td>
+          <td class="amount">{{ line.balance }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">{{ 'customerStatement.noMovements' | transloco }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p>
+  <a [routerLink]="listLink">{{ 'customerStatement.back' | transloco }}</a>
+</p>

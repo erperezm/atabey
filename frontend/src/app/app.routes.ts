@@ -259,6 +259,19 @@ export const routes: Routes = [
       import('./features/payables/supplier-statement-page').then((m) => m.SupplierStatementPage),
   },
   {
+    // What customers owe by days overdue (ATB-11.4) and the statement of a customer (ATB-11.3).
+    path: 'projects/:id/receivables/aging',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/receivables-aging-page').then((m) => m.ReceivablesAgingPage),
+  },
+  {
+    path: 'projects/:id/customers/:customerId/statement',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/customer-statement-page').then((m) => m.CustomerStatementPage),
+  },
+  {
     // What the project owes its suppliers (ATB-10.1).
     path: 'projects/:id/payables',
     canActivate: [authGuard],

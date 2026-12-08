@@ -1270,7 +1270,8 @@
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} invoices)",
     "back": "Back to the project",
     "collect": "Collect from a customer",
-    "collections": "Collections made"
+    "collections": "Collections made",
+    "aging": "Aging"
   },
   "customerPayments": {
     "title": "Collections from customers",
@@ -1331,5 +1332,43 @@
     "applied": "Applied",
     "received": "Total received",
     "print": "Print"
+  },
+  "customerStatement": {
+    "title": "Statement of {{ name }}",
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "summary": "Balance",
+    "opening": "Opening balance",
+    "invoiced": "Invoiced",
+    "paid": "Collected",
+    "closing": "Balance",
+    "date": "Date",
+    "document": "Document",
+    "charge": "Invoiced",
+    "payment": "Collected",
+    "balance": "Balance",
+    "noMovements": "No movements in this range.",
+    "loadError": "The statement could not be loaded.",
+    "back": "Back to accounts receivable"
+  },
+  "receivablesAging": {
+    "title": "Receivables aging",
+    "hint": "What customers owe on credit invoices, grouped by how many days past the due date it is.",
+    "asOf": "As of",
+    "show": "Show",
+    "customer": "Customer",
+    "total": "Total",
+    "totals": "Total",
+    "empty": "Nothing is owed.",
+    "loadError": "The aging could not be loaded.",
+    "back": "Back to accounts receivable",
+    "buckets": {
+      "current": "Not yet due",
+      "d1_30": "1-30 days",
+      "d31_60": "31-60 days",
+      "d61_90": "61-90 days",
+      "d90_plus": "Over 90 days"
+    }
   }
 }

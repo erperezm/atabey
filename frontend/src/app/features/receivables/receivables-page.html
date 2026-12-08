@@ -6,6 +6,9 @@
 }
 
 <p>
+  <a [routerLink]="['/projects', projectId, 'receivables', 'aging']">{{
+    'receivables.aging' | transloco
+  }}</a>
   <a
     *appCan="'customer_payments.create'"
     [routerLink]="['/projects', projectId, 'customer-payments', 'new']"
@@ -70,7 +73,15 @@
       <tbody>
         @for (receivable of current.data; track receivable.id) {
           <tr [class.inactive]="receivable.status === 'voided'" [class.late]="receivable.overdue">
-            <th scope="row">{{ receivable.customer?.name ?? '—' }}</th>
+            <th scope="row">
+              @if (receivable.customer; as customer) {
+                <a [routerLink]="['/projects', projectId, 'customers', customer.id, 'statement']">{{
+                  customer.name
+                }}</a>
+              } @else {
+                —
+              }
+            </th>
             <td>
               {{ receivable.invoice }}
             </td>
