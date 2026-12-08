@@ -3,6 +3,7 @@
 namespace App\Audit;
 
 use App\Models\Account;
+use App\Models\AccountMapping;
 use App\Models\Barcode;
 use App\Models\Batch;
 use App\Models\Category;
@@ -60,6 +61,7 @@ final class AuditedModels
         'batch' => Batch::class,
         'warehouse' => Warehouse::class,
         'account' => Account::class,
+        'account_mapping' => AccountMapping::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,

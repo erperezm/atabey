@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Accounting\AccountRequest;
 use App\Models\Account;
+use App\Models\AccountMapping;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -34,6 +35,10 @@ class AccountController extends Controller
 
     public function update(AccountRequest $request, Project $project, Account $account): JsonResponse
     {
+        // An account that does a job of the books cannot be switched off: postings would have nowhere to go.
+        if ($request->validated('active') === false && $this->isMapped($account)) {
+            return response()->json(['message' => __('accounts.mapped')], 409);
+        }
         $account->update($request->validated());
 
         return response()->json($this->present($account->refresh()));
@@ -44,6 +49,9 @@ class AccountController extends Controller
         if ($account->is_system) {
             return response()->json(['message' => __('accounts.system_protected')], 409);
         }
+        if ($this->isMapped($account)) {
+            return response()->json(['message' => __('accounts.mapped')], 409);
+        }
         if ($account->children()->exists()) {
             return response()->json(['message' => __('accounts.has_children')], 409);
         }
@@ -51,6 +59,11 @@ class AccountController extends Controller
         $account->delete();
 
         return response()->noContent();
+    }
+
+    private function isMapped(Account $account): bool
+    {
+        return AccountMapping::query()->where('account_id', $account->id)->exists();
     }
 
     /**

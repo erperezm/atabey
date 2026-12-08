@@ -4,4 +4,7 @@ return [
     'code_under_parent' => 'El código de una subcuenta empieza con el código de su cuenta madre (:code) y es más largo.',
     'system_protected' => 'Esta cuenta forma parte del catálogo estándar. Puedes renombrarla o desactivarla, pero no eliminarla.',
     'has_children' => 'Esta cuenta tiene subcuentas. Elimínalas o muévelas primero.',
+    'mapped' => 'Esta cuenta cumple una función en la contabilidad (ver la asignación). Asigna esa función a otra cuenta primero.',
+    'mapping_inactive' => 'Una cuenta desactivada no se puede usar. Actívala primero.',
+    'mapping_type' => 'Esta función necesita una cuenta de tipo :type.',
 ];

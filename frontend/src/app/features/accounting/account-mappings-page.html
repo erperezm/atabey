@@ -1,0 +1,44 @@
+<h1>{{ 'accountMappings.title' | transloco }}</h1>
+<p class="hint">{{ 'accountMappings.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'accountMappings.loadError' | transloco }}</p>
+} @else if (mappings()) {
+  @for (group of groups(); track group.operation) {
+    <h2>{{ 'accountMappings.operations.' + group.operation | transloco }}</h2>
+    <table>
+      <tbody>
+        @for (mapping of group.rows; track mapping.role) {
+          <tr>
+            <th scope="row">
+              <label [for]="'role-' + mapping.role">{{
+                'accountMappings.roles.' + mapping.role | transloco
+              }}</label>
+            </th>
+            <td>
+              <select
+                [id]="'role-' + mapping.role"
+                [disabled]="busy()"
+                (change)="choose(mapping, $event)"
+              >
+                @for (account of choices(mapping); track account.id) {
+                  <option [value]="account.id" [selected]="account.id === mapping.account_id">
+                    {{ label(account) }}
+                  </option>
+                }
+              </select>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="backLink">{{ 'accountMappings.back' | transloco }}</a>
+</p>

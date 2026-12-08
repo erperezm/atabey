@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountMappingController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuditLogController;
@@ -194,6 +195,8 @@ Route::prefix('projects/{project}')
         Route::post('/accounts', [AccountController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounts.store');
         Route::patch('/accounts/{account}', [AccountController::class, 'update'])->middleware('can:accounts.manage')->name('projects.accounts.update');
         Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->middleware('can:accounts.manage')->name('projects.accounts.destroy');
+        Route::get('/account-mappings', [AccountMappingController::class, 'index'])->middleware('can:accounts.view')->name('projects.account-mappings.index');
+        Route::put('/account-mappings/{role}', [AccountMappingController::class, 'update'])->middleware('can:accounts.manage')->name('projects.account-mappings.update');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');
         Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->middleware('can:expense_categories.create')->name('projects.expense-categories.store');
         Route::patch('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->middleware('can:expense_categories.update')->name('projects.expense-categories.update');

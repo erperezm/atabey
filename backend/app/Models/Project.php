@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Accounting\DefaultChart;
+use App\Accounting\MappedAccounts;
 use App\Audit\Audited;
 use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
@@ -60,6 +61,8 @@ class Project extends Model
             app(DefaultShrinkageReasons::class)->ensureFor($project);
             // ...and the chart of accounts of its books (ATB-16.1).
             app(DefaultChart::class)->ensureFor($project);
+            // ...and each job of the books pointed at its standard account (ATB-16.2).
+            app(MappedAccounts::class)->ensureDefaultsFor($project);
         });
     }
 

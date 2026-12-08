@@ -1539,6 +1539,51 @@
     "cancel": "Cancelar",
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudo cargar el catálogo de cuentas.",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "toMapping": "Cuentas por operación"
+  },
+  "accountMappings": {
+    "title": "Cuentas por operación",
+    "hint": "A dónde va cada monto cuando se registra una venta, compra, gasto o baja. Cada función empieza en su cuenta estándar; cámbiala solo si tu contador lo pide. Cada función acepta solo cuentas activas de su tipo.",
+    "operations": {
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "stock": "Inventario",
+      "expenses": "Gastos",
+      "money": "Dinero",
+      "other": "Otros"
+    },
+    "roles": {
+      "cash": "Efectivo en caja",
+      "petty_cash": "Caja chica",
+      "bank": "Banco (RD$)",
+      "bank_usd": "Banco (US$)",
+      "receivable": "Lo que nos deben los clientes",
+      "inventory": "Inventario de mercancías",
+      "goods_in_transit": "Mercancía en tránsito",
+      "itbis_paid": "ITBIS pagado en compras",
+      "itbis_withheld_by_customers": "ITBIS retenido por clientes",
+      "isr_withheld_by_customers": "ISR retenido por clientes",
+      "payable_local": "Lo que debemos a proveedores locales",
+      "payable_foreign": "Lo que debemos a proveedores del exterior",
+      "itbis_charged": "ITBIS cobrado en ventas",
+      "itbis_withheld_from_suppliers": "ITBIS retenido a proveedores",
+      "isr_withheld_from_suppliers": "ISR retenido a proveedores",
+      "sales_taxable": "Ventas gravadas",
+      "sales_exempt": "Ventas exentas",
+      "sales_returns": "Devoluciones y descuentos en ventas",
+      "fx_gain": "Ganancia cambiaria",
+      "other_income": "Otros ingresos",
+      "cost_of_goods_sold": "Costo de ventas",
+      "shrinkage": "Mermas y ajustes de conteo",
+      "internal_use": "Consumo interno",
+      "bank_fees": "Comisiones de tarjetas y bancos",
+      "fx_loss": "Pérdida cambiaria",
+      "non_deductible_itbis": "ITBIS no deducible",
+      "general_expense": "Gastos generales"
+    },
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar las cuentas.",
+    "back": "Volver al catálogo de cuentas"
   }
 }
