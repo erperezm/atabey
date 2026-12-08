@@ -10,6 +10,7 @@ use App\Projects\PermissionSync;
 use App\Projects\ProfitMethod;
 use App\Projects\ProjectRole;
 use App\Projects\ProrationMethod;
+use App\Shrinkage\DefaultShrinkageReasons;
 use App\Warehouse\DefaultLocation;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -54,6 +55,8 @@ class Project extends Model
             app(DefaultLocation::class)->ensureFor($project);
             // ...and the usual expense categories (ATB-5.8).
             app(DefaultExpenseCategories::class)->ensureFor($project);
+            // ...and the usual reasons for losing goods (ATB-7.4).
+            app(DefaultShrinkageReasons::class)->ensureFor($project);
         });
     }
 

@@ -1,0 +1,167 @@
+<h1>{{ 'shrinkage.title' | transloco }}</h1>
+<p class="hint">{{ 'shrinkage.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.loadError' | transloco }}</p>
+}
+
+<form *appCan="'stock.shrink'" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="field">
+    <label for="product">{{ 'shrinkage.product' | transloco }}</label>
+    <select id="product" formControlName="product_id" (change)="productPicked()">
+      <option [ngValue]="null">{{ 'shrinkage.choose' | transloco }}</option>
+      @for (item of products(); track item.product.id) {
+        <option [ngValue]="item.product.id">
+          {{ item.product.code }} · {{ item.product.name }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="batch">{{ 'shrinkage.batch' | transloco }}</label>
+    <select id="batch" formControlName="batch_id" (change)="batchPicked()">
+      <option [ngValue]="null">{{ 'shrinkage.choose' | transloco }}</option>
+      @for (b of detail()?.batches ?? []; track b.id) {
+        <option [ngValue]="b.id">
+          {{ b.batch_number ?? ('stock.noBatchNumber' | transloco) }}
+          @if (b.expiry_date) {
+            · {{ b.expiry_date }}
+          }
+          · {{ b.quantity }}
+        </option>
+      }
+    </select>
+    @if (errors()['batch_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="location">{{ 'shrinkage.location' | transloco }}</label>
+    <select id="location" formControlName="location_id" (change)="placePicked()">
+      <option [ngValue]="null">{{ 'shrinkage.choose' | transloco }}</option>
+      @for (place of batch()?.locations ?? []; track place.location_id) {
+        <option [ngValue]="place.location_id">
+          {{ label(place.warehouse, place.location) }} · {{ place.quantity }}
+        </option>
+      }
+    </select>
+    @if (errors()['location_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="reason">{{ 'shrinkage.reason' | transloco }}</label>
+    <select id="reason" formControlName="shrinkage_reason_id">
+      <option [ngValue]="null">{{ 'shrinkage.choose' | transloco }}</option>
+      @for (reason of reasons(); track reason.id) {
+        <option [ngValue]="reason.id">{{ reason.name }}</option>
+      }
+    </select>
+    @if (errors()['shrinkage_reason_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="quantity">{{ 'shrinkage.quantity' | transloco }}</label>
+    <input
+      pInputText
+      id="quantity"
+      type="number"
+      step="0.001"
+      min="0.001"
+      [attr.max]="available()"
+      inputmode="decimal"
+      formControlName="quantity"
+    />
+    @if (available() !== null) {
+      <span class="hint">{{ 'shrinkage.available' | transloco: { n: available() } }}</span>
+    }
+    @if (errors()['quantity']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="note">{{ 'shrinkage.note' | transloco }}</label>
+    <input pInputText id="note" formControlName="note" maxlength="255" autocomplete="off" />
+  </div>
+
+  @if (errors()['_']; as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <p-button
+    type="submit"
+    [label]="'shrinkage.writeOff' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+<h2>{{ 'shrinkage.history' | transloco }}</h2>
+@if (history(); as page) {
+  @if (page.data.length === 0) {
+    <p class="hint">{{ 'shrinkage.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'shrinkage.when' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.product' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.batch' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.location' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.reason' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.quantity' | transloco }}</th>
+          <th scope="col" *appCan="'cost.view'">{{ 'shrinkage.cost' | transloco }}</th>
+          <th scope="col">{{ 'shrinkage.by' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of page.data; track row.id) {
+          <tr>
+            <td>{{ row.created_at.slice(0, 10) }}</td>
+            <th scope="row">{{ row.batch.product.code }} · {{ row.batch.product.name }}</th>
+            <td>{{ row.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
+            <td>{{ label(row.location.warehouse.name, row.location.name) }}</td>
+            <td>{{ row.reason.name }}</td>
+            <td>{{ row.quantity }}</td>
+            <td *appCan="'cost.view'">{{ row.total_cost }}</td>
+            <td>{{ row.created_by }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (page.meta.last_page > 1) {
+      <div class="pager">
+        <button
+          type="button"
+          [disabled]="page.meta.current_page <= 1"
+          (click)="loadHistory(page.meta.current_page - 1)"
+        >
+          {{ 'shrinkage.previous' | transloco }}
+        </button>
+        <span>{{
+          'shrinkage.pageOf'
+            | transloco: { page: page.meta.current_page, pages: page.meta.last_page }
+        }}</span>
+        <button
+          type="button"
+          [disabled]="page.meta.current_page >= page.meta.last_page"
+          (click)="loadHistory(page.meta.current_page + 1)"
+        >
+          {{ 'shrinkage.next' | transloco }}
+        </button>
+      </div>
+    }
+  }
+}
+
+<p>
+  <a [routerLink]="reasonsLink">{{ 'shrinkage.manageReasons' | transloco }}</a>
+  ·
+  <a [routerLink]="stockLink">{{ 'shrinkage.back' | transloco }}</a>
+</p>

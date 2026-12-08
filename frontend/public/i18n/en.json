@@ -204,7 +204,9 @@
     "expenseCategories": "Expense categories",
     "warehouses": "Warehouses",
     "stock": "Stock",
-    "purchases": "Purchases"
+    "purchases": "Purchases",
+    "shrinkageReasons": "Shrinkage reasons",
+    "shrinkage": "Write off goods"
   },
   "members": {
     "title": "Project members",
@@ -792,7 +794,8 @@
         "cancelled": "Called back"
       }
     },
-    "moveStock": "Move stock"
+    "moveStock": "Move stock",
+    "writeOff": "Write off goods"
   },
   "purchases": {
     "title": "Purchases",
@@ -927,5 +930,48 @@
       "empty": "Nothing counted yet. Scan the first box.",
       "backToDraft": "Back to the draft"
     }
+  },
+  "shrinkage": {
+    "title": "Write off goods",
+    "hint": "Record goods that are lost: expired, damaged, spilled… They leave the stock, and what they cost is kept for the shrinkage indicators.",
+    "product": "Product",
+    "batch": "Batch",
+    "location": "Location",
+    "reason": "Reason",
+    "quantity": "Quantity",
+    "note": "Note",
+    "choose": "Choose…",
+    "available": "Up to {{n}} can be written off.",
+    "writeOff": "Write off",
+    "saved": "The goods were written off.",
+    "error": "The goods could not be written off. Try again.",
+    "history": "Written off",
+    "empty": "Nothing has been written off yet.",
+    "when": "Date",
+    "cost": "Cost (RD$)",
+    "by": "By",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }}",
+    "manageReasons": "Reasons",
+    "back": "Back to stock"
+  },
+  "shrinkageReasons": {
+    "title": "Shrinkage reasons",
+    "hint": "Why goods get lost: expired, damaged, spilled… Pick one every time you write off goods.",
+    "name": "Name",
+    "add": "Add reason",
+    "empty": "There are no reasons yet.",
+    "actions": "Actions",
+    "rename": "Rename",
+    "renameOf": "Rename {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The reasons could not be loaded.",
+    "back": "Back to the project"
   }
 }
