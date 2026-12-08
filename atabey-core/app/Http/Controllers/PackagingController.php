@@ -6,6 +6,7 @@ use App\Http\Requests\Catalog\PackagingRequest;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Models\PurchaseLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -29,9 +30,14 @@ class PackagingController extends Controller
         return response()->json(self::present($packaging->refresh()));
     }
 
-    public function destroy(Project $project, Product $product, Packaging $packaging): Response
+    public function destroy(Project $project, Product $product, Packaging $packaging): Response|JsonResponse
     {
-        $this->belongsTo($product, $packaging)->delete();
+        $this->belongsTo($product, $packaging);
+        // A packaging used by a purchase is kept, so the document still says how the goods came.
+        if (PurchaseLine::query()->where('packaging_id', $packaging->id)->exists()) {
+            return response()->json(['message' => __('catalog.packaging_in_use')], 409);
+        }
+        $packaging->delete();
 
         return response()->noContent();
     }

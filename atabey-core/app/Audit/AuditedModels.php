@@ -3,6 +3,7 @@
 namespace App\Audit;
 
 use App\Models\Barcode;
+use App\Models\Batch;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DailyRate;
@@ -12,9 +13,13 @@ use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Models\Purchase;
+use App\Models\PurchaseExpense;
+use App\Models\PurchaseLine;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -36,8 +41,13 @@ final class AuditedModels
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
         'customer' => Customer::class,
+        'batch' => Batch::class,
+        'warehouse' => Warehouse::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,
+        'purchase' => Purchase::class,
+        'purchase_line' => PurchaseLine::class,
+        'purchase_expense' => PurchaseExpense::class,
     ];
 }

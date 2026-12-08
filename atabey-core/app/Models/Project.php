@@ -50,7 +50,7 @@ class Project extends Model
             app(PermissionSync::class)->project($project);
             // ...and the customer for what the business consumes itself (ATB-4.3).
             app(InternalCustomer::class)->ensureFor($project);
-            // ...and the general location where goods are kept (ATB-7.1).
+            // ...and the main warehouse, with its general location, where goods are kept (ATB-7.1).
             app(DefaultLocation::class)->ensureFor($project);
             // ...and the usual expense categories (ATB-5.8).
             app(DefaultExpenseCategories::class)->ensureFor($project);

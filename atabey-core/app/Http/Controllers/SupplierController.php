@@ -6,6 +6,8 @@ use App\Http\Requests\Parties\SupplierListRequest;
 use App\Http\Requests\Parties\SupplierRequest;
 use App\Models\Expense;
 use App\Models\Project;
+use App\Models\Purchase;
+use App\Models\PurchaseExpense;
 use App\Models\Supplier;
 use App\Parties\TaxId;
 use Illuminate\Http\JsonResponse;
@@ -72,10 +74,12 @@ class SupplierController extends Controller
         return response()->json($this->present($supplier->refresh()));
     }
 
-    /** A supplier with expenses is kept, so no expense loses who it was paid or owed to. */
+    /** A supplier with expenses or purchases is kept, so no document loses who it was paid or owed to. */
     public function destroy(Project $project, Supplier $supplier): Response|JsonResponse
     {
-        if (Expense::query()->where('supplier_id', $supplier->id)->exists()) {
+        if (Expense::query()->where('supplier_id', $supplier->id)->exists()
+            || Purchase::query()->where('supplier_id', $supplier->id)->exists()
+            || PurchaseExpense::query()->where('supplier_id', $supplier->id)->exists()) {
             return response()->json(['message' => __('parties.supplier_in_use')], 409);
         }
 

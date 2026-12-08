@@ -22,8 +22,11 @@ use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -132,6 +135,13 @@ Route::prefix('projects/{project}')
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->name('projects.customers.show');
         Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update')->name('projects.customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('projects.customers.destroy');
+        Route::get('/stock', [StockController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.index');
+        Route::get('/stock/products/{product}', [StockController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.show');
+        Route::get('/warehouses', [WarehouseController::class, 'index'])->name('projects.warehouses.index');
+        Route::post('/warehouses', [WarehouseController::class, 'store'])->middleware('can:warehouses.manage')->name('projects.warehouses.store');
+        Route::put('/warehouses/mine', [WarehouseController::class, 'choose'])->name('projects.warehouses.choose');
+        Route::patch('/warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:warehouses.manage')->name('projects.warehouses.update');
+        Route::delete('/warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:warehouses.manage')->name('projects.warehouses.destroy');
         Route::get('/locations', [LocationController::class, 'index'])->name('projects.locations.index');
         Route::post('/locations', [LocationController::class, 'store'])->middleware('can:locations.manage')->name('projects.locations.store');
         Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');
@@ -140,6 +150,12 @@ Route::prefix('projects/{project}')
         Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->middleware('can:expense_categories.create')->name('projects.expense-categories.store');
         Route::patch('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->middleware('can:expense_categories.update')->name('projects.expense-categories.update');
         Route::delete('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'destroy'])->middleware('can:expense_categories.delete')->name('projects.expense-categories.destroy');
+        Route::get('/purchases', [PurchaseController::class, 'index'])->middleware('can:purchases.view')->name('projects.purchases.index');
+        Route::post('/purchases', [PurchaseController::class, 'store'])->middleware('can:purchases.create')->name('projects.purchases.store');
+        Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->middleware('can:purchases.view')->name('projects.purchases.show');
+        Route::put('/purchases/{purchase}', [PurchaseController::class, 'update'])->middleware('can:purchases.update')->name('projects.purchases.update');
+        Route::post('/purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->middleware('can:purchases.update')->name('projects.purchases.confirm');
+        Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
         Route::get('/expenses', [ExpenseController::class, 'index'])->middleware('can:expenses.view')->name('projects.expenses.index');
         Route::post('/expenses', [ExpenseController::class, 'store'])->middleware('can:expenses.create')->name('projects.expenses.store');
         Route::get('/expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:expenses.view')->name('projects.expenses.show');
