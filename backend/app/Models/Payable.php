@@ -62,9 +62,9 @@ class Payable extends Model
     }
 
     /** What is still owed, in the currency of the invoice. */
-    public function balance(): string
+    public function balance(): BigDecimal
     {
-        return (string) BigDecimal::of($this->amount)->minus($this->amount_paid)->toScale(2);
+        return BigDecimal::of($this->amount)->minus($this->amount_paid)->toScale(2);
     }
 
     /** Owing and past its due date on the given day. */

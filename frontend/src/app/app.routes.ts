@@ -201,6 +201,21 @@ export const routes: Routes = [
       import('./features/purchases/purchase-form-page').then((m) => m.PurchaseFormPage),
   },
   {
+    // Payments to suppliers (ATB-10.2). `new` is listed first so it is not taken for an id.
+    path: 'projects/:id/supplier-payments',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/payables/supplier-payments-page').then((m) => m.SupplierPaymentsPage),
+  },
+  {
+    path: 'projects/:id/supplier-payments/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/payables/supplier-payment-form-page').then(
+        (m) => m.SupplierPaymentFormPage,
+      ),
+  },
+  {
     // What the project owes its suppliers (ATB-10.1).
     path: 'projects/:id/payables',
     canActivate: [authGuard],

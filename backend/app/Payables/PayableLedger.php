@@ -41,6 +41,8 @@ final class PayableLedger
             : [$source->expense_date, $source->amount];
 
         $paid = $existing->amount_paid ?? '0.00';
+        // Payments were made in the currency of the debt: it cannot change under them.
+        abort_if($existing !== null && BigDecimal::of($paid)->isPositive() && $existing->currency !== $source->currency, 409, __('payables.has_payments'));
         abort_if(BigDecimal::of($paid)->isGreaterThan($amount), 409, __('payables.below_paid'));
 
         $payable = $existing ?? new Payable;

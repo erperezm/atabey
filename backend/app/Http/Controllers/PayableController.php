@@ -88,7 +88,7 @@ class PayableController extends Controller
             'currency' => $payable->currency,
             'amount' => $payable->amount,
             'amount_paid' => $payable->amount_paid,
-            'balance' => $payable->status === PayableStatus::Voided ? '0.00' : $payable->balance(),
+            'balance' => $payable->status === PayableStatus::Voided ? '0.00' : (string) $payable->balance(),
             'status' => $payable->status->value,
             'overdue' => $payable->isOverdue($today),
             'days_overdue' => $payable->isOverdue($today) ? (int) $payable->due_date->diffInDays($today) : 0,

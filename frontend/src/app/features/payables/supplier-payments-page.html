@@ -1,0 +1,157 @@
+<h1>{{ 'supplierPayments.title' | transloco }}</h1>
+<p class="hint">{{ 'supplierPayments.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p>
+  <a
+    *appCan="'supplier_payments.create'"
+    [routerLink]="['/projects', projectId, 'supplier-payments', 'new']"
+    >{{ 'supplierPayments.add' | transloco }}</a
+  >
+  <a *appCan="'payables.view'" [routerLink]="['/projects', projectId, 'payables']">{{
+    'supplierPayments.toPayables' | transloco
+  }}</a>
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="filter-supplier">{{
+    'supplierPayments.supplier' | transloco
+  }}</label>
+  <select id="filter-supplier" formControlName="supplier_id" (change)="search()">
+    <option [ngValue]="null">{{ 'supplierPayments.allSuppliers' | transloco }}</option>
+    @for (supplier of suppliers(); track supplier.id) {
+      <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="filter-voided">{{
+    'supplierPayments.state' | transloco
+  }}</label>
+  <select id="filter-voided" formControlName="voided" (change)="search()">
+    <option value="">{{ 'supplierPayments.anyState' | transloco }}</option>
+    <option value="0">{{ 'supplierPayments.counting' | transloco }}</option>
+    <option value="1">{{ 'supplierPayments.voidedOnly' | transloco }}</option>
+  </select>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'supplierPayments.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">
+      {{ (filtered() ? 'supplierPayments.noMatches' : 'supplierPayments.empty') | transloco }}
+    </p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'supplierPayments.number' | transloco }}</th>
+          <th scope="col">{{ 'supplierPayments.date' | transloco }}</th>
+          <th scope="col">{{ 'supplierPayments.supplier' | transloco }}</th>
+          <th scope="col">{{ 'supplierPayments.paidTo' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'supplierPayments.amount' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'supplierPayments.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (payment of current.data; track payment.id) {
+          <tr [class.inactive]="payment.voided">
+            <th scope="row">{{ payment.number }}</th>
+            <td>
+              {{ payment.paid_on }}<br /><small
+                >{{ 'supplierPayments.methods.' + payment.method | transloco }}
+                @if (payment.reference) {
+                  · {{ payment.reference }}
+                }
+              </small>
+            </td>
+            <td>{{ payment.supplier.name }}</td>
+            <td>
+              @for (line of payment.allocations; track line.payable_id) {
+                <div>
+                  {{ line.document }}: {{ line.currency }} {{ line.applied }}
+                  @if (line.exchange_difference !== '0.00') {
+                    <small>
+                      ({{ 'supplierPayments.exchangeDifference' | transloco }} RD$
+                      {{ line.exchange_difference }})</small
+                    >
+                  }
+                </div>
+              }
+            </td>
+            <td class="amount">
+              {{ payment.currency }} {{ payment.amount }}
+              @if (payment.currency !== 'DOP') {
+                <br /><small>RD$ {{ payment.amount_dop }}</small>
+              }
+              @if (payment.voided; as v) {
+                <br /><small>{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</small>
+              }
+            </td>
+            <td class="actions">
+              @if (deleting() === payment.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(payment)">
+                  {{ 'supplierPayments.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'supplierPayments.cancel' | transloco }}
+                </button>
+              } @else if (!payment.voided) {
+                <app-void-panel
+                  *appCan="'supplier_payments.void'"
+                  [busy]="busy()"
+                  (confirmed)="voidIt(payment, $event)"
+                />
+              } @else {
+                <button
+                  *appCan="'supplier_payments.delete'"
+                  type="button"
+                  [attr.aria-label]="
+                    'supplierPayments.deleteOf' | transloco: { name: payment.number }
+                  "
+                  (click)="deleting.set(payment.id)"
+                >
+                  {{ 'supplierPayments.delete' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'supplierPayments.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'supplierPayments.previous' | transloco }}
+      </button>
+      <span>{{
+        'supplierPayments.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'supplierPayments.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'supplierPayments.back' | transloco }}</a>
+</p>
