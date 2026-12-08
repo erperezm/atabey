@@ -19,6 +19,22 @@ test.describe('invoice document', () => {
         json: { id: 4, name: 'Cibao', role: 'operator', permissions: ['sales.view'] },
       }),
     );
+    await page.route('**/api/projects/4/sales/5/deliveries', (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 1,
+            channel: 'email',
+            recipient: 'ana@example.com',
+            status: 'failed',
+            attempts: 4,
+            error: 'Mailbox full',
+            sent_at: null,
+            created_at: '2026-12-08T10:00:00Z',
+          },
+        ],
+      }),
+    );
     await page.route('**/api/projects/4/sales/5', (route) =>
       route.fulfill({
         json: {
@@ -58,6 +74,9 @@ test.describe('invoice document', () => {
 
     await page.goto('/projects/4/sales/5/invoice');
     await expect(page.getByRole('heading', { name: 'Cibao Agro' })).toBeVisible();
+    // What happened when it was sent to the customer shows under the invoice.
+    await expect(page.getByText('ana@example.com')).toBeVisible();
+    await expect(page.getByText('Mailbox full')).toBeVisible();
     await expect(page.getByText('RNC 131234569')).toBeVisible();
     await expect(page.getByRole('row', { name: /Fungicide/ })).toContainText('236.00');
     await expect(page.locator('.invoice')).toHaveClass(/ticket/);

@@ -1,0 +1,68 @@
+<section class="deliveries no-print">
+  <h2>{{ 'deliveries.title' | transloco }}</h2>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (failed()) {
+    <p class="error" role="alert">{{ 'deliveries.loadError' | transloco }}</p>
+  } @else if (deliveries(); as list) {
+    @if (list.length === 0) {
+      <p class="hint">{{ 'deliveries.empty' | transloco }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'deliveries.channel' | transloco }}</th>
+            <th scope="col">{{ 'deliveries.recipient' | transloco }}</th>
+            <th scope="col">{{ 'deliveries.result' | transloco }}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (delivery of list; track delivery.id) {
+            <tr>
+              <td>{{ 'deliveries.channels.' + delivery.channel | transloco }}</td>
+              <td>{{ delivery.recipient }}</td>
+              <td>
+                <span [class]="'status ' + delivery.status">{{
+                  'deliveries.statuses.' + delivery.status | transloco
+                }}</span>
+                @if (delivery.sent_at) {
+                  <small>{{ delivery.sent_at | date: 'short' }}</small>
+                }
+                @if (delivery.error) {
+                  <small class="error">{{ delivery.error }}</small>
+                }
+              </td>
+              <td>
+                @if (delivery.status === 'failed') {
+                  <button
+                    *appCan="'sales.create'"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="retry(delivery)"
+                  >
+                    {{ 'deliveries.retry' | transloco }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div class="actions" *appCan="'sales.create'">
+      <button type="button" [disabled]="busy()" (click)="sendAgain()">
+        {{ 'deliveries.sendAgain' | transloco }}
+      </button>
+      <form (submit)="$event.preventDefault(); sendTo()">
+        <label for="delivery-email">{{ 'deliveries.email' | transloco }}</label>
+        <input id="delivery-email" type="email" [formControl]="email" />
+        <button type="submit" [disabled]="busy()">{{ 'deliveries.sendTo' | transloco }}</button>
+      </form>
+    </div>
+  }
+</section>

@@ -3,6 +3,7 @@
 namespace App\Sales;
 
 use App\Accounting\SalePoster;
+use App\Delivery\DeliveryQueue;
 use App\Models\Batch;
 use App\Models\Location;
 use App\Models\Packaging;
@@ -43,6 +44,7 @@ final class SaleProcessor
         private readonly LineAmounts $amounts,
         private readonly SalePayments $payments,
         private readonly SalePoster $books,
+        private readonly DeliveryQueue $deliveries,
     ) {}
 
     /**
@@ -88,6 +90,8 @@ final class SaleProcessor
         $this->fill($sale, $project, $seller, $warehouse, $data);
         $this->payments->sync($project, $sale, $this->method($data), $seller->id);
         $this->books->post($sale, $seller->id);
+        // The customer gets the invoice on the channels they prefer, from the queue (ATB-13.8).
+        $this->deliveries->enqueue($sale->load('customer'), $seller->id);
 
         return $sale;
     }

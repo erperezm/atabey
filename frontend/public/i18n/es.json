@@ -1588,5 +1588,28 @@
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las cuentas.",
     "back": "Volver al catálogo de cuentas"
+  },
+  "deliveries": {
+    "title": "Envíos",
+    "empty": "Esta factura no se ha enviado a nadie.",
+    "loadError": "No se pudo cargar la bitácora de envíos.",
+    "channel": "Canal",
+    "recipient": "Enviado a",
+    "result": "Resultado",
+    "retry": "Reintentar",
+    "sendAgain": "Enviar de nuevo al cliente",
+    "email": "Otro correo",
+    "sendTo": "Enviar a este correo",
+    "error": "No se pudo enviar.",
+    "channels": {
+      "email": "Correo",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram"
+    },
+    "statuses": {
+      "queued": "En espera de envío",
+      "sent": "Enviado",
+      "failed": "Fallido"
+    }
   }
 }

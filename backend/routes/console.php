@@ -1,5 +1,6 @@
 <?php
 
+use App\Delivery\DeliveryRunner;
 use App\Projects\PermissionSync;
 use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
@@ -30,3 +31,9 @@ Artisan::command('inspire', function () {
 Schedule::call(fn () => app(SchedulerHeartbeat::class)->beat())
     ->name('scheduler-heartbeat')
     ->everyMinute();
+
+// Sends what is in the delivery queue: invoices by email (ATB-13.8).
+Schedule::call(fn () => app(DeliveryRunner::class)->run())
+    ->name('deliver-documents')
+    ->everyMinute()
+    ->withoutOverlapping();

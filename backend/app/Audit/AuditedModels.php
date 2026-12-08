@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
 use App\Models\DailyRate;
+use App\Models\Delivery;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\JournalEntry;
@@ -80,6 +81,7 @@ final class AuditedModels
         'payable' => Payable::class,
         'supplier_payment' => SupplierPayment::class,
         'supplier_payment_allocation' => SupplierPaymentAllocation::class,
+        'delivery' => Delivery::class,
         'sale' => Sale::class,
         'sale_line' => SaleLine::class,
         'sale_line_batch' => SaleLineBatch::class,

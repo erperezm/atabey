@@ -103,4 +103,6 @@
     <a [href]="pdfUrl" target="_blank" rel="noopener">{{ 'invoice.downloadPdf' | transloco }}</a>
     <a [routerLink]="newSaleLink">{{ 'invoice.newSale' | transloco }}</a>
   </p>
+
+  <app-invoice-deliveries [projectId]="projectId" [saleId]="saleId" />
 }

@@ -68,7 +68,11 @@ describe('SaleInvoicePage', () => {
     fixture.detectChanges();
   }
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The sending log under the invoice has its own spec; here it only has to ask for its list.
+    http.match('api/projects/4/sales/5/deliveries').forEach((req) => req.flush([]));
+    http.verify();
+  });
 
   it('shows the issuer, customer, lines and totals', () => {
     open();
