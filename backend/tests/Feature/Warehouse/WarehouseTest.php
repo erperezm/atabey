@@ -137,8 +137,7 @@ class WarehouseTest extends TestCase
 
         $this->getJson($this->url())->assertJsonPath('0.is_mine', true); // the main one, by default
         $this->putJson($this->url('/mine'), ['warehouse_id' => $annex->id])->assertOk()->assertJsonPath('is_mine', true);
-        $mine = collect($this->getJson($this->url())->json())->where('is_mine', true)->pluck('name')->all();
-        $this->assertSame(['Annex'], $mine);
+        $this->getJson($this->url())->assertJsonPath('0.is_mine', false)->assertJsonPath('1.name', 'Annex')->assertJsonPath('1.is_mine', true);
 
         $this->putJson($this->url('/mine'), ['warehouse_id' => $off->id])->assertStatus(422);
         $this->putJson($this->url('/mine'), [])->assertJsonValidationErrors('warehouse_id');
