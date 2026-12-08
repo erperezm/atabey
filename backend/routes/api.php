@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\HealthController;
@@ -90,6 +91,10 @@ Route::prefix('projects/{project}')
         Route::get('/settings', [ProjectSettingsController::class, 'show'])->name('projects.settings.show');
         Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('projects.audit-log.index');
         Route::get('/audit-log/options', [AuditLogController::class, 'options'])->middleware('can:audit.view')->name('projects.audit-log.options');
+        Route::get('/categories', [CategoryController::class, 'index'])->middleware('can:categories.view')->name('projects.categories.index');
+        Route::post('/categories', [CategoryController::class, 'store'])->middleware('can:categories.create')->name('projects.categories.store');
+        Route::patch('/categories/{category}', [CategoryController::class, 'update'])->middleware('can:categories.update')->name('projects.categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->middleware('can:categories.delete')->name('projects.categories.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

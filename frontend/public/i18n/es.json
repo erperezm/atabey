@@ -193,7 +193,8 @@
     "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo.",
     "settings": "Ajustes",
     "exchangeRates": "Tasa del dólar",
-    "auditLog": "Bitácora"
+    "auditLog": "Bitácora",
+    "categories": "Categorías"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -317,5 +318,23 @@
     "back": "Volver al proyecto",
     "historyTitle": "Historial de cambios",
     "noHistory": "Aún no hay cambios registrados."
+  },
+  "categories": {
+    "title": "Categorías",
+    "hint": "Agrupa los productos (abonos, fungicidas…) para filtrar y sacar reportes.",
+    "name": "Nombre",
+    "add": "Agregar categoría",
+    "empty": "Todavía no hay categorías.",
+    "actions": "Acciones",
+    "rename": "Renombrar",
+    "renameOf": "Renombrar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar las categorías.",
+    "back": "Volver al proyecto"
   }
 }

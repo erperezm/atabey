@@ -51,6 +51,12 @@ export const routes: Routes = [
       import('./features/projects/exchange-rates-page').then((m) => m.ExchangeRatesPage),
   },
   {
+    // Product categories (ATB-3.1). Members read; the API decides who may change them.
+    path: 'projects/:id/categories',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/catalog/categories-page').then((m) => m.CategoriesPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

@@ -39,6 +39,13 @@ interface ProjectInfo {
           'projects.exchangeRates' | transloco
         }}</a>
       </p>
+      @if (current.permissions.includes('categories.view')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'categories']">{{
+            'projects.categories' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('audit.view')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'audit-log']">{{
