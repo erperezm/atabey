@@ -813,7 +813,31 @@
     },
     "moveStock": "Mover existencias",
     "writeOff": "Dar de baja mercancía",
-    "expiryLink": "Lotes por vencer"
+    "expiryLink": "Lotes por vencer",
+    "count": {
+      "title": "Conteo físico",
+      "hint": "Escribe lo que encontraste en los estantes. Las filas vacías no se contaron y quedan como están. Las diferencias ajustan el stock y quedan en la bitácora.",
+      "warehouse": "Almacén",
+      "choose": "Elige un almacén…",
+      "empty": "Este almacén no tiene stock.",
+      "product": "Producto",
+      "batch": "Lote",
+      "location": "Localización",
+      "system": "Sistema",
+      "counted": "Contado",
+      "countedOf": "Contado de {{ name }}",
+      "difference": "Diferencia",
+      "cost": "Costo (RD$)",
+      "summary": "{{ n }} filas contadas, {{ d }} con diferencia.",
+      "reason": "Motivo del ajuste",
+      "apply": "Aplicar conteo",
+      "saved": "El conteo se aplicó y el stock se ajustó.",
+      "error": "No se pudo aplicar el conteo. Inténtalo de nuevo.",
+      "history": "Conteos hechos",
+      "noHistory": "Todavía no se ha hecho ningún conteo.",
+      "back": "Volver al stock"
+    },
+    "countLink": "Conteo físico"
   },
   "purchases": {
     "title": "Compras",
