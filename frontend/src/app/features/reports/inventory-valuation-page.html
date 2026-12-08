@@ -1,0 +1,70 @@
+<h1>{{ 'valuation.title' | transloco }}</h1>
+<p class="hint">{{ 'valuation.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'valuation.loadError' | transloco }}</p>
+} @else if (valuation(); as current) {
+  @if (current.rows.length === 0) {
+    <p class="hint">{{ 'valuation.empty' | transloco }}</p>
+  } @else {
+    <table class="summary">
+      <caption>
+        {{
+          'valuation.perWarehouse' | transloco
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'valuation.warehouse' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'valuation.inTransit' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'valuation.value' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (warehouse of current.warehouses; track warehouse.id) {
+          <tr>
+            <th scope="row">{{ warehouse.name }}</th>
+            <td class="amount">{{ warehouse.in_transit }}</td>
+            <td class="amount">{{ warehouse.value }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'valuation.total' | transloco }}</th>
+          <td></td>
+          <td class="amount">
+            <strong>RD$ {{ current.total }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'valuation.warehouse' | transloco }}</th>
+          <th scope="col">{{ 'valuation.product' | transloco }}</th>
+          <th scope="col">{{ 'valuation.batch' | transloco }}</th>
+          <th scope="col">{{ 'valuation.location' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'valuation.quantity' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'valuation.unitCost' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'valuation.value' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of current.rows; track $index) {
+          <tr>
+            <td>{{ row.warehouse.name }}</td>
+            <th scope="row">{{ row.product.name }}</th>
+            <td>{{ row.batch.number ?? '—' }}</td>
+            <td>{{ row.in_transit ? ('valuation.transit' | transloco) : row.location }}</td>
+            <td class="amount">{{ row.quantity }}</td>
+            <td class="amount">{{ row.unit_cost }}</td>
+            <td class="amount">{{ row.value }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

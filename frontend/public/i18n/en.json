@@ -210,7 +210,9 @@
     "payables": "Accounts payable",
     "supplierPayments": "Payments to suppliers",
     "receivables": "Accounts receivable",
-    "customerPayments": "Collections from customers"
+    "customerPayments": "Collections from customers",
+    "purchaseProfitability": "Profitability per purchase",
+    "inventoryValuation": "Inventory valuation"
   },
   "members": {
     "title": "Project members",
@@ -1370,5 +1372,39 @@
       "d61_90": "61-90 days",
       "d90_plus": "Over 90 days"
     }
+  },
+  "profitability": {
+    "title": "Profitability per purchase",
+    "hint": "For each confirmed purchase: what was invested (cost plus expenses), sold, earned, left in stock and lost to shrinkage. Sales count without ITBIS.",
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "purchase": "Purchase",
+    "invested": "Invested",
+    "sales": "Sales",
+    "costOfSales": "Cost of sales",
+    "profit": "Profit",
+    "margin": "Margin",
+    "inStock": "In stock",
+    "lost": "Lost",
+    "empty": "There are no purchases in this range.",
+    "loadError": "The report could not be loaded."
+  },
+  "valuation": {
+    "title": "Inventory valuation",
+    "hint": "The stock at its cost, including goods in transit between warehouses.",
+    "perWarehouse": "Value per warehouse",
+    "warehouse": "Warehouse",
+    "product": "Product",
+    "batch": "Batch",
+    "location": "Location",
+    "transit": "In transit",
+    "inTransit": "In transit",
+    "quantity": "Quantity",
+    "unitCost": "Unit cost",
+    "value": "Value",
+    "total": "Total",
+    "empty": "There is no stock.",
+    "loadError": "The valuation could not be loaded."
   }
 }

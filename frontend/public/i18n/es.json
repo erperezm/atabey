@@ -210,7 +210,9 @@
     "payables": "Cuentas por pagar",
     "supplierPayments": "Pagos a suplidores",
     "receivables": "Cuentas por cobrar",
-    "customerPayments": "Cobros a clientes"
+    "customerPayments": "Cobros a clientes",
+    "purchaseProfitability": "Rentabilidad por compra",
+    "inventoryValuation": "Valoración del inventario"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1370,5 +1372,39 @@
       "d61_90": "61-90 días",
       "d90_plus": "Más de 90 días"
     }
+  },
+  "profitability": {
+    "title": "Rentabilidad por compra",
+    "hint": "Por cada compra confirmada: lo invertido (costo más gastos), lo vendido, lo ganado, lo que queda en inventario y lo perdido en mermas. Las ventas cuentan sin ITBIS.",
+    "from": "Desde",
+    "to": "Hasta",
+    "show": "Mostrar",
+    "purchase": "Compra",
+    "invested": "Invertido",
+    "sales": "Ventas",
+    "costOfSales": "Costo de ventas",
+    "profit": "Ganancia",
+    "margin": "Margen",
+    "inStock": "En inventario",
+    "lost": "Perdido",
+    "empty": "No hay compras en este rango.",
+    "loadError": "No se pudo cargar el reporte."
+  },
+  "valuation": {
+    "title": "Valoración del inventario",
+    "hint": "El inventario a su costo, incluyendo lo que va en tránsito entre almacenes.",
+    "perWarehouse": "Valor por almacén",
+    "warehouse": "Almacén",
+    "product": "Producto",
+    "batch": "Lote",
+    "location": "Localización",
+    "transit": "En tránsito",
+    "inTransit": "En tránsito",
+    "quantity": "Cantidad",
+    "unitCost": "Costo unitario",
+    "value": "Valor",
+    "total": "Total",
+    "empty": "No hay inventario.",
+    "loadError": "No se pudo cargar la valoración."
   }
 }

@@ -37,6 +37,7 @@ final class Permissions
         'stats.purchases.view' => ProjectRole::Viewer,
         'stats.inventory.view' => ProjectRole::Viewer,
         'stats.finance.view' => ProjectRole::Admin,
+        'reports.view' => ProjectRole::Admin,      // profitability and valuation reports (ATB-12.1, ATB-12.2)
         'members.manage' => ProjectRole::Admin,
         'settings.manage' => ProjectRole::Admin,
         'exchange_rate.set' => ProjectRole::Admin,
