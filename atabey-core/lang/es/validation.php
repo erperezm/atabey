@@ -22,6 +22,7 @@ return [
         'numbers' => ':attribute debe contener al menos un número.',
         'symbols' => ':attribute debe contener al menos un símbolo.',
     ],
+    'barcode' => 'El código de barras no es válido. Usa un valor EAN-13, UPC-A, EAN-8 o Code 128, sin espacios.',
     'margin_below_100' => 'El margen debe ser menor que 100 %.',
     'tax_id' => 'Escribe un RNC válido (9 dígitos) o una cédula (11 dígitos).',
     'required_if' => 'El campo :attribute es obligatorio.',
