@@ -2,10 +2,8 @@
 
 namespace App\Payables;
 
-use App\Models\Expense;
 use App\Models\Payable;
 use App\Models\Project;
-use App\Models\Purchase;
 use App\Models\SupplierPayment;
 use App\Money\Currency;
 use App\Money\DailyRates;
@@ -174,7 +172,7 @@ final class SupplierPayer
     {
         $zero = Money::zero(Currency::DOP);
         $source = $payable->source;
-        if ($payable->currency !== Currency::USD->value || $rate === null || ! ($source instanceof Purchase || $source instanceof Expense)) {
+        if ($payable->currency !== Currency::USD->value || $rate === null) {
             return $zero;
         }
 
