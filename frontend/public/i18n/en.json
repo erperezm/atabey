@@ -1539,6 +1539,51 @@
     "cancel": "Cancel",
     "error": "The change could not be saved.",
     "loadError": "The chart of accounts could not be loaded.",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "toMapping": "Accounts for each operation"
+  },
+  "accountMappings": {
+    "title": "Accounts for each operation",
+    "hint": "Where each amount goes when a sale, purchase, expense or write-off is posted. Every job starts on its standard account; change it only if your accountant asks. Each job accepts only active accounts of its type.",
+    "operations": {
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "stock": "Stock",
+      "expenses": "Expenses",
+      "money": "Money",
+      "other": "Other"
+    },
+    "roles": {
+      "cash": "Cash on hand",
+      "petty_cash": "Petty cash",
+      "bank": "Bank (RD$)",
+      "bank_usd": "Bank (US$)",
+      "receivable": "Customers owe us",
+      "inventory": "Merchandise inventory",
+      "goods_in_transit": "Goods in transit",
+      "itbis_paid": "ITBIS paid on purchases",
+      "itbis_withheld_by_customers": "ITBIS withheld by customers",
+      "isr_withheld_by_customers": "Income tax withheld by customers",
+      "payable_local": "We owe local suppliers",
+      "payable_foreign": "We owe foreign suppliers",
+      "itbis_charged": "ITBIS charged on sales",
+      "itbis_withheld_from_suppliers": "ITBIS withheld from suppliers",
+      "isr_withheld_from_suppliers": "Income tax withheld from suppliers",
+      "sales_taxable": "Taxable sales",
+      "sales_exempt": "Exempt sales",
+      "sales_returns": "Sales returns and discounts",
+      "fx_gain": "Foreign exchange gain",
+      "other_income": "Other income",
+      "cost_of_goods_sold": "Cost of goods sold",
+      "shrinkage": "Shrinkage and count adjustments",
+      "internal_use": "Internal consumption",
+      "bank_fees": "Card and bank fees",
+      "fx_loss": "Foreign exchange loss",
+      "non_deductible_itbis": "Non-deductible ITBIS",
+      "general_expense": "General expenses"
+    },
+    "error": "The change could not be saved.",
+    "loadError": "The accounts could not be loaded.",
+    "back": "Back to the chart of accounts"
   }
 }

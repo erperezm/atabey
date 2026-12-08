@@ -132,12 +132,12 @@ class ChartOfAccountsTest extends TestCase
 
     public function test_an_account_can_be_renamed_and_switched_off_but_never_change_code(): void
     {
-        $cash = $this->account('1101');
+        $rent = $this->account('6101');
         $this->as(ProjectRole::Admin);
 
-        $this->patchJson($this->url("/{$cash->id}"), ['name' => 'Efectivo', 'name_en' => '', 'active' => false])
-            ->assertOk()->assertJsonPath('name', 'Efectivo')->assertJsonPath('name_en', null)->assertJsonPath('active', false);
-        $this->patchJson($this->url("/{$cash->id}"), ['name' => 'X', 'code' => '1999'])->assertJsonValidationErrors('code');
+        $this->patchJson($this->url("/{$rent->id}"), ['name' => 'Alquiler del local', 'name_en' => '', 'active' => false])
+            ->assertOk()->assertJsonPath('name', 'Alquiler del local')->assertJsonPath('name_en', null)->assertJsonPath('active', false);
+        $this->patchJson($this->url("/{$rent->id}"), ['name' => 'X', 'code' => '1999'])->assertJsonValidationErrors('code');
     }
 
     public function test_an_account_of_the_catalog_is_not_deleted_but_one_the_admin_added_is(): void

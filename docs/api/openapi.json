@@ -259,6 +259,23 @@
               }
             }
           },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This account does a job in the books (see the mapping). Point that job at another account first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
           },
@@ -321,6 +338,16 @@
                       "properties": {
                         "message": {
                           "type": "string",
+                          "const": "This account does a job in the books (see the mapping). Point that job at another account first."
+                        }
+                      },
+                      "required": ["message"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
                           "const": "This account is part of the standard chart. You can rename it or switch it off, but not delete it."
                         }
                       },
@@ -330,6 +357,129 @@
                 }
               }
             }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/account-mappings": {
+      "get": {
+        "operationId": "projects.account-mappings.index",
+        "summary": "Every role in the order of the enum, with the account it points to",
+        "tags": ["AccountMapping"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/account-mappings/{role}": {
+      "put": {
+        "operationId": "projects.account-mappings.update",
+        "tags": ["AccountMapping"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "description": "The role ID",
+            "schema": {
+              "$ref": "#/components/schemas/AccountRole"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["account_id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "operation": {
+                      "type": "string",
+                      "enum": ["money", "sales", "purchases", "stock", "expenses", "other"]
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["asset", "liability", "equity", "income", "cost", "expense"]
+                    },
+                    "account_id": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["role", "operation", "type", "account_id"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
@@ -417,6 +567,7 @@
                 "batch",
                 "warehouse",
                 "account",
+                "account_mapping",
                 "location",
                 "expense_category",
                 "expense",
@@ -17526,6 +17677,40 @@
         },
         "required": ["code", "name"],
         "title": "AccountRequest"
+      },
+      "AccountRole": {
+        "type": "string",
+        "description": "The jobs an account does when an operation is posted (ATB-16.2). Each operation names the roles it uses, never account codes, so the project's accountant can point a role at another account without touching code. Every role starts on the account of the standard chart that does that job.\n",
+        "enum": [
+          "cash",
+          "petty_cash",
+          "bank",
+          "bank_usd",
+          "receivable",
+          "inventory",
+          "goods_in_transit",
+          "itbis_paid",
+          "itbis_withheld_by_customers",
+          "isr_withheld_by_customers",
+          "payable_local",
+          "payable_foreign",
+          "itbis_charged",
+          "itbis_withheld_from_suppliers",
+          "isr_withheld_from_suppliers",
+          "sales_taxable",
+          "sales_exempt",
+          "sales_returns",
+          "fx_gain",
+          "other_income",
+          "cost_of_goods_sold",
+          "shrinkage",
+          "internal_use",
+          "bank_fees",
+          "fx_loss",
+          "non_deductible_itbis",
+          "general_expense"
+        ],
+        "title": "AccountRole"
       },
       "AddMemberRequest": {
         "type": "object",

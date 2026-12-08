@@ -47,6 +47,7 @@ export class AccountsPage implements OnInit {
   protected readonly editing = signal<number | null>(null);
   protected readonly deleting = signal<number | null>(null);
   protected readonly homeLink = ['/projects', this.projectId];
+  protected readonly mappingLink = ['/projects', this.projectId, 'accounts', 'mapping'];
 
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly addForm = this.fb.group({
