@@ -21,6 +21,7 @@ use App\Money\Money;
 use App\Money\Scale;
 use App\Numbering\DocumentNumbering;
 use App\Numbering\DocumentType;
+use App\Payables\PayableLedger;
 use App\Purchasing\PriceSuggester;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
@@ -51,6 +52,7 @@ class PurchaseController extends Controller
         private readonly StockLedger $ledger,
         private readonly DocumentNumbering $numbering,
         private readonly PurchaseVoider $voider,
+        private readonly PayableLedger $payables,
     ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
@@ -142,6 +144,8 @@ class PurchaseController extends Controller
                 'number' => $this->numbering->next($project, DocumentType::Purchase),
                 'confirmed_at' => Carbon::now(),
             ])->save();
+            // On credit it is owed to the supplier until it is paid (ATB-10.1).
+            $this->payables->sync($locked->refresh());
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
@@ -168,6 +172,7 @@ class PurchaseController extends Controller
             $this->saveLines($locked, $request->validated('lines'));
             $this->saveExpenses($locked, $request->validated('expenses') ?? []);
             $this->receive($locked->refresh(), $project, $userId);
+            $this->payables->sync($locked->refresh());
             $locked->markCorrected($userId, $reason);
         });
 
@@ -237,6 +242,7 @@ class PurchaseController extends Controller
         }
 
         DB::transaction(function () use ($purchase): void {
+            $this->payables->forget($purchase);
             $purchase->lines()->each(fn (PurchaseLine $line) => $line->delete());
             $purchase->expenses()->each(fn (PurchaseExpense $expense) => $expense->delete());
             $purchase->delete();

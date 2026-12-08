@@ -6,6 +6,9 @@ use App\Audit\Audited;
 use App\Expenses\PaymentTerms;
 use App\Models\Concerns\CanBeCorrected;
 use App\Models\Concerns\CanBeVoided;
+use App\Money\Currency;
+use App\Money\Money;
+use App\Money\Scale;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
 use App\Projects\ProrationMethod;
@@ -106,5 +109,17 @@ class Purchase extends Model
     public function reference(): ?string
     {
         return $this->number === null ? null : DocumentType::Purchase->reference($this->number);
+    }
+
+    /** What the supplier invoiced: the sum of the lines, in the currency of the purchase. */
+    public function invoiceTotal(): Money
+    {
+        $currency = Currency::from($this->currency);
+        $total = Money::zero($currency);
+        foreach ($this->lines as $line) {
+            $total = $total->plus(Money::of($line->unit_cost, $currency)->times($line->quantity)->rounded(Scale::TOTAL));
+        }
+
+        return $total;
     }
 }

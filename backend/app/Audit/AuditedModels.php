@@ -11,6 +11,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Location;
 use App\Models\Packaging;
+use App\Models\Payable;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Purchase;
@@ -62,6 +63,7 @@ final class AuditedModels
         'shrinkage' => Shrinkage::class,
         'stock_count' => StockCount::class,
         'stock_count_line' => StockCountLine::class,
+        'payable' => Payable::class,
         'sale' => Sale::class,
         'sale_line' => SaleLine::class,
         'sale_line_batch' => SaleLineBatch::class,

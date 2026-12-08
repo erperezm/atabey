@@ -1,0 +1,140 @@
+<h1>{{ 'payables.title' | transloco }}</h1>
+<p class="hint">{{ 'payables.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'payables.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'payables.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-status">{{ 'payables.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'payables.anyStatus' | transloco }}</option>
+    <option value="open">{{ 'payables.statuses.open' | transloco }}</option>
+    <option value="paid">{{ 'payables.statuses.paid' | transloco }}</option>
+    <option value="voided">{{ 'payables.statuses.voided' | transloco }}</option>
+  </select>
+  <label>
+    <input type="checkbox" formControlName="overdue" (change)="search()" />
+    {{ 'payables.onlyOverdue' | transloco }}
+  </label>
+  <button type="submit">{{ 'payables.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'payables.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'payables.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'payables.noMatches' : 'payables.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'payables.supplier' | transloco }}</th>
+          <th scope="col">{{ 'payables.document' | transloco }}</th>
+          <th scope="col">{{ 'payables.issued' | transloco }}</th>
+          <th scope="col">{{ 'payables.due' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'payables.amount' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'payables.balance' | transloco }}</th>
+          <th scope="col">{{ 'payables.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'payables.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (payable of current.data; track payable.id) {
+          <tr [class.inactive]="payable.status === 'voided'" [class.late]="payable.overdue">
+            <th scope="row">{{ payable.supplier.name }}</th>
+            <td>
+              {{ payable.source.number || '—' }}
+              @if (payable.source.supplier_invoice) {
+                <br /><small>{{ payable.source.supplier_invoice }}</small>
+              }
+            </td>
+            <td>{{ payable.issued_on }}</td>
+            <td>
+              @if (editing() === payable.id) {
+                <label class="visually-hidden" [for]="'due-' + payable.id">{{
+                  'payables.due' | transloco
+                }}</label>
+                <input pInputText [id]="'due-' + payable.id" type="date" [formControl]="newDate" />
+              } @else {
+                {{ payable.due_date }}
+                @if (payable.overdue) {
+                  <br /><small>{{
+                    'payables.daysOverdue' | transloco: { days: payable.days_overdue }
+                  }}</small>
+                }
+              }
+            </td>
+            <td class="amount">{{ payable.currency }} {{ payable.amount }}</td>
+            <td class="amount">{{ payable.currency }} {{ payable.balance }}</td>
+            <td>{{ 'payables.statuses.' + payable.status | transloco }}</td>
+            <td class="actions">
+              @if (editing() === payable.id) {
+                <button type="button" [disabled]="busy()" (click)="saveDate(payable)">
+                  {{ 'payables.save' | transloco }}
+                </button>
+                <button type="button" (click)="editing.set(null)">
+                  {{ 'payables.cancel' | transloco }}
+                </button>
+              } @else if (payable.status === 'open') {
+                <button
+                  *appCan="'payables.correct'"
+                  type="button"
+                  [attr.aria-label]="
+                    'payables.changeDueOf' | transloco: { name: payable.supplier.name }
+                  "
+                  (click)="startEdit(payable)"
+                >
+                  {{ 'payables.changeDue' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'payables.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'payables.previous' | transloco }}
+      </button>
+      <span>{{
+        'payables.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'payables.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'payables.back' | transloco }}</a>
+</p>

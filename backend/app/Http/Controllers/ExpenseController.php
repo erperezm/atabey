@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Money\Currency;
 use App\Numbering\DocumentNumbering;
 use App\Numbering\DocumentType;
+use App\Payables\PayableLedger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,6 +34,7 @@ class ExpenseController extends Controller
     public function __construct(
         private readonly ExpenseAmounts $amounts,
         private readonly DocumentNumbering $numbering,
+        private readonly PayableLedger $payables,
     ) {}
 
     /** One page of expenses, newest first; `q` looks in description, receipt number and supplier. */
@@ -110,6 +112,8 @@ class ExpenseController extends Controller
                 'number' => $this->numbering->next($project, DocumentType::Expense),
                 'confirmed_at' => Carbon::now(),
             ])->save();
+            // On credit it is owed to the supplier until it is paid (ATB-10.1).
+            $this->payables->sync($locked);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
@@ -130,6 +134,7 @@ class ExpenseController extends Controller
 
             $locked->forceFill(['status' => ExpenseStatus::Voided])->save();
             $locked->markVoided($userId, $reason);
+            $this->payables->void($locked);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
@@ -142,7 +147,10 @@ class ExpenseController extends Controller
             return response()->json(['message' => __('expenses.not_draft')], 409);
         }
 
-        $expense->delete();
+        DB::transaction(function () use ($expense): void {
+            $this->payables->forget($expense);
+            $expense->delete();
+        });
 
         return response()->noContent();
     }

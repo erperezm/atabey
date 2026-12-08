@@ -206,7 +206,8 @@
     "stock": "Existencia",
     "purchases": "Compras",
     "shrinkageReasons": "Motivos de merma",
-    "shrinkage": "Dar de baja mercancía"
+    "shrinkage": "Dar de baja mercancía",
+    "payables": "Cuentas por pagar"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1089,5 +1090,42 @@
     "voidedBy": "Anulado: {{ reason }}",
     "delete": "Eliminar",
     "confirmDelete": "Confirmar eliminación"
+  },
+  "payables": {
+    "title": "Cuentas por pagar",
+    "hint": "Lo que el negocio debe a sus suplidores por compras y gastos a crédito. La deuda nace al confirmar el documento y vence a los días de crédito del suplidor.",
+    "search": "Buscar deudas",
+    "searchPlaceholder": "Nombre o RNC del suplidor",
+    "searchButton": "Buscar",
+    "clear": "Limpiar",
+    "status": "Estado",
+    "anyStatus": "Cualquier estado",
+    "statuses": {
+      "open": "Pendiente",
+      "paid": "Pagada",
+      "voided": "Cancelada"
+    },
+    "onlyOverdue": "Solo vencidas",
+    "supplier": "Suplidor",
+    "document": "Documento",
+    "issued": "Emitida",
+    "due": "Vencimiento",
+    "amount": "Monto",
+    "balance": "Saldo",
+    "daysOverdue": "{{ days }} días vencida",
+    "actions": "Acciones",
+    "changeDue": "Cambiar vencimiento",
+    "changeDueOf": "Cambiar el vencimiento de {{ name }}",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo cambiar el vencimiento. Intenta de nuevo.",
+    "loadError": "No se pudieron cargar las deudas.",
+    "empty": "Todavía no se debe nada. Las compras y gastos a crédito aparecen aquí al confirmarse.",
+    "noMatches": "Ninguna deuda coincide con la búsqueda.",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} deudas)",
+    "back": "Volver al proyecto"
   }
 }
