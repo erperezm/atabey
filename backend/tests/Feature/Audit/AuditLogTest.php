@@ -4,6 +4,7 @@ namespace Tests\Feature\Audit;
 
 use App\Audit\Activity;
 use App\Audit\Audited;
+use App\Audit\AuditedModels;
 use App\Audit\AuditLogIsAppendOnly;
 use App\Models\DailyRate;
 use App\Models\Project;
@@ -61,10 +62,10 @@ class AuditLogTest extends TestCase
     {
         $this->asAdmin(fn () => DailyRate::query()->create(['rate_date' => '2026-12-08', 'dop_per_usd' => '58.5']));
 
-        $entry = $this->entries()->where('subject_type', DailyRate::class)->firstWhere('event', 'created');
+        $entry = $this->entries()->where('subject_type', 'daily_rate')->firstWhere('event', 'created');
         $this->assertSame($this->project->id, $entry->project_id);
         $this->assertTrue($entry->causer->is($this->admin));
-        $this->assertSame(DailyRate::class, $entry->subject_type);
+        $this->assertSame('daily_rate', $entry->subject_type, 'models are stored by short name');
         $this->assertEquals(58.5, $entry->attribute_changes['attributes']['dop_per_usd'] ?? null);
     }
 
@@ -152,7 +153,7 @@ class AuditLogTest extends TestCase
         $this->actingAs($this->admin, 'web')
             ->patchJson("/api/projects/{$this->project->id}/settings", ['itbis_rate' => 16])->assertOk();
 
-        $entry = $this->entries()->where('subject_type', Project::class)->where('event', 'updated')->last();
+        $entry = $this->entries()->where('subject_type', 'project')->where('event', 'updated')->last();
         $this->assertEquals(16, $entry->attribute_changes['attributes']['itbis_rate']);
         $this->assertEquals(18, $entry->attribute_changes['old']['itbis_rate']);
     }
@@ -164,7 +165,7 @@ class AuditLogTest extends TestCase
 
         $mine = $this->entries();
 
-        $this->assertSame([], $mine->where('subject_type', DailyRate::class)->all());
+        $this->assertSame([], $mine->where('subject_type', 'daily_rate')->all());
         $this->assertSame([], Activity::query()->get()->all(), 'with no current project nothing is visible');
     }
 
@@ -235,6 +236,11 @@ class AuditLogTest extends TestCase
             if (($projectOwned || $class === User::class || $class === Project::class)
                 && ! in_array(Audited::class, class_uses_recursive($class), true)) {
                 $offenders[] = $class;
+            }
+
+            // Every audited model needs a short name, or its entries could not be shown (ATB-9.4).
+            if (in_array(Audited::class, class_uses_recursive($class), true) && ! in_array($class, AuditedModels::MAP, true)) {
+                $offenders[] = $class.' (missing from AuditedModels::MAP)';
             }
         }
 

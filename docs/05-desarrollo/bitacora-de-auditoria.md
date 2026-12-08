@@ -33,8 +33,19 @@ Already audited: `Project` (including its settings), `User` (activation, name, l
 
 At the database level the application user can still write the table; the protections above are in the application. Backups include a project's entries and restore them with `INSERT IGNORE`, so restoring into a database that still has them does not fail.
 
-## Reading it
+## Reading it (ATB-9.4)
 
-Reads are limited to the current project, like every project table (ADR 0007): with no project selected nothing is visible. The screen to browse and filter it is ATB-9.4.
+Reads are limited to the current project, like every project table (ADR 0007): with no project selected nothing is visible. Only whoever holds `audit.view` (the project admin) can read it.
 
-Tests: `tests/Feature/Audit/AuditLogTest.php`.
+| Call                                            | Does                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/projects/{project}/audit-log`         | Entries, newest first, paginated (`page`, `per_page` up to 100)    |
+| `GET /api/projects/{project}/audit-log/options` | Users, modules and actions that appear in the log, for the filters |
+
+Filters (all optional): `user` (id), `from` and `to` (`YYYY-MM-DD`, whole days in America/Santo_Domingo), `module` (the log name), `action` (the event), and `subject_type` with `subject_id` for the history of one record. The API shows each model by a short name (`project`, `user`, `daily_rate`), registered in `App\Audit\AuditedModels::MAP`, never by class name; a test fails if an audited model is missing from it.
+
+Each entry answers `id`, `date`, `user`, `module`, `action`, `description`, `subject {type, id}`, `old`, `new` and `properties`.
+
+Angular: `/projects/:id/audit-log` (filters, entries with the fields before and after, pages), linked from the project home to those with `audit.view`. A record's own screen can show its history with `<app-record-history [projectId] type="project" [id]>`; the project settings screen does. It shows nothing to anyone without the permission.
+
+Tests: `AuditLogTest` and `AuditLogBrowseTest`, the specs of `AuditLogPage` and `RecordHistory`, and `e2e/audit-log.e2e.ts`.

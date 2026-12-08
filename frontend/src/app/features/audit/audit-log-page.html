@@ -1,0 +1,83 @@
+<h1>{{ 'audit.title' | transloco }}</h1>
+<p class="hint">{{ 'audit.hint' | transloco }}</p>
+
+<form [formGroup]="filters" (ngSubmit)="apply()" class="filters">
+  <div class="field">
+    <label for="audit-user">{{ 'audit.user' | transloco }}</label>
+    <select id="audit-user" formControlName="user">
+      <option value="">{{ 'audit.all' | transloco }}</option>
+      @for (person of options()?.users ?? []; track person.id) {
+        <option [value]="person.id">{{ person.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="audit-from">{{ 'audit.from' | transloco }}</label>
+    <input id="audit-from" type="date" formControlName="from" />
+  </div>
+
+  <div class="field">
+    <label for="audit-to">{{ 'audit.to' | transloco }}</label>
+    <input id="audit-to" type="date" formControlName="to" />
+  </div>
+
+  <div class="field">
+    <label for="audit-module">{{ 'audit.module' | transloco }}</label>
+    <select id="audit-module" formControlName="module">
+      <option value="">{{ 'audit.all' | transloco }}</option>
+      @for (name of options()?.modules ?? []; track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="audit-action">{{ 'audit.action' | transloco }}</label>
+    <select id="audit-action" formControlName="action">
+      <option value="">{{ 'audit.all' | transloco }}</option>
+      @for (name of options()?.actions ?? []; track name) {
+        <option [value]="name">{{ name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="buttons">
+    <p-button type="submit" [label]="'audit.apply' | transloco" [loading]="loading()" />
+    <button type="button" (click)="clear()">{{ 'audit.clear' | transloco }}</button>
+  </div>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'audit.loadError' | transloco }}</p>
+} @else if (result(); as page) {
+  @if (page.data.length === 0) {
+    <p class="hint">{{ 'audit.empty' | transloco }}</p>
+  } @else {
+    <app-audit-entry-list [entries]="page.data" />
+
+    <nav class="pager" [attr.aria-label]="'audit.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="page.meta.current_page <= 1"
+        (click)="go(page.meta.current_page - 1)"
+      >
+        {{ 'audit.previous' | transloco }}
+      </button>
+      <span>{{
+        'audit.pageOf' | transloco: { page: page.meta.current_page, pages: page.meta.last_page }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="page.meta.current_page >= page.meta.last_page"
+        (click)="go(page.meta.current_page + 1)"
+      >
+        {{ 'audit.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'audit.back' | transloco }}</a>
+</p>

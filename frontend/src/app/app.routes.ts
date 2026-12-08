@@ -51,6 +51,12 @@ export const routes: Routes = [
       import('./features/projects/exchange-rates-page').then((m) => m.ExchangeRatesPage),
   },
   {
+    // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
+    path: 'projects/:id/audit-log',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/audit/audit-log-page').then((m) => m.AuditLogPage),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),

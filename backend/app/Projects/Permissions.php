@@ -40,6 +40,7 @@ final class Permissions
         'members.manage' => ProjectRole::Admin,
         'settings.manage' => ProjectRole::Admin,
         'exchange_rate.set' => ProjectRole::Admin,
+        'audit.view' => ProjectRole::Admin,
     ];
 
     /**
