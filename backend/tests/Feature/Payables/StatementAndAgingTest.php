@@ -81,13 +81,6 @@ class StatementAndAgingTest extends TestCase
         app(CurrentProject::class)->runAs($this->project, fn () => app(DailyRates::class)->set($date, $rate, null));
     }
 
-    /** Moves the clock to a later day and gives it its rate. */
-    private function dayWithRate(string $date, string $rate): void
-    {
-        Carbon::setTestNow("{$date} 10:00:00");
-        $this->setRate($date, $rate);
-    }
-
     /** A confirmed purchase on credit of 20 units at `$cost`; returns its payable. */
     private function debt(string $cost = '150.0000', string $currency = 'DOP', string $date = '2026-12-05'): Payable
     {
@@ -118,9 +111,18 @@ class StatementAndAgingTest extends TestCase
         ], $overrides);
     }
 
-    private function fresh(Payable $payable): Payable
+    /**
+     * @param  array<int, array<string, string>>  $rows
+     * @return array<string, array<string, string>>
+     */
+    private function byCurrency(array $rows): array
     {
-        return app(CurrentProject::class)->runAs($this->project, fn () => $payable->fresh());
+        $byCurrency = [];
+        foreach ($rows as $row) {
+            $byCurrency[$row['currency']] = $row;
+        }
+
+        return $byCurrency;
     }
 
     private function pay(Payable $debt, string $amount, string $date = '2026-12-08'): int
@@ -187,7 +189,7 @@ class StatementAndAgingTest extends TestCase
         $this->debt('100.0000');
         $this->debt('10.0000', 'USD'); // 200.00 USD
 
-        $currencies = collect($this->getJson($this->url("suppliers/{$this->supplier->id}/statement"))->assertOk()->json('currencies'))->keyBy('currency');
+        $currencies = $this->byCurrency($this->getJson($this->url("suppliers/{$this->supplier->id}/statement"))->assertOk()->json('currencies'));
         $this->assertSame('2000.00', $currencies['DOP']['closing']);
         $this->assertSame('200.00', $currencies['USD']['closing']);
     }
@@ -247,7 +249,7 @@ class StatementAndAgingTest extends TestCase
         $this->debt('1.0000');
         $this->debt('1.0000', 'USD'); // 20.00 USD
 
-        $totals = collect($this->getJson($this->url('payables/aging'))->assertOk()->json('totals'))->keyBy('currency');
+        $totals = $this->byCurrency($this->getJson($this->url('payables/aging'))->assertOk()->json('totals'));
         $this->assertSame('20.00', $totals['DOP']['total']);
         $this->assertSame('20.00', $totals['USD']['total']);
     }
