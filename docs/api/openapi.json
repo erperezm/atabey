@@ -8029,6 +8029,21 @@
                             },
                             "required": ["at", "by", "reason"]
                           },
+                          "corrected": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "at": {
+                                "type": "string"
+                              },
+                              "by": {
+                                "type": ["string", "null"]
+                              },
+                              "reason": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["at", "by", "reason"]
+                          },
                           "subtotal": {
                             "type": "string"
                           },
@@ -8157,6 +8172,7 @@
                           "warehouse",
                           "note",
                           "voided",
+                          "corrected",
                           "subtotal",
                           "discount_total",
                           "itbis_total",
@@ -8253,10 +8269,10 @@
         }
       }
     },
-    "/projects/{project}/sales/{sale}/void": {
-      "post": {
-        "operationId": "projects.sales.void",
-        "summary": "Voids a sale with a reason (ATB-9.1): the goods go back to their batches, the invoice stays",
+    "/projects/{project}/sales/{sale}/correct": {
+      "put": {
+        "operationId": "projects.sales.correct",
+        "summary": "Corrects a processed sale as an admin (ATB-9.5): same data as a new sale plus the reason.\nThe stock of the old lines goes back and the sale is worked out again; its number stays",
         "tags": ["Sale"],
         "parameters": [
           {
@@ -8283,7 +8299,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VoidRequest"
+                "$ref": "#/components/schemas/SaleCorrectionRequest"
               }
             }
           }
@@ -8355,6 +8371,21 @@
                       "properties": {
                         "at": {
                           "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "corrected": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": "string"
                         },
                         "by": {
                           "type": ["string", "null"]
@@ -8493,6 +8524,291 @@
                     "warehouse",
                     "note",
                     "voided",
+                    "corrected",
+                    "subtotal",
+                    "discount_total",
+                    "itbis_total",
+                    "total",
+                    "created_at",
+                    "cost_total",
+                    "profit_total",
+                    "lines"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/sales/{sale}/void": {
+      "post": {
+        "operationId": "projects.sales.void",
+        "summary": "Voids a sale with a reason (ATB-9.1): the goods go back to their batches, the invoice stays",
+        "tags": ["Sale"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "integer"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "sold_on": {
+                      "type": "string"
+                    },
+                    "payment_type": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "seller": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "warehouse": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "corrected": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": "string"
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "subtotal": {
+                      "type": "string"
+                    },
+                    "discount_total": {
+                      "type": "string"
+                    },
+                    "itbis_total": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "cost_total": {
+                      "type": "string"
+                    },
+                    "profit_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name"]
+                          },
+                          "packaging": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "base_quantity": {
+                            "type": "string"
+                          },
+                          "unit_price": {
+                            "type": "string"
+                          },
+                          "discount_percent": {
+                            "type": "string"
+                          },
+                          "itbis_rate": {
+                            "type": "string"
+                          },
+                          "discount_amount": {
+                            "type": "string"
+                          },
+                          "net_amount": {
+                            "type": "string"
+                          },
+                          "itbis_amount": {
+                            "type": "string"
+                          },
+                          "total": {
+                            "type": "string"
+                          },
+                          "batches": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {}
+                            }
+                          },
+                          "cost": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "product",
+                          "packaging",
+                          "quantity",
+                          "base_quantity",
+                          "unit_price",
+                          "discount_percent",
+                          "itbis_rate",
+                          "discount_amount",
+                          "net_amount",
+                          "itbis_amount",
+                          "total",
+                          "batches",
+                          "cost"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "reference",
+                    "sold_on",
+                    "payment_type",
+                    "customer",
+                    "seller",
+                    "warehouse",
+                    "note",
+                    "voided",
+                    "corrected",
                     "subtotal",
                     "discount_total",
                     "itbis_total",
@@ -8679,6 +8995,21 @@
                       },
                       "required": ["at", "by", "reason"]
                     },
+                    "corrected": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": "string"
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "subtotal": {
                       "type": "string"
                     },
@@ -8807,6 +9138,7 @@
                     "warehouse",
                     "note",
                     "voided",
+                    "corrected",
                     "subtotal",
                     "discount_total",
                     "itbis_total",
@@ -14058,6 +14390,82 @@
         },
         "required": ["token", "email", "password", "password_confirmation"],
         "title": "ResetPasswordRequest"
+      },
+      "SaleCorrectionRequest": {
+        "type": "object",
+        "description": "A corrected sale (ATB-9.5): the same data as a new one, without a key (the sale already has\nits own), and the reason for the correction.",
+        "properties": {
+          "customer_id": {
+            "type": ["integer", "null"]
+          },
+          "warehouse_id": {
+            "type": ["integer", "null"]
+          },
+          "sold_on": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "payment_type": {
+            "type": "string",
+            "enum": ["cash", "credit"]
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product_id": {
+                  "type": "integer"
+                },
+                "packaging_id": {
+                  "type": ["integer", "null"]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unit_price": {
+                  "type": ["number", "null"]
+                },
+                "discount_percent": {
+                  "type": ["number", "null"]
+                },
+                "allocations": {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "batch_id": {
+                        "type": "integer"
+                      },
+                      "location_id": {
+                        "type": "integer"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      }
+                    },
+                    "required": ["batch_id", "location_id", "quantity"]
+                  },
+                  "maxItems": 50
+                }
+              },
+              "required": ["product_id", "quantity"]
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 255
+          }
+        },
+        "required": ["payment_type", "lines", "reason"],
+        "title": "SaleCorrectionRequest"
       },
       "SaleRequest": {
         "type": "object",

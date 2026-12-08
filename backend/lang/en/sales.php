@@ -14,4 +14,5 @@ return [
     'warehouse_inactive' => 'That warehouse is not active.',
     'already_voided' => 'This sale was already voided.',
     'delete_only_voided' => 'Only a voided sale can be deleted. Void it first.',
+    'correct_voided' => 'A voided sale cannot be corrected.',
 ];

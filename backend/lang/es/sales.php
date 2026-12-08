@@ -14,4 +14,5 @@ return [
     'warehouse_inactive' => 'Ese almacén no está activo.',
     'already_voided' => 'Esta venta ya fue anulada.',
     'delete_only_voided' => 'Solo se puede eliminar una venta anulada. Anúlala primero.',
+    'correct_voided' => 'Una venta anulada no se puede corregir.',
 ];

@@ -458,4 +458,88 @@ class SaleTest extends TestCase
         $this->assertSame('5.000', $this->balance($this->early));
         $this->assertTrue(app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()->where('log_name', 'sales')->where('event', 'deleted')->exists()));
     }
+
+    /**
+     * @param  array<string, mixed>  $line
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function correction(array $line = [], array $overrides = []): array
+    {
+        $data = $this->sale($line, $overrides + ['reason' => 'Customer took more']);
+        unset($data['idempotency_key']);
+
+        return $data;
+    }
+
+    public function test_an_admin_corrects_a_sale_and_the_stock_and_money_follow(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale(['quantity' => '2']))->assertCreated()->json('id');
+
+        // 8 units now: 5 from the early batch, 3 from the late one.
+        $this->as(ProjectRole::Admin)->putJson($this->url("/sales/{$id}/correct"), $this->correction(['quantity' => '8']))
+            ->assertOk()
+            ->assertJsonPath('number', 1)
+            ->assertJsonPath('subtotal', '800.00')
+            ->assertJsonPath('total', '944.00')
+            ->assertJsonPath('cost_total', '86.00')
+            ->assertJsonPath('corrected.reason', 'Customer took more')
+            ->assertJsonCount(2, 'lines.0.batches');
+
+        $this->assertSame('0.000', $this->balance($this->early));
+        $this->assertSame('17.000', $this->balance($this->late));
+        $this->assertSame(1, app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->count()));
+        // Correcting does not use another invoice number.
+        $this->postJson($this->url(), $this->sale())->assertCreated()->assertJsonPath('number', 2);
+    }
+
+    public function test_a_correction_can_change_the_product_the_customer_and_the_discount(): void
+    {
+        $other = $this->product($this->project, 'FUN-002');
+        app(CurrentProject::class)->runAs($this->project, fn () => $other->update(['sale_price' => '40.0000']));
+        $this->stock($this->batch($this->project, $other, null, 'O1'), '10');
+        $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => []]));
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+
+        $data = $this->correction(['product_id' => $other->id, 'quantity' => '3', 'discount_percent' => '10'], ['customer_id' => $customer->id]);
+        $this->as(ProjectRole::Admin)->putJson($this->url("/sales/{$id}/correct"), $data)->assertOk()
+            ->assertJsonPath('customer.name', 'Ana')->assertJsonPath('lines.0.product.code', 'FUN-002')
+            ->assertJsonPath('subtotal', '108.00')->assertJsonPath('discount_total', '12.00');
+
+        // What the first sale took is back, and the new product left.
+        $this->assertSame('5.000', $this->balance($this->early));
+        $this->assertSame(1, app(CurrentProject::class)->runAs($this->project, fn () => SaleLine::query()->count()));
+    }
+
+    public function test_a_correction_that_does_not_fit_the_stock_changes_nothing(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale(['quantity' => '2']))->assertCreated()->json('id');
+
+        $this->as(ProjectRole::Admin)->putJson($this->url("/sales/{$id}/correct"), $this->correction(['quantity' => '99']))
+            ->assertJsonValidationErrors('lines.0.quantity');
+
+        $this->assertSame('3.000', $this->balance($this->early));
+        $this->getJson($this->url("/sales/{$id}"))->assertOk()->assertJsonPath('total', '236.00')->assertJsonPath('corrected', null);
+    }
+
+    public function test_only_an_admin_corrects_and_never_a_voided_sale_and_a_reason_is_needed(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+
+        $this->putJson($this->url("/sales/{$id}/correct"), $this->correction())->assertForbidden();
+        $this->as(ProjectRole::Admin)->putJson($this->url("/sales/{$id}/correct"), $this->correction([], ['reason' => '']))->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+        $this->putJson($this->url("/sales/{$id}/correct"), $this->correction())->assertStatus(409);
+    }
+
+    public function test_a_correction_is_written_to_the_audit_log(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+        $this->as(ProjectRole::Admin)->putJson($this->url("/sales/{$id}/correct"), $this->correction(['quantity' => '4']))->assertOk();
+
+        $entry = app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()
+            ->where('log_name', 'sales')->where('event', 'updated')->latest('id')->firstOrFail());
+        $this->assertSame('Customer took more', $entry->attribute_changes['attributes']['correct_reason'] ?? null);
+        $this->assertTrue(app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()->where('log_name', 'sale_lines')->where('event', 'deleted')->exists()));
+    }
 }
