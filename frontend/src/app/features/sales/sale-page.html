@@ -1,0 +1,188 @@
+<h1 class="visually-hidden">{{ 'sale.title' | transloco }}</h1>
+
+<div class="pos">
+  <section class="catalog" [attr.aria-label]="'sale.products' | transloco">
+    <div class="toolbar">
+      <label class="visually-hidden" for="search">{{ 'sale.search' | transloco }}</label>
+      <input
+        pInputText
+        id="search"
+        type="search"
+        autocomplete="off"
+        [placeholder]="'sale.searchPlaceholder' | transloco"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        (keydown.enter)="scanned()"
+      />
+    </div>
+
+    <div class="tabs" role="group" [attr.aria-label]="'sale.categories' | transloco">
+      <button type="button" [class.active]="category() === null" (click)="category.set(null)">
+        {{ 'sale.allCategories' | transloco }}
+      </button>
+      @for (item of categories(); track item.id) {
+        <button
+          type="button"
+          [class.active]="category() === item.id"
+          (click)="category.set(item.id)"
+        >
+          {{ item.name }}
+        </button>
+      }
+    </div>
+
+    @if (loadFailed()) {
+      <p class="error" role="alert">{{ 'sale.loadError' | transloco }}</p>
+    }
+
+    <div #grid class="grid">
+      @for (product of visible(); track product.id) {
+        <div
+          class="card"
+          [class.picked]="highlighted() === product.id"
+          [attr.data-product]="product.id"
+        >
+          <button type="button" class="tap" (click)="tap(product)">
+            <strong>{{ product.name }}</strong>
+            <small>{{ product.code }}</small>
+            <span class="price">
+              {{
+                product.sale_price === null
+                  ? ('sale.noPrice' | transloco)
+                  : 'RD$ ' + product.sale_price
+              }}
+            </span>
+          </button>
+          @if (quantityOf(product); as quantity) {
+            <label class="visually-hidden" [for]="'qty-' + product.id">{{
+              'sale.quantityOf' | transloco: { name: product.name }
+            }}</label>
+            <input
+              pInputText
+              class="qty"
+              [id]="'qty-' + product.id"
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              [value]="quantity"
+              (change)="setCardQuantity(product, $any($event.target).value)"
+            />
+          }
+        </div>
+      } @empty {
+        <p class="hint">{{ 'sale.noProducts' | transloco }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="summary" [attr.aria-label]="'sale.summary' | transloco">
+    <details [open]="lines().length > 0">
+      <summary>
+        {{ 'sale.items' | transloco: { count: itemCount() } }}
+        <strong>RD$ {{ preview()?.total ?? '0.00' }}</strong>
+      </summary>
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <ul class="lines">
+        @for (line of lines(); track line.key; let i = $index) {
+          <li>
+            <span class="name">
+              {{ line.product.name }}
+              @if (line.packagingName) {
+                <small>({{ line.packagingName }})</small>
+              }
+            </span>
+            <label class="visually-hidden" [for]="'line-' + line.key">{{
+              'sale.quantityOf' | transloco: { name: line.product.name }
+            }}</label>
+            <input
+              pInputText
+              [id]="'line-' + line.key"
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              [value]="line.quantity"
+              (change)="setQuantity(line.key, $any($event.target).value)"
+            />
+            <span class="amount">{{ linePrice(i) ?? '' }}</span>
+            <button type="button" (click)="remove(line.key)">
+              <span class="visually-hidden">{{
+                'sale.removeLine' | transloco: { name: line.product.name }
+              }}</span>
+              ✕
+            </button>
+          </li>
+        } @empty {
+          <li class="hint">{{ 'sale.empty' | transloco }}</li>
+        }
+      </ul>
+
+      <label for="customer">{{ 'sale.customer' | transloco }}</label>
+      <select id="customer" [ngModel]="customerId()" (ngModelChange)="customerId.set($event)">
+        <option [ngValue]="null">{{ 'sale.noCustomer' | transloco }}</option>
+        @for (customer of customers(); track customer.id) {
+          <option [ngValue]="customer.id">{{ customer.name }}</option>
+        }
+      </select>
+
+      <fieldset>
+        <legend>{{ 'sale.payment' | transloco }}</legend>
+        <label>
+          <input
+            type="radio"
+            name="payment-type"
+            value="cash"
+            [ngModel]="paymentType()"
+            (ngModelChange)="paymentType.set($event)"
+          />
+          {{ 'sale.cash' | transloco }}
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="payment-type"
+            value="credit"
+            [ngModel]="paymentType()"
+            (ngModelChange)="paymentType.set($event)"
+          />
+          {{ 'sale.credit' | transloco }}
+        </label>
+      </fieldset>
+
+      @if (paymentType() === 'cash') {
+        <label for="method">{{ 'sale.method' | transloco }}</label>
+        <select id="method" [ngModel]="method()" (ngModelChange)="method.set($event)">
+          @for (item of methods; track item) {
+            <option [value]="item">{{ 'sale.methods.' + item | transloco }}</option>
+          }
+        </select>
+      } @else if (customerId() === null) {
+        <p class="hint">{{ 'sale.creditNeedsCustomer' | transloco }}</p>
+      }
+
+      @if (preview(); as totals) {
+        <dl class="totals">
+          <dt>{{ 'sale.subtotal' | transloco }}</dt>
+          <dd>{{ totals.subtotal }}</dd>
+          <dt>{{ 'sale.discount' | transloco }}</dt>
+          <dd>{{ totals.discount_total }}</dd>
+          <dt>{{ 'sale.itbis' | transloco }}</dt>
+          <dd>{{ totals.itbis_total }}</dd>
+          <dt>{{ 'sale.total' | transloco }}</dt>
+          <dd>
+            <strong>{{ totals.total }}</strong>
+          </dd>
+        </dl>
+      }
+    </details>
+
+    <button type="button" class="process" [disabled]="!canProcess()" (click)="process()">
+      {{ 'sale.process' | transloco }}
+    </button>
+  </section>
+</div>

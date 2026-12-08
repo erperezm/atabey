@@ -212,7 +212,8 @@
     "receivables": "Accounts receivable",
     "customerPayments": "Collections from customers",
     "purchaseProfitability": "Profitability per purchase",
-    "inventoryValuation": "Inventory valuation"
+    "inventoryValuation": "Inventory valuation",
+    "newSale": "New sale"
   },
   "members": {
     "title": "Project members",
@@ -1406,5 +1407,41 @@
     "total": "Total",
     "empty": "There is no stock.",
     "loadError": "The valuation could not be loaded."
+  },
+  "sale": {
+    "title": "New sale",
+    "products": "Products",
+    "search": "Search products",
+    "searchPlaceholder": "Search by name or code, or scan a barcode",
+    "categories": "Categories",
+    "allCategories": "All",
+    "noPrice": "No price",
+    "noProducts": "No products match.",
+    "loadError": "The products could not be loaded.",
+    "quantityOf": "Quantity of {{ name }}",
+    "removeLine": "Remove {{ name }}",
+    "summary": "Invoice summary",
+    "items": "{{ count }} items",
+    "empty": "Tap a product to add it.",
+    "customer": "Customer",
+    "noCustomer": "No customer (walk-in)",
+    "payment": "Payment",
+    "cash": "Cash",
+    "credit": "Credit",
+    "method": "Paid by",
+    "methods": {
+      "cash": "Cash",
+      "transfer": "Transfer",
+      "check": "Check",
+      "card": "Card"
+    },
+    "creditNeedsCustomer": "A credit sale needs a customer.",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "itbis": "ITBIS",
+    "total": "Total",
+    "process": "Process",
+    "processed": "Invoice {{ reference }} processed: RD$ {{ total }}",
+    "error": "The sale could not be processed. Try again."
   }
 }

@@ -149,6 +149,46 @@ final class SaleProcessor
     }
 
     /**
+     * What the sale would come to, line by line and in total, without touching stock or saving
+     * anything. The touch screen shows it while the seller builds the invoice (ATB-13.5).
+     *
+     * @param  array<string, mixed>  $data  The validated lines
+     * @return array{lines: list<array<string, string>>, subtotal: string, discount_total: string, itbis_total: string, total: string}
+     */
+    public function preview(Project $project, array $data): array
+    {
+        /** @var list<array<string, mixed>> $lines */
+        $lines = array_values($data['lines']);
+        $products = Product::query()->whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
+        $packagings = Packaging::query()->whereIn('id', array_filter(array_column($lines, 'packaging_id')))->get()->keyBy('id');
+
+        $sums = ['subtotal' => BigDecimal::zero(), 'discount' => BigDecimal::zero(), 'itbis' => BigDecimal::zero(), 'total' => BigDecimal::zero()];
+        $priced = [];
+        foreach ($lines as $index => $input) {
+            $product = $products->get($input['product_id']);
+            $packaging = isset($input['packaging_id']) ? $packagings->get($input['packaging_id']) : null;
+            if ($product === null || ($packaging !== null && $packaging->product_id !== $product->id)) {
+                $this->fail($index, 'product_id', __('sales.packaging_mismatch'));
+            }
+
+            $price = $this->price($input, $product, $packaging, $index);
+            $money = $this->amounts->of($price, (string) $input['quantity'], (string) ($input['discount_percent'] ?? '0'), $project->prices_include_itbis, (string) $project->itbis_rate, $product->itbis_applies);
+            $priced[] = ['unit_price' => $price] + $money;
+
+            $sums['subtotal'] = $sums['subtotal']->plus($money['net']);
+            $sums['discount'] = $sums['discount']->plus($money['discount']);
+            $sums['itbis'] = $sums['itbis']->plus($money['itbis']);
+            $sums['total'] = $sums['total']->plus($money['total']);
+        }
+
+        return [
+            'lines' => $priced,
+            'subtotal' => (string) $sums['subtotal'], 'discount_total' => (string) $sums['discount'],
+            'itbis_total' => (string) $sums['itbis'], 'total' => (string) $sums['total'],
+        ];
+    }
+
+    /**
      * Prices the lines, takes the goods out of stock and stores the totals, cost and profit.
      *
      * @param  array<string, mixed>  $data

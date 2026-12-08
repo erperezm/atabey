@@ -1,0 +1,163 @@
+.pos {
+  display: grid;
+  grid-template-columns: 1fr 22rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+// On a phone the summary goes under the grid and sticks to the bottom of the screen.
+@media (max-width: 52rem) {
+  .pos {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    position: sticky;
+    bottom: 0;
+    background: var(--p-content-background);
+  }
+}
+
+.toolbar input {
+  width: 100%;
+  min-height: 3rem;
+  font-size: 1.1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+
+  button {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 999px;
+
+    &.active {
+      color: var(--p-primary-contrast-color);
+      background: var(--p-primary-color);
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.5rem;
+
+  &.picked {
+    outline: 3px solid var(--p-primary-color);
+  }
+}
+
+.tap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 6rem;
+  padding: 0.5rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.price {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.qty {
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: 1.1rem;
+}
+
+.summary {
+  padding: 0.75rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.5rem;
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  select,
+  input[type='number'] {
+    min-height: 2.5rem;
+  }
+}
+
+.lines {
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr 4.5rem 5rem auto;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+}
+
+.amount {
+  text-align: right;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem;
+  margin: 1rem 0;
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.process {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
