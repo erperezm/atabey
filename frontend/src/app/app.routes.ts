@@ -336,6 +336,12 @@ export const routes: Routes = [
       import('./features/expenses/expense-categories-page').then((m) => m.ExpenseCategoriesPage),
   },
   {
+    // Chart of accounts (ATB-16.1). The API lets in only the admin of the project.
+    path: 'projects/:id/accounts',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/accounting/accounts-page').then((m) => m.AccountsPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

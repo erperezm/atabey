@@ -12,6 +12,337 @@
     }
   ],
   "paths": {
+    "/projects/{project}/accounts": {
+      "get": {
+        "operationId": "projects.accounts.index",
+        "summary": "All accounts in code order",
+        "tags": ["Account"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "name_en": {
+                        "type": ["string", "null"]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["asset", "liability", "equity", "income", "cost", "expense"]
+                      },
+                      "parent_id": {
+                        "type": ["integer", "null"]
+                      },
+                      "is_system": {
+                        "type": "boolean"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "name",
+                      "name_en",
+                      "type",
+                      "parent_id",
+                      "is_system",
+                      "active"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.accounts.store",
+        "tags": ["Account"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "name_en": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["asset", "liability", "equity", "income", "cost", "expense"]
+                    },
+                    "parent_id": {
+                      "type": ["integer", "null"]
+                    },
+                    "is_system": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "name_en",
+                    "type",
+                    "parent_id",
+                    "is_system",
+                    "active"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/accounts/{account}": {
+      "patch": {
+        "operationId": "projects.accounts.update",
+        "tags": ["Account"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "description": "The account ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "name_en": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["asset", "liability", "equity", "income", "cost", "expense"]
+                    },
+                    "parent_id": {
+                      "type": ["integer", "null"]
+                    },
+                    "is_system": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "name_en",
+                    "type",
+                    "parent_id",
+                    "is_system",
+                    "active"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.accounts.destroy",
+        "tags": ["Account"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "description": "The account ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This account has sub-accounts. Delete or move them first."
+                        }
+                      },
+                      "required": ["message"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This account is part of the standard chart. You can rename it or switch it off, but not delete it."
+                        }
+                      },
+                      "required": ["message"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/audit-log": {
       "get": {
         "operationId": "projects.audit-log.index",
@@ -85,6 +416,7 @@
                 "customer_payment_allocation",
                 "batch",
                 "warehouse",
+                "account",
                 "location",
                 "expense_category",
                 "expense",
@@ -17169,6 +17501,32 @@
   },
   "components": {
     "schemas": {
+      "AccountRequest": {
+        "type": "object",
+        "description": "The data of an account (ATB-16.1). A new account is a sub-account of one of the catalog (its code\nstarts with the parent's and it takes the parent's type) or a top-level one whose first digit says\nits type. Accounts of the catalog keep their code and type; only names and the switch can change.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[1-6]\\d{3,9}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "name_en": {
+            "type": ["string", "null"],
+            "maxLength": 120
+          },
+          "parent_id": {
+            "type": ["integer", "null"]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": ["code", "name"],
+        "title": "AccountRequest"
+      },
       "AddMemberRequest": {
         "type": "object",
         "description": "Adds someone to a project with a role (ATB-2.2). If the email already belongs to a user they\nare simply added; otherwise a new user is created, which needs a name and a first password.",

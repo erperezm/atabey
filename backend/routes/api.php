@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuditLogController;
@@ -188,6 +189,11 @@ Route::prefix('projects/{project}')
         Route::post('/locations', [LocationController::class, 'store'])->middleware('can:locations.manage')->name('projects.locations.store');
         Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');
         Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->middleware('can:locations.manage')->name('projects.locations.destroy');
+        // Chart of accounts (ATB-16.1): only the admin reads and keeps the books.
+        Route::get('/accounts', [AccountController::class, 'index'])->middleware('can:accounts.view')->name('projects.accounts.index');
+        Route::post('/accounts', [AccountController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounts.store');
+        Route::patch('/accounts/{account}', [AccountController::class, 'update'])->middleware('can:accounts.manage')->name('projects.accounts.update');
+        Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->middleware('can:accounts.manage')->name('projects.accounts.destroy');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');
         Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->middleware('can:expense_categories.create')->name('projects.expense-categories.store');
         Route::patch('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->middleware('can:expense_categories.update')->name('projects.expense-categories.update');

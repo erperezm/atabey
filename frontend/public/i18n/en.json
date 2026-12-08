@@ -214,7 +214,8 @@
     "purchaseProfitability": "Profitability per purchase",
     "inventoryValuation": "Inventory valuation",
     "newSale": "New sale",
-    "sales": "Sales"
+    "sales": "Sales",
+    "accounts": "Chart of accounts"
   },
   "members": {
     "title": "Project members",
@@ -1501,6 +1502,43 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} sales)",
+    "back": "Back to the project"
+  },
+  "accounts": {
+    "title": "Chart of accounts",
+    "hint": "The accounts of this project's books, numbered the way accountants expect: 1 assets, 2 liabilities, 3 equity, 4 income, 5 costs, 6 expenses. Review them with your accountant. The standard accounts can be renamed or switched off, never deleted.",
+    "code": "Code",
+    "name": "Name (Spanish)",
+    "nameEn": "English label",
+    "parent": "Sub-account of",
+    "noParent": "None (top-level account)",
+    "type": "Type",
+    "status": "Status",
+    "types": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "income": "Income",
+      "cost": "Cost",
+      "expense": "Expense"
+    },
+    "active": "Active",
+    "inactive": "Switched off",
+    "add": "Add account",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOf": "Edit {{ name }}",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchOffOf": "Switch off {{ name }}",
+    "switchOnOf": "Switch on {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The chart of accounts could not be loaded.",
     "back": "Back to the project"
   }
 }
