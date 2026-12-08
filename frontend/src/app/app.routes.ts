@@ -130,6 +130,19 @@ export const routes: Routes = [
       import('./features/stock/stock-transfers-page').then((m) => m.StockTransfersPage),
   },
   {
+    // Writing goods off as shrinkage (ATB-7.4). Members read; operators write off.
+    path: 'projects/:id/stock/shrinkage',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/stock/shrinkage-page').then((m) => m.ShrinkagePage),
+  },
+  {
+    // The reasons for losing goods (ATB-7.4). Members read; operators edit; the admin deletes.
+    path: 'projects/:id/shrinkage-reasons',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stock/shrinkage-reasons-page').then((m) => m.ShrinkageReasonsPage),
+  },
+  {
     // Warehouses of the project (ATB-7.1). Members read and pick theirs; the project admin defines them.
     path: 'projects/:id/warehouses',
     canActivate: [authGuard],

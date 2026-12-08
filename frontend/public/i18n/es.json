@@ -204,7 +204,9 @@
     "expenseCategories": "Categorías de gasto",
     "warehouses": "Almacenes",
     "stock": "Existencia",
-    "purchases": "Compras"
+    "purchases": "Compras",
+    "shrinkageReasons": "Motivos de merma",
+    "shrinkage": "Dar de baja mercancía"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -792,7 +794,8 @@
         "cancelled": "Devuelto"
       }
     },
-    "moveStock": "Mover existencias"
+    "moveStock": "Mover existencias",
+    "writeOff": "Dar de baja mercancía"
   },
   "purchases": {
     "title": "Compras",
@@ -927,5 +930,48 @@
       "empty": "Nada contado todavía. Escanea la primera caja.",
       "backToDraft": "Volver al borrador"
     }
+  },
+  "shrinkage": {
+    "title": "Dar de baja mercancía",
+    "hint": "Registra la mercancía que se pierde: vencida, dañada, derramada… Sale del stock y su costo queda guardado para los indicadores de mermas.",
+    "product": "Producto",
+    "batch": "Lote",
+    "location": "Localización",
+    "reason": "Motivo",
+    "quantity": "Cantidad",
+    "note": "Nota",
+    "choose": "Elegir…",
+    "available": "Se pueden dar de baja hasta {{n}}.",
+    "writeOff": "Dar de baja",
+    "saved": "La mercancía se dio de baja.",
+    "error": "No se pudo dar de baja la mercancía. Inténtalo de nuevo.",
+    "history": "Dadas de baja",
+    "empty": "Todavía no se ha dado de baja nada.",
+    "when": "Fecha",
+    "cost": "Costo (RD$)",
+    "by": "Por",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }}",
+    "manageReasons": "Motivos",
+    "back": "Volver al stock"
+  },
+  "shrinkageReasons": {
+    "title": "Motivos de merma",
+    "hint": "Por qué se pierde la mercancía: vencida, dañada, derramada… Eliges uno cada vez que das de baja.",
+    "name": "Nombre",
+    "add": "Agregar motivo",
+    "empty": "Todavía no hay motivos.",
+    "actions": "Acciones",
+    "rename": "Renombrar",
+    "renameOf": "Renombrar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar los motivos.",
+    "back": "Volver al proyecto"
   }
 }

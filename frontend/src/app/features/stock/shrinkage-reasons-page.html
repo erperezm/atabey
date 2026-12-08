@@ -1,0 +1,99 @@
+<h1>{{ 'shrinkageReasons.title' | transloco }}</h1>
+<p class="hint">{{ 'shrinkageReasons.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form *appCan="'shrinkage_reasons.create'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-name">{{ 'shrinkageReasons.name' | transloco }}</label>
+  <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
+  <p-button
+    type="submit"
+    [label]="'shrinkageReasons.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'shrinkageReasons.loadError' | transloco }}</p>
+} @else if (reasons(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'shrinkageReasons.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'shrinkageReasons.name' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'shrinkageReasons.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (reason of list; track reason.id) {
+          <tr>
+            @if (editing() === reason.id) {
+              <td>
+                <form [formGroup]="renameForm" (ngSubmit)="rename(reason)" novalidate>
+                  <input
+                    pInputText
+                    formControlName="name"
+                    maxlength="80"
+                    autocomplete="off"
+                    [attr.aria-label]="'shrinkageReasons.name' | transloco"
+                  />
+                  <button type="submit" [disabled]="busy()">
+                    {{ 'shrinkageReasons.save' | transloco }}
+                  </button>
+                  <button type="button" (click)="editing.set(null)">
+                    {{ 'shrinkageReasons.cancel' | transloco }}
+                  </button>
+                </form>
+              </td>
+              <td></td>
+            } @else {
+              <th scope="row">{{ reason.name }}</th>
+              <td class="actions">
+                @if (deleting() === reason.id) {
+                  <button type="button" [disabled]="busy()" (click)="remove(reason)">
+                    {{ 'shrinkageReasons.confirmDelete' | transloco }}
+                  </button>
+                  <button type="button" (click)="deleting.set(null)">
+                    {{ 'shrinkageReasons.cancel' | transloco }}
+                  </button>
+                } @else {
+                  <button
+                    *appCan="'shrinkage_reasons.update'"
+                    type="button"
+                    [attr.aria-label]="
+                      'shrinkageReasons.renameOf' | transloco: { name: reason.name }
+                    "
+                    (click)="startRename(reason)"
+                  >
+                    {{ 'shrinkageReasons.rename' | transloco }}
+                  </button>
+                  <button
+                    *appCan="'shrinkage_reasons.delete'"
+                    type="button"
+                    [attr.aria-label]="
+                      'shrinkageReasons.deleteOf' | transloco: { name: reason.name }
+                    "
+                    (click)="deleting.set(reason.id)"
+                  >
+                    {{ 'shrinkageReasons.delete' | transloco }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'shrinkageReasons.back' | transloco }}</a>
+</p>

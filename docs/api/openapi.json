@@ -89,7 +89,9 @@
                 "purchase",
                 "purchase_line",
                 "purchase_expense",
-                "stock_transfer"
+                "stock_transfer",
+                "shrinkage_reason",
+                "shrinkage"
               ]
             }
           },
@@ -7199,6 +7201,581 @@
         }
       }
     },
+    "/projects/{project}/stock/shrinkages": {
+      "get": {
+        "operationId": "projects.stock.shrinkages.index",
+        "summary": "The write-offs made, newest first; filter by `reason_id` or `batch_id`",
+        "tags": ["Shrinkage"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "reason_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "batch": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "batch_number": {
+                                "type": ["string", "null"]
+                              },
+                              "expiry_date": {
+                                "type": ["string", "null"]
+                              },
+                              "product": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["id", "code", "name"]
+                              }
+                            },
+                            "required": ["id", "batch_number", "expiry_date", "product"]
+                          },
+                          "location": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "warehouse": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["id", "name"]
+                              }
+                            },
+                            "required": ["id", "name", "warehouse"]
+                          },
+                          "reason": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "created_by": {
+                            "type": ["string", "null"]
+                          },
+                          "created_at": {
+                            "type": ["string", "null"]
+                          },
+                          "unit_cost": {
+                            "type": "string"
+                          },
+                          "total_cost": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "batch",
+                          "location",
+                          "reason",
+                          "quantity",
+                          "note",
+                          "created_by",
+                          "created_at",
+                          "unit_cost",
+                          "total_cost"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.stock.shrinkages.store",
+        "tags": ["Shrinkage"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShrinkageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        },
+                        "product": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "code": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "code", "name"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date", "product"]
+                    },
+                    "location": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "name"]
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "reason": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["string", "null"]
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "unit_cost": {
+                      "type": "string"
+                    },
+                    "total_cost": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "batch",
+                    "location",
+                    "reason",
+                    "quantity",
+                    "note",
+                    "created_by",
+                    "created_at",
+                    "unit_cost",
+                    "total_cost"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/shrinkage-reasons": {
+      "get": {
+        "operationId": "projects.shrinkage-reasons.index",
+        "summary": "All reasons, in alphabetical order",
+        "tags": ["ShrinkageReason"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name"]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.shrinkage-reasons.store",
+        "tags": ["ShrinkageReason"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShrinkageReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/shrinkage-reasons/{shrinkageReason}": {
+      "patch": {
+        "operationId": "projects.shrinkage-reasons.update",
+        "tags": ["ShrinkageReason"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "shrinkageReason",
+            "in": "path",
+            "required": true,
+            "description": "The shrinkage reason ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShrinkageReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.shrinkage-reasons.destroy",
+        "summary": "A reason with records is kept, so no record ever loses its reason",
+        "tags": ["ShrinkageReason"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "shrinkageReason",
+            "in": "path",
+            "required": true,
+            "description": "The shrinkage reason ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This reason has shrinkage records. It cannot be deleted."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/stock": {
       "get": {
         "operationId": "projects.stock.index",
@@ -10419,6 +10996,42 @@
         },
         "required": ["token", "email", "password", "password_confirmation"],
         "title": "ResetPasswordRequest"
+      },
+      "ShrinkageReasonRequest": {
+        "type": "object",
+        "description": "The data of a shrinkage reason (ATB-7.4): a name unique in the project.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": ["name"],
+        "title": "ShrinkageReasonRequest"
+      },
+      "ShrinkageRequest": {
+        "type": "object",
+        "description": "Writing off goods as shrinkage (ATB-7.4): which batch, where, how much and why.",
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "shrinkage_reason_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          }
+        },
+        "required": ["batch_id", "location_id", "shrinkage_reason_id", "quantity"],
+        "title": "ShrinkageRequest"
       },
       "StockShipmentRequest": {
         "type": "object",

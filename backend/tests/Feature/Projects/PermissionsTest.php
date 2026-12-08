@@ -27,10 +27,10 @@ class PermissionsTest extends TestCase
     /** What each role must be able to do, written out by hand so the catalog is not graded by itself. */
     private const EXPECTED = [
         'viewer' => ['stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'stock.view'],
-        'operator' => ['stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give', 'stock.view', 'stock.transfer'],
+        'operator' => ['stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give', 'stock.view', 'stock.transfer', 'stock.shrink'],
         'admin' => [
             'stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give',
-            'stats.finance.view', 'members.manage', 'settings.manage', 'exchange_rate.set', 'audit.view', 'stock.view', 'stock.transfer', 'warehouses.manage', 'locations.manage',
+            'stats.finance.view', 'members.manage', 'settings.manage', 'exchange_rate.set', 'audit.view', 'stock.view', 'stock.transfer', 'stock.shrink', 'warehouses.manage', 'locations.manage',
         ],
     ];
 
