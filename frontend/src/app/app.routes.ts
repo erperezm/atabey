@@ -130,6 +130,12 @@ export const routes: Routes = [
       import('./features/stock/stock-transfers-page').then((m) => m.StockTransfersPage),
   },
   {
+    // Physical count of a warehouse and adjustment of its differences (ATB-7.6). Admin only.
+    path: 'projects/:id/stock/count',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/stock/stock-count-page').then((m) => m.StockCountPage),
+  },
+  {
     // Batches expired or about to expire (ATB-7.5). Members read.
     path: 'projects/:id/stock/expiry',
     canActivate: [authGuard],

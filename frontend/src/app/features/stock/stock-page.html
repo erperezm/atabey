@@ -12,6 +12,12 @@
   <a [routerLink]="['/projects', projectId, 'stock', 'expiry']">{{
     'stock.expiryLink' | transloco
   }}</a>
+  <ng-container *appCan="'stock.count'">
+    ·
+    <a [routerLink]="['/projects', projectId, 'stock', 'count']">{{
+      'stock.countLink' | transloco
+    }}</a>
+  </ng-container>
 </p>
 
 <form class="filters" [formGroup]="filters" (ngSubmit)="load(1)" role="search">

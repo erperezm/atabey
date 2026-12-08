@@ -124,6 +124,48 @@ export interface ExpiryList {
   data: ExpiryRow[];
 }
 
+/** One batch in one location of a count sheet: what the system holds there (ATB-7.6). */
+export interface CountSheetRow {
+  batch: { id: number; batch_number: string | null; expiry_date: string | null };
+  product: { id: number; code: string; name: string; unit: string };
+  location: { id: number; name: string };
+  system: string;
+}
+
+export interface CountSheet {
+  warehouse: { id: number; name: string };
+  data: CountSheetRow[];
+}
+
+/** A count that was applied: what the system had, what was found, and what the gap cost. */
+export interface StockCount {
+  id: number;
+  created_at: string;
+  warehouse: { id: number; name: string };
+  reason: string;
+  created_by: string | null;
+  lines: {
+    batch: { id: number; batch_number: string | null };
+    product: { id: number; code: string; name: string };
+    location: { id: number; name: string };
+    system: string;
+    counted: string;
+    difference: string;
+    difference_cost: string;
+  }[];
+}
+
+export interface StockCountInput {
+  warehouse_id: number;
+  reason: string;
+  lines: { batch_id: number; location_id: number; counted: number }[];
+}
+
+export interface StockCountList {
+  data: StockCount[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
 /** What there is in the warehouses of a project. */
 @Injectable({ providedIn: 'root' })
 export class StockApi {
@@ -145,6 +187,20 @@ export class StockApi {
     return this.api.get<ExpiryList>(`projects/${projectId}/stock/expiry`, {
       warehouse_id: warehouseId || undefined,
     });
+  }
+
+  countSheet(projectId: number, warehouseId: number): Observable<CountSheet> {
+    return this.api.get<CountSheet>(`projects/${projectId}/stock/counts/sheet`, {
+      warehouse_id: warehouseId,
+    });
+  }
+
+  counts(projectId: number, page = 1): Observable<StockCountList> {
+    return this.api.get<StockCountList>(`projects/${projectId}/stock/counts`, { page });
+  }
+
+  applyCount(projectId: number, input: StockCountInput): Observable<StockCount> {
+    return this.api.post<StockCount>(`projects/${projectId}/stock/counts`, input);
   }
 
   transfers(projectId: number, page = 1, status?: TransferStatus): Observable<StockTransferPage> {

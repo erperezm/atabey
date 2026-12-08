@@ -18,6 +18,8 @@ use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
 use App\Models\Shrinkage;
 use App\Models\ShrinkageReason;
+use App\Models\StockCount;
+use App\Models\StockCountLine;
 use App\Models\StockTransfer;
 use App\Models\Supplier;
 use App\Models\Unit;
@@ -55,5 +57,7 @@ final class AuditedModels
         'stock_transfer' => StockTransfer::class,
         'shrinkage_reason' => ShrinkageReason::class,
         'shrinkage' => Shrinkage::class,
+        'stock_count' => StockCount::class,
+        'stock_count_line' => StockCountLine::class,
     ];
 }
