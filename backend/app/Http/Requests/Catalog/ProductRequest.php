@@ -55,7 +55,11 @@ class ProductRequest extends FormRequest
         ];
     }
 
-    /** With the margin method a percentage of 100 or more would give no price at all. */
+    /**
+     * With the margin method a percentage of 100 or more would give no price at all.
+     *
+     * @return list<callable>
+     */
     public function after(): array
     {
         return [function (Validator $validator): void {
