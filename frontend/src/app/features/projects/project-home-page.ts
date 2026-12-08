@@ -74,6 +74,13 @@ interface ProjectInfo {
           }}</a>
         </p>
       }
+      @if (current.permissions.includes('stock.view')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'stock']">{{
+            'projects.stock' | transloco
+          }}</a>
+        </p>
+      }
       <p>
         <a [routerLink]="['/projects', current.id, 'warehouses']">{{
           'projects.warehouses' | transloco
