@@ -16,6 +16,12 @@ interface ProjectInfo {
   permissions: string[];
 }
 
+/** The counts the expiry list answers with; the home page shows only these. */
+interface ExpirySummary {
+  expired_count: number;
+  expiring_count: number;
+}
+
 /**
  * Start page of one project (ATB-2.3). Opening it also tells the server which project the user
  * works in, so the next sign-in opens this one. It follows the address: going from one project
@@ -80,6 +86,16 @@ interface ProjectInfo {
             'projects.stock' | transloco
           }}</a>
         </p>
+        @if (expiry(); as alert) {
+          <p class="alert" [class.alert-danger]="alert.expired_count > 0" role="status">
+            <a [routerLink]="['/projects', current.id, 'stock', 'expiry']">
+              {{
+                'projectHome.expiry'
+                  | transloco: { expired: alert.expired_count, expiring: alert.expiring_count }
+              }}
+            </a>
+          </p>
+        }
       }
       <p>
         <a [routerLink]="['/projects', current.id, 'warehouses']">{{
@@ -128,15 +144,18 @@ interface ProjectInfo {
       }
     }
   `,
-  styles: '.error { color: var(--p-red-600); }',
+  styles: ['.error { color: var(--p-red-600); }', '.alert-danger a { color: var(--p-red-600); }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectHomePage {
   private readonly api = inject(ApiClient);
   private readonly session = inject(Session);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly project = signal<ProjectInfo | null>(null);
   protected readonly failed = signal(false);
+  /** Batches expired or about to expire, for the indicator (ATB-7.5). */
+  protected readonly expiry = signal<ExpirySummary | null>(null);
   protected readonly isPlatformAdmin = () => this.session.user()?.is_platform_admin === true;
 
   constructor() {
@@ -146,6 +165,7 @@ export class ProjectHomePage {
         // A new project replaces the old one at once; switchMap drops the old request.
         tap(() => {
           this.project.set(null);
+          this.expiry.set(null);
           this.failed.set(false);
         }),
         switchMap((id) =>
@@ -156,8 +176,26 @@ export class ProjectHomePage {
             }),
           ),
         ),
-        takeUntilDestroyed(inject(DestroyRef)),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((project) => this.project.set(project));
+      .subscribe((project) => {
+        this.project.set(project);
+        if (project?.permissions.includes('stock.view')) this.loadExpiry(project.id);
+      });
+  }
+
+  /** Shows the indicator only when something is expired or about to be. */
+  private loadExpiry(id: number): void {
+    this.api
+      .get<ExpirySummary>(`projects/${id}/stock/expiry`)
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((summary) => {
+        const attention = summary && summary.expired_count + summary.expiring_count > 0;
+        // Ignore the answer if the user moved to another project meanwhile.
+        if (this.project()?.id === id) this.expiry.set(attention ? summary : null);
+      });
   }
 }

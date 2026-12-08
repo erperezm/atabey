@@ -237,7 +237,8 @@
   },
   "projectHome": {
     "role": "Your role: {{ role }}",
-    "error": "We could not open this project."
+    "error": "We could not open this project.",
+    "expiry": "{{ expired }} expired and {{ expiring }} expiring soon: see batches"
   },
   "users": {
     "title": "Users",
@@ -741,7 +742,23 @@
     "batches": "Batches",
     "batchesOf": "Batches of {{ name }}",
     "batch": "Batch",
-    "expiry": "Expiry",
+    "expiry": {
+      "title": "Expiring batches",
+      "hint": "Batches with stock that have expired or expire within {{ days }} days. Expired goods cannot be sold: write them off as shrinkage.",
+      "loadError": "The batches could not be loaded.",
+      "warehouse": "Warehouse",
+      "allWarehouses": "All warehouses",
+      "empty": "No batch is expired or about to expire.",
+      "product": "Product",
+      "batch": "Batch",
+      "expires": "Expires",
+      "status": "Status",
+      "quantity": "Quantity",
+      "where": "Where",
+      "expiredAgo": "Expired {{ n }} days ago",
+      "inDays": "In {{ n }} days",
+      "back": "Back to stock"
+    },
     "expired": "Expired",
     "locations": "Locations",
     "low": "Low stock",
@@ -795,7 +812,8 @@
       }
     },
     "moveStock": "Move stock",
-    "writeOff": "Write off goods"
+    "writeOff": "Write off goods",
+    "expiryLink": "Expiring batches"
   },
   "purchases": {
     "title": "Purchases",

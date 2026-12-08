@@ -8036,6 +8036,130 @@
         }
       }
     },
+    "/projects/{project}/stock/expiry": {
+      "get": {
+        "operationId": "projects.stock.expiry",
+        "tags": ["StockExpiry"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "warning_days": {
+                      "type": "string"
+                    },
+                    "expired_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expiring_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "batch": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "batch_number": {
+                                "type": ["string", "null"]
+                              },
+                              "expiry_date": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "batch_number", "expiry_date"]
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name", "unit"]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["expired", "expiring"]
+                          },
+                          "days_left": {
+                            "type": "integer"
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "locations": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "batch",
+                          "product",
+                          "status",
+                          "days_left",
+                          "quantity",
+                          "locations"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["warning_days", "expired_count", "expiring_count", "data"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/stock/transfers": {
       "get": {
         "operationId": "projects.stock.transfers.index",

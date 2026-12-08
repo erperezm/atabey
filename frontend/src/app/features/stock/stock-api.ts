@@ -100,6 +100,30 @@ export interface StockTransferPage {
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 }
 
+/** A batch with stock that is expired or about to be (ATB-7.5). */
+export interface ExpiryRow {
+  batch: { id: number; batch_number: string | null; expiry_date: string };
+  product: { id: number; code: string; name: string; unit: string };
+  status: 'expired' | 'expiring';
+  /** Whole days until it expires; negative once it has. */
+  days_left: number;
+  quantity: string;
+  locations: {
+    location_id: number;
+    location: string;
+    warehouse_id: number;
+    warehouse: string;
+    quantity: string;
+  }[];
+}
+
+export interface ExpiryList {
+  warning_days: number;
+  expired_count: number;
+  expiring_count: number;
+  data: ExpiryRow[];
+}
+
 /** What there is in the warehouses of a project. */
 @Injectable({ providedIn: 'root' })
 export class StockApi {
@@ -115,6 +139,12 @@ export class StockApi {
 
   detail(projectId: number, productId: number): Observable<StockDetail> {
     return this.api.get<StockDetail>(`projects/${projectId}/stock/products/${productId}`);
+  }
+
+  expiry(projectId: number, warehouseId?: number | null): Observable<ExpiryList> {
+    return this.api.get<ExpiryList>(`projects/${projectId}/stock/expiry`, {
+      warehouse_id: warehouseId || undefined,
+    });
   }
 
   transfers(projectId: number, page = 1, status?: TransferStatus): Observable<StockTransferPage> {

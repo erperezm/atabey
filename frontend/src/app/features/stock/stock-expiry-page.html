@@ -1,0 +1,58 @@
+<h1>{{ 'stock.expiry.title' | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.expiry.loadError' | transloco }}</p>
+} @else if (list(); as expiry) {
+  <p class="hint">{{ 'stock.expiry.hint' | transloco: { days: expiry.warning_days } }}</p>
+
+  <div class="filter">
+    <label for="warehouse">{{ 'stock.expiry.warehouse' | transloco }}</label>
+    <select id="warehouse" (change)="pick($any($event.target).value)">
+      <option value="">{{ 'stock.expiry.allWarehouses' | transloco }}</option>
+      @for (w of warehouses(); track w.id) {
+        <option [value]="w.id">{{ w.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (expiry.data.length === 0) {
+    <p class="hint">{{ 'stock.expiry.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'stock.expiry.product' | transloco }}</th>
+          <th scope="col">{{ 'stock.expiry.batch' | transloco }}</th>
+          <th scope="col">{{ 'stock.expiry.expires' | transloco }}</th>
+          <th scope="col">{{ 'stock.expiry.status' | transloco }}</th>
+          <th scope="col">{{ 'stock.expiry.quantity' | transloco }}</th>
+          <th scope="col">{{ 'stock.expiry.where' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of expiry.data; track row.batch.id) {
+          <tr [class.expired]="row.status === 'expired'">
+            <th scope="row">{{ row.product.code }} · {{ row.product.name }}</th>
+            <td>{{ row.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
+            <td>{{ row.batch.expiry_date }}</td>
+            <td>
+              @if (row.status === 'expired') {
+                {{ 'stock.expiry.expiredAgo' | transloco: { n: -row.days_left } }}
+              } @else {
+                {{ 'stock.expiry.inDays' | transloco: { n: row.days_left } }}
+              }
+            </td>
+            <td>{{ row.quantity }} {{ row.product.unit }}</td>
+            <td>{{ places(row) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="shrinkageLink">{{ 'stock.writeOff' | transloco }}</a>
+  ·
+  <a [routerLink]="stockLink">{{ 'stock.expiry.back' | transloco }}</a>
+</p>

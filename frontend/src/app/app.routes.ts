@@ -130,6 +130,13 @@ export const routes: Routes = [
       import('./features/stock/stock-transfers-page').then((m) => m.StockTransfersPage),
   },
   {
+    // Batches expired or about to expire (ATB-7.5). Members read.
+    path: 'projects/:id/stock/expiry',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stock/stock-expiry-page').then((m) => m.StockExpiryPage),
+  },
+  {
     // Writing goods off as shrinkage (ATB-7.4). Members read; operators write off.
     path: 'projects/:id/stock/shrinkage',
     canActivate: [authGuard],

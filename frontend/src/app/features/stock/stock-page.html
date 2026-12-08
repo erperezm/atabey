@@ -8,6 +8,10 @@
   <a [routerLink]="['/projects', projectId, 'stock', 'shrinkage']">{{
     'stock.writeOff' | transloco
   }}</a>
+  ·
+  <a [routerLink]="['/projects', projectId, 'stock', 'expiry']">{{
+    'stock.expiryLink' | transloco
+  }}</a>
 </p>
 
 <form class="filters" [formGroup]="filters" (ngSubmit)="load(1)" role="search">

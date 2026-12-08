@@ -237,7 +237,8 @@
   },
   "projectHome": {
     "role": "Tu rol: {{ role }}",
-    "error": "No pudimos abrir este proyecto."
+    "error": "No pudimos abrir este proyecto.",
+    "expiry": "{{ expired }} vencidos y {{ expiring }} por vencer: ver lotes"
   },
   "users": {
     "title": "Usuarios",
@@ -741,7 +742,23 @@
     "batches": "Lotes",
     "batchesOf": "Lotes de {{ name }}",
     "batch": "Lote",
-    "expiry": "Vencimiento",
+    "expiry": {
+      "title": "Lotes por vencer",
+      "hint": "Lotes con stock que ya vencieron o vencen en los próximos {{ days }} días. La mercancía vencida no se puede vender: dala de baja como merma.",
+      "loadError": "No se pudieron cargar los lotes.",
+      "warehouse": "Almacén",
+      "allWarehouses": "Todos los almacenes",
+      "empty": "Ningún lote está vencido ni por vencer.",
+      "product": "Producto",
+      "batch": "Lote",
+      "expires": "Vence",
+      "status": "Estado",
+      "quantity": "Cantidad",
+      "where": "Dónde",
+      "expiredAgo": "Venció hace {{ n }} días",
+      "inDays": "En {{ n }} días",
+      "back": "Volver al stock"
+    },
     "expired": "Vencido",
     "locations": "Localizaciones",
     "low": "Existencia baja",
@@ -795,7 +812,8 @@
       }
     },
     "moveStock": "Mover existencias",
-    "writeOff": "Dar de baja mercancía"
+    "writeOff": "Dar de baja mercancía",
+    "expiryLink": "Lotes por vencer"
   },
   "purchases": {
     "title": "Compras",
