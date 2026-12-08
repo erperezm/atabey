@@ -7280,6 +7280,10 @@
                             "type": "boolean",
                             "description": "Below the minimum counts the whole project, whatever warehouse is being looked at."
                           },
+                          "in_transit": {
+                            "type": "string",
+                            "description": "On its way between warehouses: not in any location, but still the project's."
+                          },
                           "next_expiry": {
                             "type": ["string", "null"]
                           },
@@ -7307,6 +7311,7 @@
                           "quantity",
                           "min_stock",
                           "low",
+                          "in_transit",
                           "next_expiry",
                           "warehouses"
                         ]
@@ -7457,7 +7462,7 @@
     "/projects/{project}/stock/transfers": {
       "get": {
         "operationId": "projects.stock.transfers.index",
-        "summary": "The moves made, newest first",
+        "summary": "The moves made, newest first; `status=in_transit` lists only what is on its way",
         "tags": ["StockTransfer"],
         "parameters": [
           {
@@ -7467,6 +7472,13 @@
             "description": "The project ID",
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -7542,8 +7554,13 @@
                             },
                             "required": ["id", "name", "warehouse"]
                           },
+                          "status": {
+                            "type": "string",
+                            "enum": ["completed", "in_transit", "received", "cancelled"]
+                          },
                           "to": {
-                            "type": "object",
+                            "type": ["object", "null"],
+                            "description": "Null while the goods are in transit: the place is chosen when they are received.",
                             "properties": {
                               "id": {
                                 "type": "integer"
@@ -7556,6 +7573,33 @@
                               }
                             },
                             "required": ["id", "name", "warehouse"]
+                          },
+                          "to_warehouse": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "received_at": {
+                            "type": ["string", "null"]
+                          },
+                          "received_by": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
                           },
                           "quantity": {
                             "type": "string"
@@ -7582,7 +7626,11 @@
                           "product",
                           "batch",
                           "from",
+                          "status",
                           "to",
+                          "to_warehouse",
+                          "received_at",
+                          "received_by",
                           "quantity",
                           "note",
                           "created_by"
@@ -7707,8 +7755,13 @@
                       },
                       "required": ["id", "name", "warehouse"]
                     },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                    },
                     "to": {
-                      "type": "object",
+                      "type": ["object", "null"],
+                      "description": "Null while the goods are in transit: the place is chosen when they are received.",
                       "properties": {
                         "id": {
                           "type": "integer"
@@ -7721,6 +7774,33 @@
                         }
                       },
                       "required": ["id", "name", "warehouse"]
+                    },
+                    "to_warehouse": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "received_at": {
+                      "type": ["string", "null"]
+                    },
+                    "received_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
                     },
                     "quantity": {
                       "type": "string"
@@ -7747,7 +7827,582 @@
                     "product",
                     "batch",
                     "from",
+                    "status",
                     "to",
+                    "to_warehouse",
+                    "received_at",
+                    "received_by",
+                    "quantity",
+                    "note",
+                    "created_by"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/shipments": {
+      "post": {
+        "operationId": "projects.stock.shipments.store",
+        "summary": "Sends a batch to another warehouse (ATB-7.8, step one): it leaves its location now and waits\non the transfer, in transit, until the destination receives it",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockShipmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name"]
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date"]
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                    },
+                    "to": {
+                      "type": ["object", "null"],
+                      "description": "Null while the goods are in transit: the place is chosen when they are received.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "to_warehouse": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "received_at": {
+                      "type": ["string", "null"]
+                    },
+                    "received_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at",
+                    "product",
+                    "batch",
+                    "from",
+                    "status",
+                    "to",
+                    "to_warehouse",
+                    "received_at",
+                    "received_by",
+                    "quantity",
+                    "note",
+                    "created_by"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/transfers/{transfer}/receive": {
+      "post": {
+        "operationId": "projects.stock.transfers.receive",
+        "summary": "Receives goods in transit (ATB-7.8, step two) into a place of the destination warehouse",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "description": "The transfer ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockTransitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name"]
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date"]
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                    },
+                    "to": {
+                      "type": ["object", "null"],
+                      "description": "Null while the goods are in transit: the place is chosen when they are received.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "to_warehouse": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "received_at": {
+                      "type": ["string", "null"]
+                    },
+                    "received_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at",
+                    "product",
+                    "batch",
+                    "from",
+                    "status",
+                    "to",
+                    "to_warehouse",
+                    "received_at",
+                    "received_by",
+                    "quantity",
+                    "note",
+                    "created_by"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/transfers/{transfer}/cancel": {
+      "post": {
+        "operationId": "projects.stock.transfers.cancel",
+        "summary": "Calls goods in transit back: they return to a place of the origin warehouse",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "description": "The transfer ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockTransitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name"]
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date"]
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                    },
+                    "to": {
+                      "type": ["object", "null"],
+                      "description": "Null while the goods are in transit: the place is chosen when they are received.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "to_warehouse": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "received_at": {
+                      "type": ["string", "null"]
+                    },
+                    "received_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at",
+                    "product",
+                    "batch",
+                    "from",
+                    "status",
+                    "to",
+                    "to_warehouse",
+                    "received_at",
+                    "received_by",
                     "quantity",
                     "note",
                     "created_by"
@@ -9765,6 +10420,30 @@
         "required": ["token", "email", "password", "password_confirmation"],
         "title": "ResetPasswordRequest"
       },
+      "StockShipmentRequest": {
+        "type": "object",
+        "description": "Sending a batch to another warehouse, where it will be received later (ATB-7.8).",
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          },
+          "from_location_id": {
+            "type": "integer"
+          },
+          "to_warehouse_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          }
+        },
+        "required": ["batch_id", "from_location_id", "to_warehouse_id", "quantity"],
+        "title": "StockShipmentRequest"
+      },
       "StockTransferRequest": {
         "type": "object",
         "description": "Moving a batch from one location to another inside a warehouse (ATB-7.3).",
@@ -9788,6 +10467,17 @@
         },
         "required": ["batch_id", "from_location_id", "to_location_id", "quantity"],
         "title": "StockTransferRequest"
+      },
+      "StockTransitRequest": {
+        "type": "object",
+        "description": "Receiving goods in transit, or calling them back: where in the warehouse they are put (ATB-7.8).",
+        "properties": {
+          "location_id": {
+            "type": ["integer", "null"],
+            "description": "Empty means the general location of that warehouse."
+          }
+        },
+        "title": "StockTransitRequest"
       },
       "SupplierRequest": {
         "type": "object",

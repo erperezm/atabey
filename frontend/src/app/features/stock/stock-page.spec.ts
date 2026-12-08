@@ -16,6 +16,7 @@ const summary: Page = {
       min_stock: '10.000',
       low: true,
       next_expiry: '2027-01-15',
+      in_transit: '0.000',
       warehouses: [
         { warehouse_id: 2, warehouse: 'Annex', quantity: '3.500' },
         { warehouse_id: 1, warehouse: 'Main warehouse', quantity: '4.000' },

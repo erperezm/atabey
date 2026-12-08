@@ -6,7 +6,7 @@ import { MessageService } from 'primeng/api';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { ProjectPermissions } from '../../core/projects/project-permissions';
-import { StockDetail, StockPage as Page, StockTransferPage } from './stock-api';
+import { StockDetail, StockPage as Page, StockTransfer, StockTransferPage } from './stock-api';
 import { StockTransfersPage } from './stock-transfers-page';
 
 const product = { id: 7, code: 'FUN-001', name: 'Copper fungicide', unit: 'Bottle' };
@@ -18,6 +18,7 @@ const summary: Page = {
       min_stock: '0.000',
       low: false,
       next_expiry: null,
+      in_transit: '0.000',
       warehouses: [],
     },
   ],
@@ -57,20 +58,37 @@ const locations = [
   },
   { id: 4, warehouse_id: 2, name: 'General', description: null, is_default: true, active: true },
 ];
+const warehouses = [
+  { id: 1, name: 'Main', description: null, is_default: true, active: true, is_mine: true },
+  { id: 2, name: 'Annex', description: null, is_default: false, active: true, is_mine: false },
+];
+const moved: StockTransfer = {
+  id: 1,
+  created_at: '2026-12-08T10:00:00Z',
+  product: { id: 7, code: 'FUN-001', name: 'Copper fungicide' },
+  batch: { id: 11, batch_number: 'L1', expiry_date: '2027-06-01' },
+  from: { id: 1, name: 'General', warehouse: 'Main' },
+  status: 'completed',
+  to: { id: 2, name: 'Aisle 1', warehouse: 'Main' },
+  to_warehouse: { id: 1, name: 'Main' },
+  received_at: null,
+  received_by: null,
+  quantity: '5.000',
+  note: 'Tidy up',
+  created_by: { id: 1, name: 'Ana' },
+};
+/** Twenty bottles sent to the annex that nobody has received yet. */
+const onTheWay: StockTransfer = {
+  ...moved,
+  id: 2,
+  status: 'in_transit',
+  to: null,
+  to_warehouse: { id: 2, name: 'Annex' },
+  quantity: '20.000',
+  note: null,
+};
 const history: StockTransferPage = {
-  data: [
-    {
-      id: 1,
-      created_at: '2026-12-08T10:00:00Z',
-      product: { id: 7, code: 'FUN-001', name: 'Copper fungicide' },
-      batch: { id: 11, batch_number: 'L1', expiry_date: '2027-06-01' },
-      from: { id: 1, name: 'General', warehouse: 'Main' },
-      to: { id: 2, name: 'Aisle 1', warehouse: 'Main' },
-      quantity: '5.000',
-      note: 'Tidy up',
-      created_by: { id: 1, name: 'Ana' },
-    },
-  ],
+  data: [moved],
   meta: { current_page: 1, last_page: 1, per_page: 25, total: 1 },
 };
 
@@ -104,11 +122,23 @@ describe('StockTransfersPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(StockTransfersPage);
     fixture.detectChanges();
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
+    transitRequest().flush({ ...history, data: waiting });
     http.expectOne((r) => r.url === 'api/projects/4/stock').flush(summary);
     http.expectOne('api/projects/4/locations').flush(locations);
-    http.expectOne((r) => r.url === 'api/projects/4/stock/transfers').flush(history);
+    historyRequest().flush(history);
     fixture.detectChanges();
   }
+  /** What the screen asks for goods in transit, and for the history. */
+  const transitRequest = () =>
+    http.expectOne(
+      (r) => r.url === 'api/projects/4/stock/transfers' && r.params.get('status') === 'in_transit',
+    );
+  const historyRequest = () =>
+    http.expectOne((r) => r.url === 'api/projects/4/stock/transfers' && !r.params.has('status'));
+  /** Goods in transit the screen starts with; the tests that need some set it. */
+  let waiting: StockTransfer[] = [];
+  beforeEach(() => (waiting = []));
 
   afterEach(() => http.verify());
 
@@ -161,7 +191,8 @@ describe('StockTransfersPage', () => {
     });
     request.flush(history.data[0]);
     http.expectOne('api/projects/4/stock/products/7').flush(detail);
-    http.expectOne((r) => r.url === 'api/projects/4/stock/transfers').flush(history);
+    historyRequest().flush(history);
+    transitRequest().flush({ ...history, data: [] });
   });
 
   it('shows the reason the server gives next to the field', () => {
@@ -184,6 +215,77 @@ describe('StockTransfersPage', () => {
     fixture.detectChanges();
 
     expect(root().textContent).toContain('There is not enough stock.');
+  });
+
+  it('sends a batch to another warehouse, where it stays in transit', () => {
+    open();
+    choose('product', 'FUN-001');
+    http.expectOne('api/projects/4/stock/products/7').flush(detail);
+    fixture.detectChanges();
+    choose('batch', 'L1');
+    choose('destination', 'another warehouse');
+    // Only the other warehouse is offered, and a place is no longer asked for.
+    const options = [...(field('to-warehouse') as unknown as HTMLSelectElement).options].map(
+      (o) => o.text,
+    );
+    expect(options.some((t) => t.includes('Annex'))).toBe(true);
+    expect(options.some((t) => t.includes('Main'))).toBe(false);
+    expect(root().querySelector('#to')).toBeNull();
+    choose('to-warehouse', 'Annex');
+    field('quantity').value = '20';
+    field('quantity').dispatchEvent(new Event('input'));
+    (root().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/stock/shipments' });
+    expect(request.request.body).toEqual({
+      batch_id: 11,
+      from_location_id: 1,
+      to_warehouse_id: 2,
+      quantity: 20,
+      note: null,
+    });
+    request.flush(onTheWay);
+    http.expectOne('api/projects/4/stock/products/7').flush(detail);
+    historyRequest().flush(history);
+    transitRequest().flush({ ...history, data: [onTheWay] });
+  });
+
+  it('lists goods in transit and receives them into a place of the destination', () => {
+    waiting = [onTheWay];
+    open();
+
+    expect(root().textContent).toContain('In transit');
+    expect(root().querySelector('#land-2')).not.toBeNull();
+    const landing = root().querySelector('#land-2') as HTMLSelectElement;
+    landing.value = '4'; // the General location of the annex
+    landing.dispatchEvent(new Event('change'));
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.includes('Receive'))!.click();
+
+    const request = http.expectOne({
+      method: 'POST',
+      url: 'api/projects/4/stock/transfers/2/receive',
+    });
+    expect(request.request.body).toEqual({ location_id: 4 });
+    request.flush({ ...onTheWay, status: 'received' });
+    transitRequest().flush({ ...history, data: [] });
+    historyRequest().flush(history);
+  });
+
+  it('calls goods in transit back', () => {
+    waiting = [onTheWay];
+    open();
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Call back'))!
+      .click();
+
+    const request = http.expectOne({
+      method: 'POST',
+      url: 'api/projects/4/stock/transfers/2/cancel',
+    });
+    expect(request.request.body).toEqual({ location_id: null });
+    request.flush({ ...onTheWay, status: 'cancelled' });
+    transitRequest().flush({ ...history, data: [] });
+    historyRequest().flush(history);
   });
 
   it('does not show the form to someone who cannot move stock', () => {

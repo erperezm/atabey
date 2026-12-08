@@ -20,6 +20,8 @@ export interface StockSummary {
   /** Below the minimum, counting the whole project. */
   low: boolean;
   next_expiry: string | null;
+  /** On its way between warehouses, in no location yet. */
+  in_transit: string;
   warehouses: { warehouse_id: number; warehouse: string; quantity: string }[];
 }
 
@@ -56,14 +58,21 @@ export interface StockQuery {
   page?: number;
 }
 
-/** A batch moved between two locations of one warehouse (ATB-7.3). */
+export type TransferStatus = 'completed' | 'in_transit' | 'received' | 'cancelled';
+
+/** A batch moved between two locations (ATB-7.3) or between warehouses with a stop in transit (ATB-7.8). */
 export interface StockTransfer {
   id: number;
   created_at: string;
   product: { id: number; code: string; name: string };
   batch: { id: number; batch_number: string | null; expiry_date: string | null };
   from: { id: number; name: string; warehouse: string };
-  to: { id: number; name: string; warehouse: string };
+  status: TransferStatus;
+  /** Empty while in transit: the place is chosen when the goods are received. */
+  to: { id: number; name: string; warehouse: string } | null;
+  to_warehouse: { id: number; name: string } | null;
+  received_at: string | null;
+  received_by: { id: number; name: string } | null;
   quantity: string;
   note: string | null;
   created_by: { id: number; name: string } | null;
@@ -73,6 +82,15 @@ export interface StockTransferInput {
   batch_id: number;
   from_location_id: number;
   to_location_id: number;
+  quantity: number;
+  note: string | null;
+}
+
+/** Sending a batch to another warehouse, to be received there. */
+export interface StockShipmentInput {
+  batch_id: number;
+  from_location_id: number;
+  to_warehouse_id: number;
   quantity: number;
   note: string | null;
 }
@@ -99,8 +117,29 @@ export class StockApi {
     return this.api.get<StockDetail>(`projects/${projectId}/stock/products/${productId}`);
   }
 
-  transfers(projectId: number, page = 1): Observable<StockTransferPage> {
-    return this.api.get<StockTransferPage>(`projects/${projectId}/stock/transfers`, { page });
+  transfers(projectId: number, page = 1, status?: TransferStatus): Observable<StockTransferPage> {
+    return this.api.get<StockTransferPage>(`projects/${projectId}/stock/transfers`, {
+      page,
+      status,
+    });
+  }
+
+  ship(projectId: number, input: StockShipmentInput): Observable<StockTransfer> {
+    return this.api.post<StockTransfer>(`projects/${projectId}/stock/shipments`, input);
+  }
+
+  /** Receives goods in transit; no location means the general one of the destination warehouse. */
+  receive(projectId: number, id: number, locationId: number | null): Observable<StockTransfer> {
+    return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers/${id}/receive`, {
+      location_id: locationId,
+    });
+  }
+
+  /** Calls goods in transit back to the origin warehouse. */
+  cancel(projectId: number, id: number, locationId: number | null): Observable<StockTransfer> {
+    return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers/${id}/cancel`, {
+      location_id: locationId,
+    });
   }
 
   transfer(projectId: number, input: StockTransferInput): Observable<StockTransfer> {

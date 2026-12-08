@@ -18,10 +18,19 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CanDirective } from '../../core/projects/can.directive';
 import { Notifier } from '../../core/notifications/notifier';
 import { Location, LocationsApi } from '../warehouse/locations-api';
-import { StockApi, StockBatch, StockDetail, StockSummary, StockTransferPage } from './stock-api';
+import { Warehouse, WarehousesApi } from '../warehouse/warehouses-api';
+import {
+  StockApi,
+  StockBatch,
+  StockDetail,
+  StockSummary,
+  StockTransfer,
+  StockTransferPage,
+} from './stock-api';
 
 /**
- * Moves a batch from one location to another inside a warehouse (ATB-7.3) and lists the moves
+ * Moves a batch from one location to another inside a warehouse (ATB-7.3), or sends it to another
+ * warehouse where it waits in transit until it is received or called back (ATB-7.8), and lists the moves
  * made. The total stock and the cost of the batch do not change; who moved it, when and why stay
  * on the record. Only people who may move stock see the form; everyone in the project reads the list.
  */
@@ -42,6 +51,7 @@ import { StockApi, StockBatch, StockDetail, StockSummary, StockTransferPage } fr
 export class StockTransfersPage implements OnInit {
   private readonly api = inject(StockApi);
   private readonly locationsApi = inject(LocationsApi);
+  private readonly warehousesApi = inject(WarehousesApi);
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
@@ -51,6 +61,11 @@ export class StockTransfersPage implements OnInit {
   protected readonly products = signal<StockSummary[]>([]);
   protected readonly detail = signal<StockDetail | null>(null);
   protected readonly locations = signal<Location[]>([]);
+  protected readonly warehouses = signal<Warehouse[]>([]);
+  /** What is on its way between warehouses, waiting to be received. */
+  protected readonly transit = signal<StockTransfer[]>([]);
+  /** The place chosen for each transfer in transit, by id; empty means the general one. */
+  protected readonly landAt = signal<Record<number, number | null>>({});
   protected readonly history = signal<StockTransferPage | null>(null);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
@@ -62,7 +77,10 @@ export class StockTransfersPage implements OnInit {
     product_id: [null as number | null, Validators.required],
     batch_id: [null as number | null, Validators.required],
     from_location_id: [null as number | null, Validators.required],
+    /** Inside this warehouse, or to another one with a stop in transit. */
+    destination: ['location' as 'location' | 'warehouse'],
     to_location_id: [null as number | null, Validators.required],
+    to_warehouse_id: [null as number | null],
     quantity: [null as number | null, [Validators.required, Validators.min(0.001)]],
     note: ['', Validators.maxLength(255)],
   });
@@ -87,7 +105,18 @@ export class StockTransfersPage implements OnInit {
     );
   });
 
+  /** Warehouses the goods could be sent to: the active ones other than the origin's. */
+  protected readonly otherWarehouses = computed(() => {
+    const from = this.batch()?.locations.find((l) => l.location_id === this.fromId());
+    return this.warehouses().filter((w) => w.active && w.id !== from?.warehouse_id);
+  });
+
   ngOnInit(): void {
+    this.warehousesApi
+      .list(this.projectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((warehouses) => this.warehouses.set(warehouses));
+    this.loadTransit();
     this.api
       .list(this.projectId, {})
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -100,6 +129,25 @@ export class StockTransfersPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((locations) => this.locations.set(locations));
     this.loadHistory(1);
+  }
+
+  protected loadTransit(): void {
+    this.api
+      .transfers(this.projectId, 1, 'in_transit')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((page) => this.transit.set(page.data));
+  }
+
+  /** Switching between "inside this warehouse" and "to another warehouse" changes what is asked. */
+  protected destinationChanged(): void {
+    const warehouse = this.form.controls.destination.value === 'warehouse';
+    const { to_location_id, to_warehouse_id } = this.form.controls;
+    to_location_id.setValidators(warehouse ? [] : [Validators.required]);
+    to_warehouse_id.setValidators(warehouse ? [Validators.required] : []);
+    to_location_id.setValue(null);
+    to_warehouse_id.setValue(null);
+    to_location_id.updateValueAndValidity();
+    to_warehouse_id.updateValueAndValidity();
   }
 
   protected loadHistory(page: number): void {
@@ -161,37 +209,94 @@ export class StockTransfersPage implements OnInit {
     this.errors.set({});
     const value = this.form.getRawValue();
 
-    this.api
-      .transfer(this.projectId, {
-        batch_id: value.batch_id as number,
-        from_location_id: value.from_location_id as number,
-        to_location_id: value.to_location_id as number,
-        quantity: value.quantity as number,
-        note: value.note.trim() || null,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-          this.notifier.success(this.transloco.translate('stock.transfers.saved'));
-          // The same product stays picked: moving a few batches in a row is the usual job.
-          this.form.patchValue({ quantity: null, note: '' });
-          this.productPickedKeep();
-          this.loadHistory(1);
-        },
-        error: (err: HttpErrorResponse) => {
-          this.busy.set(false);
-          const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
-          const first = Object.fromEntries(
-            Object.entries(body?.errors ?? {}).map(([field, messages]) => [field, messages[0]]),
-          );
-          this.errors.set(
-            err.status === 422 && Object.keys(first).length > 0
-              ? first
-              : { _: body?.message ?? this.transloco.translate('stock.transfers.error') },
-          );
-        },
-      });
+    const common = {
+      batch_id: value.batch_id as number,
+      from_location_id: value.from_location_id as number,
+      quantity: value.quantity as number,
+      note: value.note.trim() || null,
+    };
+    const request =
+      value.destination === 'warehouse'
+        ? this.api.ship(this.projectId, {
+            ...common,
+            to_warehouse_id: value.to_warehouse_id as number,
+          })
+        : this.api.transfer(this.projectId, {
+            ...common,
+            to_location_id: value.to_location_id as number,
+          });
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.notifier.success(this.transloco.translate('stock.transfers.saved'));
+        // The same product stays picked: moving a few batches in a row is the usual job.
+        this.form.patchValue({ quantity: null, note: '' });
+        this.productPickedKeep();
+        this.loadHistory(1);
+        this.loadTransit();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
+        const first = Object.fromEntries(
+          Object.entries(body?.errors ?? {}).map(([field, messages]) => [field, messages[0]]),
+        );
+        this.errors.set(
+          err.status === 422 && Object.keys(first).length > 0
+            ? first
+            : { _: body?.message ?? this.transloco.translate('stock.transfers.error') },
+        );
+      },
+    });
+  }
+
+  /** The places of the destination warehouse where goods in transit can be put. */
+  protected placesFor(move: StockTransfer): Location[] {
+    return this.locations().filter((l) => l.active && l.warehouse_id === move.to_warehouse?.id);
+  }
+
+  protected chooseLanding(id: number, locationId: number | null): void {
+    this.landAt.update((all) => ({ ...all, [id]: locationId }));
+  }
+
+  /** Receives goods in transit at the destination; without a choice they go to its general location. */
+  protected receive(move: StockTransfer): void {
+    this.land(
+      move,
+      this.api.receive(this.projectId, move.id, this.landAt()[move.id] ?? null),
+      'received',
+    );
+  }
+
+  /** Calls goods in transit back to their origin warehouse. */
+  protected callBack(move: StockTransfer): void {
+    this.land(move, this.api.cancel(this.projectId, move.id, null), 'cancelled');
+  }
+
+  private land(move: StockTransfer, request: ReturnType<StockApi['receive']>, done: string): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.errors.set({});
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.notifier.success(this.transloco.translate(`stock.transfers.${done}`));
+        this.loadTransit();
+        this.loadHistory(1);
+        this.productPickedKeep();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
+        this.errors.set({
+          _:
+            Object.values(body?.errors ?? {})[0]?.[0] ??
+            body?.message ??
+            this.transloco.translate('stock.transfers.error'),
+        });
+      },
+    });
   }
 
   /** Reads the batches again after a move, keeping the product and batch picked. */

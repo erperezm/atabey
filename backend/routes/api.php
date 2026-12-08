@@ -139,6 +139,9 @@ Route::prefix('projects/{project}')
         Route::get('/stock', [StockController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.index');
         Route::get('/stock/transfers', [StockTransferController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.transfers.index');
         Route::post('/stock/transfers', [StockTransferController::class, 'store'])->middleware('can:stock.transfer')->name('projects.stock.transfers.store');
+        Route::post('/stock/shipments', [StockTransferController::class, 'ship'])->middleware('can:stock.transfer')->name('projects.stock.shipments.store');
+        Route::post('/stock/transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->middleware('can:stock.transfer')->name('projects.stock.transfers.receive');
+        Route::post('/stock/transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->middleware('can:stock.transfer')->name('projects.stock.transfers.cancel');
         Route::get('/stock/products/{product}', [StockController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.show');
         Route::get('/warehouses', [WarehouseController::class, 'index'])->name('projects.warehouses.index');
         Route::post('/warehouses', [WarehouseController::class, 'store'])->middleware('can:warehouses.manage')->name('projects.warehouses.store');
