@@ -6,6 +6,7 @@ use App\Models\Barcode;
 use App\Models\Batch;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\CustomerPayment;
 use App\Models\DailyRate;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
@@ -52,6 +53,7 @@ final class AuditedModels
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
         'customer' => Customer::class,
+        'customer_payment' => CustomerPayment::class,
         'batch' => Batch::class,
         'warehouse' => Warehouse::class,
         'location' => Location::class,

@@ -216,6 +216,13 @@ export const routes: Routes = [
       ),
   },
   {
+    // What customers owe for credit invoices (ATB-11.1).
+    path: 'projects/:id/receivables',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/receivables-page').then((m) => m.ReceivablesPage),
+  },
+  {
     // What is owed by days overdue (ATB-10.4) and the statement of a supplier (ATB-10.3).
     path: 'projects/:id/payables/aging',
     canActivate: [authGuard],

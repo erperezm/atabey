@@ -15,6 +15,8 @@ use App\Models\SaleLineBatch;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
+use App\Sales\CreditWarnings;
+use App\Sales\SalePayments;
 use App\Sales\SaleProcessor;
 use App\Sales\SaleVoider;
 use App\Warehouse\UserWarehouse;
@@ -33,6 +35,8 @@ class SaleController extends Controller
         private readonly SaleProcessor $processor,
         private readonly UserWarehouse $userWarehouse,
         private readonly SaleVoider $voider,
+        private readonly SalePayments $payments,
+        private readonly CreditWarnings $warnings,
     ) {}
 
     /** The sales made, newest first; filter by `customer_id`, `from` and `to` (dates). */
@@ -78,7 +82,9 @@ class SaleController extends Controller
         ['sale' => $sale, 'created' => $created] = $this->processor->process($project, $user, $warehouse, $data);
 
         return response()->json(
-            $this->present($this->loaded($sale), $user->can('cost.view') === true, true),
+            $this->present($this->loaded($sale), $user->can('cost.view') === true, true)
+                // A credit sale to a customer over their limit or with overdue invoices still goes through.
+                + ['warnings' => $created ? $this->warnings->for($sale) : []],
             $created ? 201 : 200,
         );
     }
@@ -123,6 +129,7 @@ class SaleController extends Controller
                 $line->batches()->get()->each(fn (SaleLineBatch $batch) => $batch->delete());
                 $line->delete();
             });
+            $this->payments->forget($sale);
             $sale->delete();
         });
 
@@ -205,6 +212,8 @@ class SaleController extends Controller
             'reference' => DocumentType::Invoice->reference($sale->number),
             'sold_on' => $sale->sold_on->toDateString(),
             'payment_type' => $sale->payment_type,
+            'due_date' => $sale->due_date?->toDateString(),
+            'amount_paid' => $sale->amount_paid,
             'customer' => $sale->customer === null ? null : ['id' => $sale->customer->id, 'name' => $sale->customer->name],
             'seller' => ['id' => $sale->seller->id, 'name' => $sale->seller->name],
             'warehouse' => ['id' => $sale->warehouse->id, 'name' => $sale->warehouse->name],

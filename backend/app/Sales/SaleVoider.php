@@ -14,7 +14,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class SaleVoider
 {
-    public function __construct(private readonly StockLedger $ledger) {}
+    public function __construct(
+        private readonly StockLedger $ledger,
+        private readonly SalePayments $payments,
+    ) {}
 
     public function void(Sale $sale, ?int $userId, string $reason): void
     {
@@ -29,6 +32,8 @@ final class SaleVoider
                 }
             }
 
+            // What was taken at the till is voided with it; collected credit blocks the void.
+            $this->payments->void($locked, $userId, $reason);
             $locked->markVoided($userId, $reason);
         });
     }
