@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Money\Currency;
 use App\Purchasing\PurchaseKind;
 use App\Rules\ExistsInProject;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -74,7 +75,11 @@ class PurchaseRequest extends FormRequest
         ];
     }
 
-    /** Rules that need the products, packagings and locations the lines point to. */
+    /**
+     * Rules that need the products, packagings and locations the lines point to.
+     *
+     * @return list<Closure(Validator): void>
+     */
     public function after(): array
     {
         return [function (Validator $validator): void {
