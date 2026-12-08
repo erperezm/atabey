@@ -19,6 +19,7 @@ const product = (id: number, code: string, active = true): Product => ({
   tracks_expiry: false,
   min_stock: '0.000',
   profit_percent: null,
+  sale_price: null,
   active,
   photo: null,
 });

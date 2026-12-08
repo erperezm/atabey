@@ -49,6 +49,8 @@ export interface Product {
   min_stock: string;
   /** Empty: the project's default percentage applies. */
   profit_percent: string | null;
+  /** Price of one base unit as the project publishes it, or null while nobody set it (ATB-6.3). */
+  sale_price: string | null;
   active: boolean;
   /** Version of the photo (changes with each upload), or null when there is none. */
   photo: string | null;
@@ -86,7 +88,39 @@ export interface ProductInput {
   tracks_expiry: boolean;
   min_stock: number;
   profit_percent: number | null;
+  sale_price: number | null;
   active: boolean;
+}
+
+/** A price split into what the seller keeps, the ITBIS and what the customer pays (ATB-6.2). */
+export interface PriceBreakdown {
+  net: string;
+  itbis: string;
+  final: string;
+}
+
+/** What a price earns over the latest cost (ATB-6.3). */
+export interface PriceProfit {
+  amount: string;
+  margin: string | null;
+  markup: string | null;
+  below_cost: boolean;
+}
+
+/** Costs, suggested price and profit of a product, as `GET …/pricing` answers (ATB-6.1 to 6.3). */
+export interface ProductPricing {
+  settings: {
+    profit_method: 'margin' | 'markup';
+    profit_percent: string;
+    percent_from: 'product' | 'project';
+    itbis_rate: string;
+    prices_include_itbis: boolean;
+  };
+  cost: { latest: string | null; average: string | null };
+  /** From the latest cost; `published` is what to type as the sale price. Null without batches. */
+  suggested: (PriceBreakdown & { published: string }) | null;
+  /** The saved price, or the one being tried; null without any. */
+  price: (PriceBreakdown & { published: string; profit: PriceProfit | null }) | null;
 }
 
 /** Products of a project. */
@@ -105,6 +139,13 @@ export class ProductsApi {
 
   get(projectId: number, id: number): Observable<Product> {
     return this.api.get<Product>(`projects/${projectId}/products/${id}`);
+  }
+
+  /** Costs, the suggested price and the profit of the saved price or of `price` (ATB-6.1 to 6.3). */
+  pricing(projectId: number, id: number, price?: number | null): Observable<ProductPricing> {
+    return this.api.get<ProductPricing>(`projects/${projectId}/products/${id}/pricing`, {
+      price: price ?? undefined,
+    });
   }
 
   create(projectId: number, product: ProductInput): Observable<Product> {
