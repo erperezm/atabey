@@ -43,7 +43,7 @@ final class StockLedger
 
     /**
      * Any other movement, with the sign it already has: shrinkage and transfer-out are negative,
-     * transfer-in is positive, an adjustment can be either.
+     * transfer-in and a reversal are positive, an adjustment can be either.
      */
     public function move(Batch $batch, Location $location, MovementType $type, string $signedQuantity, ?Model $source = null, ?int $userId = null, ?string $note = null): StockMovement
     {
@@ -51,8 +51,9 @@ final class StockLedger
         if ($quantity->isZero()) {
             throw new InvalidArgumentException('A movement needs a quantity.');
         }
-        if ($quantity->isPositive() && $type !== MovementType::Adjustment) {
-            // Adding stock to a location is only allowed where stock may be received.
+        if ($quantity->isPositive() && ! in_array($type, [MovementType::Adjustment, MovementType::Reversal], true)) {
+            // Adding stock to a location is only allowed where stock may be received; putting back
+            // what a voided document took is always allowed.
             $this->assertCanReceive($location);
         }
 

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Sales;
+
+use App\Models\Sale;
+use App\Stock\MovementType;
+use App\Stock\StockLedger;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Voids a sale (ATB-9.1): it is kept, with who voided it and why, and every batch it took goes
+ * back to the location it came from. The invoice number is not used again. Voiding twice, or two
+ * people voiding at the same moment, puts the goods back only once.
+ */
+final class SaleVoider
+{
+    public function __construct(private readonly StockLedger $ledger) {}
+
+    public function void(Sale $sale, ?int $userId, string $reason): void
+    {
+        DB::transaction(function () use ($sale, $userId, $reason): void {
+            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->isVoided(), 409, __('sales.already_voided'));
+
+            $locked->load('lines.batches.batch', 'lines.batches.location');
+            foreach ($locked->lines as $line) {
+                foreach ($line->batches as $taken) {
+                    $this->ledger->move($taken->batch, $taken->location, MovementType::Reversal, $taken->quantity, $locked, $userId, $reason);
+                }
+            }
+
+            $locked->markVoided($userId, $reason);
+        });
+    }
+}

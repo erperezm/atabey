@@ -58,6 +58,7 @@ const written: Shrinkage = {
   reason: { id: 1, name: 'Expired' },
   quantity: '3.500',
   note: null,
+  voided: null,
   created_by: 'Ana',
   unit_cost: '10.0000',
   total_cost: '35.00',
@@ -188,5 +189,84 @@ describe('ShrinkagePage', () => {
     fixture.detectChanges();
 
     expect(root().textContent).toContain('There is not enough stock.');
+  });
+  it('voids a write-off with a reason and reads the stock and the list again', () => {
+    open();
+    const button = [...root().querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Void',
+    )!;
+    button.click();
+    fixture.detectChanges();
+    const reason = root().querySelector(
+      'input[placeholder="Reason for voiding"]',
+    ) as HTMLInputElement;
+    reason.value = ' Counted wrong ';
+    reason.dispatchEvent(new Event('input'));
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Void write-off')!
+      .click();
+
+    const request = http.expectOne({
+      method: 'POST',
+      url: 'api/projects/4/stock/shrinkages/1/void',
+    });
+    expect(request.request.body).toEqual({ reason: 'Counted wrong' });
+    request.flush({
+      ...written,
+      voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Counted wrong' },
+    });
+    http.expectOne((r) => r.url === 'api/projects/4/stock/shrinkages').flush(history);
+  });
+
+  it('does not void without a reason', () => {
+    open();
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Void')!.click();
+    fixture.detectChanges();
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Void write-off')!
+      .click();
+    fixture.detectChanges();
+
+    http.expectNone({ method: 'POST', url: 'api/projects/4/stock/shrinkages/1/void' });
+    expect(root().textContent).toContain('Say why you void it');
+  });
+
+  it('shows a voided write-off with its reason and no void button', () => {
+    TestBed.configureTestingModule({
+      imports: [ShrinkagePage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        { provide: ProjectPermissions, useValue: { can: () => true } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ShrinkagePage);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === 'api/projects/4/stock').flush(summary);
+    http.expectOne('api/projects/4/shrinkage-reasons').flush(reasons);
+    http
+      .expectOne((r) => r.url === 'api/projects/4/stock/shrinkages')
+      .flush({
+        ...history,
+        data: [
+          {
+            ...written,
+            voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Counted wrong' },
+          },
+        ],
+      });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Voided: Counted wrong');
+    expect(
+      [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
+    ).toBe(false);
   });
 });

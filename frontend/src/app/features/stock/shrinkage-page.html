@@ -118,11 +118,14 @@
           <th scope="col">{{ 'shrinkage.quantity' | transloco }}</th>
           <th scope="col" *appCan="'cost.view'">{{ 'shrinkage.cost' | transloco }}</th>
           <th scope="col">{{ 'shrinkage.by' | transloco }}</th>
+          <th scope="col" *appCan="'stock.shrink'">
+            <span class="visually-hidden">{{ 'shrinkage.actions' | transloco }}</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         @for (row of page.data; track row.id) {
-          <tr>
+          <tr [class.voided]="row.voided">
             <td>{{ row.created_at.slice(0, 10) }}</td>
             <th scope="row">{{ row.batch.product.code }} · {{ row.batch.product.name }}</th>
             <td>{{ row.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
@@ -131,6 +134,39 @@
             <td>{{ row.quantity }}</td>
             <td *appCan="'cost.view'">{{ row.total_cost }}</td>
             <td>{{ row.created_by }}</td>
+            <td *appCan="'stock.shrink'">
+              @if (row.voided; as v) {
+                <span class="hint">{{
+                  'shrinkage.voidedBy' | transloco: { reason: v.reason }
+                }}</span>
+              } @else if (voiding() === row.id) {
+                <input
+                  pInputText
+                  [attr.aria-label]="'shrinkage.voidReason' | transloco"
+                  [placeholder]="'shrinkage.voidReason' | transloco"
+                  maxlength="255"
+                  [value]="voidReason()"
+                  (input)="reasonTyped($event)"
+                />
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="confirmVoid(row, page.meta.current_page)"
+                >
+                  {{ 'shrinkage.voidConfirm' | transloco }}
+                </button>
+                <button type="button" (click)="cancelVoid()">
+                  {{ 'shrinkage.voidCancel' | transloco }}
+                </button>
+                @if (voidError(); as message) {
+                  <span class="error" role="alert">{{ message }}</span>
+                }
+              } @else {
+                <button type="button" (click)="startVoid(row)">
+                  {{ 'shrinkage.void' | transloco }}
+                </button>
+              }
+            </td>
           </tr>
         }
       </tbody>

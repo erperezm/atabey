@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Models\Concerns\CanBeVoided;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Shrinkage extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = ['batch_id', 'location_id', 'shrinkage_reason_id', 'quantity', 'unit_cost', 'total_cost', 'note'];
@@ -36,6 +37,14 @@ class Shrinkage extends Model
     protected function auditLogName(): string
     {
         return 'shrinkages';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['voided_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Batch, $this> */

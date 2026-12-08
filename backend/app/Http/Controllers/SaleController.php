@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Sales\SaleRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Customer;
 use App\Models\Packaging;
 use App\Models\Product;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
 use App\Sales\SaleProcessor;
+use App\Sales\SaleVoider;
 use App\Warehouse\UserWarehouse;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +28,7 @@ class SaleController extends Controller
     public function __construct(
         private readonly SaleProcessor $processor,
         private readonly UserWarehouse $userWarehouse,
+        private readonly SaleVoider $voider,
     ) {}
 
     /** The sales made, newest first; filter by `customer_id`, `from` and `to` (dates). */
@@ -33,7 +36,7 @@ class SaleController extends Controller
     {
         /** @var LengthAwarePaginator<int, Sale> $page */
         $page = Sale::query()
-            ->with(['customer', 'seller', 'warehouse'])
+            ->with(['customer', 'seller', 'warehouse', 'voider'])
             ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
             ->when($request->filled('from'), fn ($q) => $q->whereDate('sold_on', '>=', $request->string('from')->toString()))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('sold_on', '<=', $request->string('to')->toString()))
@@ -74,6 +77,14 @@ class SaleController extends Controller
             $this->present($this->loaded($sale), $user->can('cost.view') === true, true),
             $created ? 201 : 200,
         );
+    }
+
+    /** Voids a sale with a reason (ATB-9.1): the goods go back to their batches, the invoice stays. */
+    public function void(VoidRequest $request, Project $project, Sale $sale): JsonResponse
+    {
+        $this->voider->void($sale, $request->user()?->id, $request->string('reason')->toString());
+
+        return response()->json($this->present($this->loaded($sale), $request->user()?->can('cost.view') === true, true));
     }
 
     /**
@@ -137,7 +148,7 @@ class SaleController extends Controller
     private function loaded(Sale $sale): Sale
     {
         return Sale::query()
-            ->with(['customer', 'seller', 'warehouse', 'lines.product', 'lines.packaging', 'lines.batches'])
+            ->with(['customer', 'seller', 'warehouse', 'voider', 'lines.product', 'lines.packaging', 'lines.batches'])
             ->findOrFail($sale->id);
     }
 
@@ -156,6 +167,7 @@ class SaleController extends Controller
             'seller' => ['id' => $sale->seller->id, 'name' => $sale->seller->name],
             'warehouse' => ['id' => $sale->warehouse->id, 'name' => $sale->warehouse->name],
             'note' => $sale->note,
+            'voided' => $sale->voidSummary(),
             'subtotal' => $sale->subtotal,
             'discount_total' => $sale->discount_total,
             'itbis_total' => $sale->itbis_total,
