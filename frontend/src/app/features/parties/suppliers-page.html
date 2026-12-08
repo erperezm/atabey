@@ -1,0 +1,125 @@
+<h1>{{ 'suppliers.title' | transloco }}</h1>
+<p class="hint">{{ 'suppliers.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p *appCan="'suppliers.create'">
+  <a [routerLink]="['/projects', projectId, 'suppliers', 'new']">{{
+    'suppliers.add' | transloco
+  }}</a>
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'suppliers.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'suppliers.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-status">{{ 'suppliers.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'suppliers.anyStatus' | transloco }}</option>
+    <option value="active">{{ 'suppliers.active' | transloco }}</option>
+    <option value="inactive">{{ 'suppliers.inactive' | transloco }}</option>
+  </select>
+  <button type="submit">{{ 'suppliers.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'suppliers.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'suppliers.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'suppliers.noMatches' : 'suppliers.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'suppliers.name' | transloco }}</th>
+          <th scope="col">{{ 'suppliers.document' | transloco }}</th>
+          <th scope="col">{{ 'suppliers.contact' | transloco }}</th>
+          <th scope="col">{{ 'suppliers.creditDays' | transloco }}</th>
+          <th scope="col">{{ 'suppliers.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'suppliers.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (supplier of current.data; track supplier.id) {
+          <tr [class.inactive]="!supplier.active">
+            <th scope="row">{{ supplier.name }}</th>
+            <td>
+              {{ 'suppliers.type.' + supplier.document_type | transloco }}
+              {{ formatDocument(supplier.document_type, supplier.document_number) }}
+            </td>
+            <td>{{ supplier.contact_name || supplier.phone || supplier.email || '—' }}</td>
+            <td>{{ supplier.credit_days }}</td>
+            <td>{{ (supplier.active ? 'suppliers.active' : 'suppliers.inactive') | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === supplier.id) {
+                <button type="button" (click)="remove(supplier.id)">
+                  {{ 'suppliers.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'suppliers.cancel' | transloco }}
+                </button>
+              } @else {
+                <a
+                  *appCan="'suppliers.update'"
+                  [routerLink]="['/projects', projectId, 'suppliers', supplier.id]"
+                  [attr.aria-label]="'suppliers.editOf' | transloco: { name: supplier.name }"
+                  >{{ 'suppliers.edit' | transloco }}</a
+                >
+                <button
+                  *appCan="'suppliers.delete'"
+                  type="button"
+                  [attr.aria-label]="'suppliers.deleteOf' | transloco: { name: supplier.name }"
+                  (click)="deleting.set(supplier.id)"
+                >
+                  {{ 'suppliers.delete' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'suppliers.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'suppliers.previous' | transloco }}
+      </button>
+      <span>{{
+        'suppliers.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'suppliers.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'suppliers.back' | transloco }}</a>
+</p>

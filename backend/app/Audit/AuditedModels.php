@@ -8,6 +8,7 @@ use App\Models\DailyRate;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -29,5 +30,6 @@ final class AuditedModels
         'product' => Product::class,
         'packaging' => Packaging::class,
         'barcode' => Barcode::class,
+        'supplier' => Supplier::class,
     ];
 }
