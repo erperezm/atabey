@@ -57,7 +57,10 @@ class ProductSearchTest extends TestCase
     {
         $response = $this->getJson("/api/projects/{$this->project->id}/products?".http_build_query($query))->assertOk();
 
-        return array_column($response->json('data'), 'code');
+        /** @var list<array{code: string}> $rows */
+        $rows = $response->json('data');
+
+        return array_values(array_column($rows, 'code'));
     }
 
     private function stock(): void

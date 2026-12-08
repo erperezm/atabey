@@ -35,7 +35,7 @@ test.describe('products', () => {
       route.fulfill({ json: [category] }),
     );
     await page.route('**/api/projects/4/units', (route) => route.fulfill({ json: [unit] }));
-    await page.route('**/api/projects/4/products', async (route) => {
+    await page.route(/\/api\/projects\/4\/products(\?.*)?$/, async (route) => {
       if (route.request().method() === 'POST') {
         const sent = route.request().postDataJSON() as Record<string, unknown>;
         const created = {
