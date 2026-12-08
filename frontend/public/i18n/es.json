@@ -194,7 +194,8 @@
     "settings": "Ajustes",
     "exchangeRates": "Tasa del dólar",
     "auditLog": "Bitácora",
-    "categories": "Categorías"
+    "categories": "Categorías",
+    "units": "Unidades de medida"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -335,6 +336,25 @@
     "cancel": "Cancelar",
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las categorías.",
+    "back": "Volver al proyecto"
+  },
+  "units": {
+    "title": "Unidades de medida",
+    "hint": "Funda, litro, kg, galón… Los productos las usan para registrar cantidades.",
+    "name": "Nombre",
+    "symbol": "Símbolo",
+    "add": "Agregar unidad",
+    "empty": "Todavía no hay unidades.",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "editOf": "Editar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar las unidades.",
     "back": "Volver al proyecto"
   }
 }

@@ -194,7 +194,8 @@
     "settings": "Settings",
     "exchangeRates": "USD rate",
     "auditLog": "Audit log",
-    "categories": "Categories"
+    "categories": "Categories",
+    "units": "Units of measure"
   },
   "members": {
     "title": "Project members",
@@ -335,6 +336,25 @@
     "cancel": "Cancel",
     "error": "The change could not be saved.",
     "loadError": "The categories could not be loaded.",
+    "back": "Back to the project"
+  },
+  "units": {
+    "title": "Units of measure",
+    "hint": "Bag, liter, kg, gallon… Products use them to record quantities.",
+    "name": "Name",
+    "symbol": "Symbol",
+    "add": "Add unit",
+    "empty": "There are no units yet.",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOf": "Edit {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The units could not be loaded.",
     "back": "Back to the project"
   }
 }

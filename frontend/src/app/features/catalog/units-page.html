@@ -1,0 +1,106 @@
+<h1>{{ 'units.title' | transloco }}</h1>
+<p class="hint">{{ 'units.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form *appCan="'units.create'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-name">{{ 'units.name' | transloco }}</label>
+  <input pInputText id="new-name" formControlName="name" maxlength="60" autocomplete="off" />
+  <label for="new-symbol">{{ 'units.symbol' | transloco }}</label>
+  <input pInputText id="new-symbol" formControlName="symbol" maxlength="12" autocomplete="off" />
+  <p-button
+    type="submit"
+    [label]="'units.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'units.loadError' | transloco }}</p>
+} @else if (units(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'units.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'units.name' | transloco }}</th>
+          <th scope="col">{{ 'units.symbol' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'units.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (unit of list; track unit.id) {
+          <tr>
+            @if (editing() === unit.id) {
+              <td colspan="2">
+                <form [formGroup]="renameForm" (ngSubmit)="save(unit)" novalidate>
+                  <input
+                    pInputText
+                    formControlName="name"
+                    maxlength="60"
+                    autocomplete="off"
+                    [attr.aria-label]="'units.name' | transloco"
+                  />
+                  <input
+                    pInputText
+                    formControlName="symbol"
+                    maxlength="12"
+                    autocomplete="off"
+                    [attr.aria-label]="'units.symbol' | transloco"
+                  />
+                  <button type="submit" [disabled]="busy()">
+                    {{ 'units.save' | transloco }}
+                  </button>
+                  <button type="button" (click)="editing.set(null)">
+                    {{ 'units.cancel' | transloco }}
+                  </button>
+                </form>
+              </td>
+              <td></td>
+            } @else {
+              <th scope="row">{{ unit.name }}</th>
+              <td>{{ unit.symbol }}</td>
+              <td class="actions">
+                @if (deleting() === unit.id) {
+                  <button type="button" [disabled]="busy()" (click)="remove(unit)">
+                    {{ 'units.confirmDelete' | transloco }}
+                  </button>
+                  <button type="button" (click)="deleting.set(null)">
+                    {{ 'units.cancel' | transloco }}
+                  </button>
+                } @else {
+                  <button
+                    *appCan="'units.update'"
+                    type="button"
+                    [attr.aria-label]="'units.editOf' | transloco: { name: unit.name }"
+                    (click)="startEdit(unit)"
+                  >
+                    {{ 'units.edit' | transloco }}
+                  </button>
+                  <button
+                    *appCan="'units.delete'"
+                    type="button"
+                    [attr.aria-label]="'units.deleteOf' | transloco: { name: unit.name }"
+                    (click)="deleting.set(unit.id)"
+                  >
+                    {{ 'units.delete' | transloco }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'units.back' | transloco }}</a>
+</p>

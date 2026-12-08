@@ -5,6 +5,7 @@ namespace App\Audit;
 use App\Models\Category;
 use App\Models\DailyRate;
 use App\Models\Project;
+use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,5 +22,6 @@ final class AuditedModels
         'user' => User::class,
         'daily_rate' => DailyRate::class,
         'category' => Category::class,
+        'unit' => Unit::class,
     ];
 }
