@@ -17,6 +17,8 @@ export interface Shrinkage {
   reason: { id: number; name: string };
   quantity: string;
   note: string | null;
+  /** Set when the write-off was voided (ATB-9.1): the goods are back in the stock. */
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
   created_by: string | null;
   /** Only present when the user may see costs. */
   unit_cost?: string;
@@ -47,5 +49,12 @@ export class ShrinkageApi {
 
   create(projectId: number, input: ShrinkageInput): Observable<Shrinkage> {
     return this.api.post<Shrinkage>(`projects/${projectId}/stock/shrinkages`, input);
+  }
+
+  /** Voids a write-off with a reason: the goods go back where they were taken from. */
+  void(projectId: number, id: number, reason: string): Observable<Shrinkage> {
+    return this.api.post<Shrinkage>(`projects/${projectId}/stock/shrinkages/${id}/void`, {
+      reason,
+    });
   }
 }

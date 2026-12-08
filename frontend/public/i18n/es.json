@@ -879,7 +879,8 @@
         "transfer_in": "Traslado entrante",
         "transfer_out": "Traslado saliente",
         "shrinkage": "Merma",
-        "adjustment": "Ajuste"
+        "adjustment": "Ajuste",
+        "reversal": "Reversión"
       }
     },
     "kardexLink": "Kardex",
@@ -1042,7 +1043,15 @@
     "next": "Siguiente",
     "pageOf": "Página {{ page }} de {{ pages }}",
     "manageReasons": "Motivos",
-    "back": "Volver al stock"
+    "back": "Volver al stock",
+    "actions": "Acciones",
+    "void": "Anular",
+    "voidReason": "Motivo de la anulación",
+    "voidReasonRequired": "Di por qué la anulas (al menos 3 caracteres).",
+    "voidConfirm": "Anular merma",
+    "voidCancel": "Cancelar",
+    "voided": "Merma anulada. Los productos volvieron al stock.",
+    "voidedBy": "Anulada: {{ reason }}"
   },
   "shrinkageReasons": {
     "title": "Motivos de merma",

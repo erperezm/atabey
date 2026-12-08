@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Shrinkage\ShrinkageRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Batch;
 use App\Models\Location;
 use App\Models\Project;
@@ -31,7 +32,7 @@ class ShrinkageController extends Controller
     {
         /** @var LengthAwarePaginator<int, Shrinkage> $page */
         $page = Shrinkage::query()
-            ->with(['batch.product', 'location.warehouse', 'reason', 'creator'])
+            ->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])
             ->when($request->filled('reason_id'), fn ($q) => $q->where('shrinkage_reason_id', $request->integer('reason_id')))
             ->when($request->filled('batch_id'), fn ($q) => $q->where('batch_id', $request->integer('batch_id')))
             ->orderByDesc('id')
@@ -78,9 +79,28 @@ class ShrinkageController extends Controller
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         }
 
-        $shrinkage = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator'])->findOrFail($shrinkage->id);
+        $shrinkage = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])->findOrFail($shrinkage->id);
 
         return response()->json($this->present($shrinkage, $request->user()?->can('cost.view') === true), 201);
+    }
+
+    /** Voids a write-off with a reason (ATB-9.1): the goods come back to where they were taken from. */
+    public function void(VoidRequest $request, Project $project, Shrinkage $shrinkage): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($shrinkage, $userId, $reason): void {
+            $locked = Shrinkage::query()->whereKey($shrinkage->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->isVoided(), 409, __('shrinkage.already_voided'));
+
+            $this->ledger->move($locked->batch, $locked->location, MovementType::Reversal, $locked->quantity, $locked, $userId, $reason);
+            $locked->markVoided($userId, $reason);
+        });
+
+        $fresh = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])->findOrFail($shrinkage->id);
+
+        return response()->json($this->present($fresh, $request->user()?->can('cost.view') === true));
     }
 
     /**
@@ -99,6 +119,7 @@ class ShrinkageController extends Controller
             'reason' => ['id' => $s->reason->id, 'name' => $s->reason->name],
             'quantity' => $s->quantity,
             'note' => $s->note,
+            'voided' => $s->voidSummary(),
             'created_by' => $s->creator?->name,
             'created_at' => $s->created_at?->toIso8601String(),
         ];

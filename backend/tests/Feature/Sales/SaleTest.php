@@ -393,9 +393,53 @@ class SaleTest extends TestCase
         $this->assertTrue(app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()->where('log_name', 'sales')->exists()));
     }
 
+    public function test_voiding_a_sale_puts_every_batch_back_and_keeps_the_invoice(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale(['quantity' => '8']))->assertCreated()->json('id');
+        $this->assertSame('0.000', $this->balance($this->early));
+
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Wrong customer'])
+            ->assertOk()
+            ->assertJsonPath('voided.reason', 'Wrong customer')
+            ->assertJsonPath('voided.by', fn ($by) => $by !== null)
+            ->assertJsonPath('total', '944.00');
+
+        $this->assertSame('5.000', $this->balance($this->early));
+        $this->assertSame('20.000', $this->balance($this->late));
+        $types = app(CurrentProject::class)->runAs($this->project, fn () => StockMovement::query()->where('type', 'reversal')->pluck('quantity')->all());
+        $this->assertEqualsCanonicalizing(['5.000', '3.000'], $types);
+        $this->getJson($this->url('/sales'))->assertOk()->assertJsonPath('data.0.voided.reason', 'Wrong customer');
+        // The number is not given out again.
+        $this->postJson($this->url(), $this->sale())->assertCreated()->assertJsonPath('number', 2);
+    }
+
+    public function test_a_sale_is_voided_once_and_only_with_a_reason_by_someone_who_may(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+
+        $this->postJson($this->url("/sales/{$id}/void"), [])->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'ab'])->assertJsonValidationErrors('reason');
+        $this->as(ProjectRole::Viewer)->postJson($this->url("/sales/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
+        $this->as(ProjectRole::Operator)->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Again'])->assertStatus(409);
+
+        $this->assertSame('5.000', $this->balance($this->early));
+    }
+
+    public function test_voiding_is_written_to_the_audit_log(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+
+        $entry = app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()
+            ->where('log_name', 'sales')->where('event', 'updated')->latest('id')->firstOrFail());
+        $this->assertSame('Mistake', $entry->attribute_changes['attributes']['void_reason'] ?? null);
+    }
+
     public function test_it_is_isolated_by_project(): void
     {
         $this->assertProjectIsolated('GET', '/api/projects/{project}/sales');
         $this->assertProjectIsolated('POST', '/api/projects/{project}/sales', $this->sale());
+        $this->assertProjectIsolated('POST', '/api/projects/{project}/sales/1/void', ['reason' => 'Mistake']);
     }
 }

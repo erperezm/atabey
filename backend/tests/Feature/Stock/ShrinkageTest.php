@@ -178,4 +178,18 @@ class ShrinkageTest extends TestCase
         $this->postJson($this->url(), $this->data(['batch_id' => $foreignBatch->id]))->assertJsonValidationErrors('batch_id');
         $this->postJson($this->url(), $this->data(['shrinkage_reason_id' => $foreignReason->id]))->assertJsonValidationErrors('shrinkage_reason_id');
     }
+
+    public function test_voiding_a_write_off_puts_the_goods_back_once(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->assertCreated()->json('id');
+        $this->assertSame('46.500', app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($this->batch, $this->general)));
+
+        $this->postJson($this->url("/stock/shrinkages/{$id}/void"), [])->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/stock/shrinkages/{$id}/void"), ['reason' => 'Counted wrong'])
+            ->assertOk()->assertJsonPath('voided.reason', 'Counted wrong');
+        $this->postJson($this->url("/stock/shrinkages/{$id}/void"), ['reason' => 'Again'])->assertStatus(409);
+
+        $this->assertSame('50.000', app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($this->batch, $this->general)));
+        $this->as(ProjectRole::Viewer)->postJson($this->url("/stock/shrinkages/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
+    }
 }

@@ -879,7 +879,8 @@
         "transfer_in": "Transfer in",
         "transfer_out": "Transfer out",
         "shrinkage": "Shrinkage",
-        "adjustment": "Adjustment"
+        "adjustment": "Adjustment",
+        "reversal": "Reversal"
       }
     },
     "kardexLink": "Kardex",
@@ -1042,7 +1043,15 @@
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }}",
     "manageReasons": "Reasons",
-    "back": "Back to stock"
+    "back": "Back to stock",
+    "actions": "Actions",
+    "void": "Void",
+    "voidReason": "Reason for voiding",
+    "voidReasonRequired": "Say why you void it (at least 3 characters).",
+    "voidConfirm": "Void write-off",
+    "voidCancel": "Cancel",
+    "voided": "Write-off voided. The goods are back in the stock.",
+    "voidedBy": "Voided: {{ reason }}"
   },
   "shrinkageReasons": {
     "title": "Shrinkage reasons",

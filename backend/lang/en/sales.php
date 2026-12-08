@@ -12,4 +12,5 @@ return [
     'customer_required' => 'A sale on credit needs a customer.',
     'customer_inactive' => 'That customer is not active.',
     'warehouse_inactive' => 'That warehouse is not active.',
+    'already_voided' => 'This sale was already voided.',
 ];

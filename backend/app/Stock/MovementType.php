@@ -11,4 +11,6 @@ enum MovementType: string
     case TransferOut = 'transfer_out';
     case Shrinkage = 'shrinkage';
     case Adjustment = 'adjustment';
+    /** Puts back what a voided document had taken out (ATB-9.1). */
+    case Reversal = 'reversal';
 }

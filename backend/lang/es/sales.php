@@ -12,4 +12,5 @@ return [
     'customer_required' => 'Una venta a crédito necesita un cliente.',
     'customer_inactive' => 'Ese cliente no está activo.',
     'warehouse_inactive' => 'Ese almacén no está activo.',
+    'already_voided' => 'Esta venta ya fue anulada.',
 ];
