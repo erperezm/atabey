@@ -117,6 +117,12 @@ export const routes: Routes = [
       import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
   },
   {
+    // Locations of the warehouse (ATB-7.1). Members read; the project admin defines them.
+    path: 'projects/:id/locations',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/warehouse/locations-page').then((m) => m.LocationsPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

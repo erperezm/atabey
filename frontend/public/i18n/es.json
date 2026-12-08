@@ -198,7 +198,8 @@
     "units": "Unidades de medida",
     "products": "Productos",
     "suppliers": "Suplidores",
-    "customers": "Clientes"
+    "customers": "Clientes",
+    "locations": "Localizaciones del almacén"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -569,5 +570,28 @@
     "back": "Volver al proyecto",
     "internal": "Uso interno",
     "internalHint": "Este es el cliente del propio proyecto para lo que el negocio consume por sí mismo. Puedes cambiarle el nombre, pero no se puede eliminar ni desactivar."
+  },
+  "locations": {
+    "title": "Localizaciones del almacén",
+    "hint": "Anaqueles, pasillos, un anexo… Cada lote se guarda en una de ellas, así sabes dónde encontrarlo.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "add": "Agregar localización",
+    "status": "Estado",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "activeLabel": "Activa (puede recibir existencias)",
+    "general": "Localización principal",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "editOf": "Editar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar las localizaciones.",
+    "back": "Volver al proyecto"
   }
 }

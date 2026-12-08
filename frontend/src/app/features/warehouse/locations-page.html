@@ -1,0 +1,123 @@
+<h1>{{ 'locations.title' | transloco }}</h1>
+<p class="hint">{{ 'locations.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form *appCan="'locations.manage'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-name">{{ 'locations.name' | transloco }}</label>
+  <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
+  <label for="new-description">{{ 'locations.description' | transloco }}</label>
+  <input
+    pInputText
+    id="new-description"
+    formControlName="description"
+    maxlength="255"
+    autocomplete="off"
+  />
+  <p-button
+    type="submit"
+    [label]="'locations.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'locations.loadError' | transloco }}</p>
+} @else if (locations(); as list) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'locations.name' | transloco }}</th>
+        <th scope="col">{{ 'locations.description' | transloco }}</th>
+        <th scope="col">{{ 'locations.status' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'locations.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (location of list; track location.id) {
+        <tr [class.inactive]="!location.active">
+          @if (editing() === location.id) {
+            <td colspan="3">
+              <form [formGroup]="editForm" (ngSubmit)="save(location)" novalidate>
+                <input
+                  pInputText
+                  formControlName="name"
+                  maxlength="80"
+                  autocomplete="off"
+                  [attr.aria-label]="'locations.name' | transloco"
+                />
+                <input
+                  pInputText
+                  formControlName="description"
+                  maxlength="255"
+                  autocomplete="off"
+                  [attr.aria-label]="'locations.description' | transloco"
+                />
+                @if (!location.is_default) {
+                  <label class="check">
+                    <input type="checkbox" formControlName="active" />
+                    {{ 'locations.activeLabel' | transloco }}
+                  </label>
+                }
+                <button type="submit" [disabled]="busy()">
+                  {{ 'locations.save' | transloco }}
+                </button>
+                <button type="button" (click)="editing.set(null)">
+                  {{ 'locations.cancel' | transloco }}
+                </button>
+              </form>
+            </td>
+            <td></td>
+          } @else {
+            <th scope="row">
+              {{ location.name }}
+              @if (location.is_default) {
+                <span class="badge">{{ 'locations.general' | transloco }}</span>
+              }
+            </th>
+            <td>{{ location.description || '—' }}</td>
+            <td>{{ (location.active ? 'locations.active' : 'locations.inactive') | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === location.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(location)">
+                  {{ 'locations.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'locations.cancel' | transloco }}
+                </button>
+              } @else {
+                <button
+                  *appCan="'locations.manage'"
+                  type="button"
+                  [attr.aria-label]="'locations.editOf' | transloco: { name: location.name }"
+                  (click)="startEdit(location)"
+                >
+                  {{ 'locations.edit' | transloco }}
+                </button>
+                @if (!location.is_default) {
+                  <button
+                    *appCan="'locations.manage'"
+                    type="button"
+                    [attr.aria-label]="'locations.deleteOf' | transloco: { name: location.name }"
+                    (click)="deleting.set(location.id)"
+                  >
+                    {{ 'locations.delete' | transloco }}
+                  </button>
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'locations.back' | transloco }}</a>
+</p>
