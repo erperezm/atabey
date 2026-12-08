@@ -1,0 +1,140 @@
+<h1>{{ 'accounts.title' | transloco }}</h1>
+<p class="hint">{{ 'accounts.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <div>
+    <label for="new-code">{{ 'accounts.code' | transloco }}</label>
+    <input pInputText id="new-code" formControlName="code" maxlength="10" autocomplete="off" />
+  </div>
+  <div>
+    <label for="new-name">{{ 'accounts.name' | transloco }}</label>
+    <input pInputText id="new-name" formControlName="name" maxlength="120" autocomplete="off" />
+  </div>
+  <div>
+    <label for="new-name-en">{{ 'accounts.nameEn' | transloco }}</label>
+    <input
+      pInputText
+      id="new-name-en"
+      formControlName="name_en"
+      maxlength="120"
+      autocomplete="off"
+    />
+  </div>
+  <div>
+    <label for="new-parent">{{ 'accounts.parent' | transloco }}</label>
+    <select id="new-parent" formControlName="parent_id">
+      <option value="">{{ 'accounts.noParent' | transloco }}</option>
+      @for (account of accounts() ?? []; track account.id) {
+        <option [value]="account.id">{{ account.code }} {{ label(account) }}</option>
+      }
+    </select>
+  </div>
+  <p-button
+    type="submit"
+    [label]="'accounts.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'accounts.loadError' | transloco }}</p>
+} @else if (accounts(); as list) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'accounts.code' | transloco }}</th>
+        <th scope="col">{{ 'accounts.name' | transloco }}</th>
+        <th scope="col">{{ 'accounts.type' | transloco }}</th>
+        <th scope="col">{{ 'accounts.status' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'accounts.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (account of list; track account.id) {
+        <tr [class.off]="!account.active">
+          <th scope="row">{{ account.code }}</th>
+          @if (editing() === account.id) {
+            <td colspan="3">
+              <form [formGroup]="editForm" (ngSubmit)="save(account)" novalidate>
+                <input
+                  pInputText
+                  formControlName="name"
+                  maxlength="120"
+                  autocomplete="off"
+                  [attr.aria-label]="'accounts.name' | transloco"
+                />
+                <input
+                  pInputText
+                  formControlName="name_en"
+                  maxlength="120"
+                  autocomplete="off"
+                  [attr.aria-label]="'accounts.nameEn' | transloco"
+                />
+                <button type="submit" [disabled]="busy()">{{ 'accounts.save' | transloco }}</button>
+                <button type="button" (click)="editing.set(null)">
+                  {{ 'accounts.cancel' | transloco }}
+                </button>
+              </form>
+            </td>
+            <td></td>
+          } @else {
+            <td [style.padding-inline-start.rem]="0.5 + depth(account) * 1.25">
+              {{ label(account) }}
+            </td>
+            <td>{{ 'accounts.types.' + account.type | transloco }}</td>
+            <td>{{ (account.active ? 'accounts.active' : 'accounts.inactive') | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === account.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(account)">
+                  {{ 'accounts.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'accounts.cancel' | transloco }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  [attr.aria-label]="'accounts.editOf' | transloco: { name: label(account) }"
+                  (click)="startEdit(account)"
+                >
+                  {{ 'accounts.edit' | transloco }}
+                </button>
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="
+                    (account.active ? 'accounts.switchOffOf' : 'accounts.switchOnOf')
+                      | transloco: { name: label(account) }
+                  "
+                  (click)="toggle(account)"
+                >
+                  {{ (account.active ? 'accounts.switchOff' : 'accounts.switchOn') | transloco }}
+                </button>
+                @if (!account.is_system) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'accounts.deleteOf' | transloco: { name: label(account) }"
+                    (click)="deleting.set(account.id)"
+                  >
+                    {{ 'accounts.delete' | transloco }}
+                  </button>
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'accounts.back' | transloco }}</a>
+</p>

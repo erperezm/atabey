@@ -2,6 +2,7 @@
 
 namespace App\Audit;
 
+use App\Models\Account;
 use App\Models\Barcode;
 use App\Models\Batch;
 use App\Models\Category;
@@ -58,6 +59,7 @@ final class AuditedModels
         'customer_payment_allocation' => CustomerPaymentAllocation::class,
         'batch' => Batch::class,
         'warehouse' => Warehouse::class,
+        'account' => Account::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,

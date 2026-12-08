@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Accounting\DefaultChart;
 use App\Audit\Audited;
 use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
@@ -57,6 +58,8 @@ class Project extends Model
             app(DefaultExpenseCategories::class)->ensureFor($project);
             // ...and the usual reasons for losing goods (ATB-7.4).
             app(DefaultShrinkageReasons::class)->ensureFor($project);
+            // ...and the chart of accounts of its books (ATB-16.1).
+            app(DefaultChart::class)->ensureFor($project);
         });
     }
 

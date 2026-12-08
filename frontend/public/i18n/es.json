@@ -214,7 +214,8 @@
     "purchaseProfitability": "Rentabilidad por compra",
     "inventoryValuation": "Valoración del inventario",
     "newSale": "Nueva venta",
-    "sales": "Ventas"
+    "sales": "Ventas",
+    "accounts": "Catálogo de cuentas"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1501,6 +1502,43 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} ventas)",
+    "back": "Volver al proyecto"
+  },
+  "accounts": {
+    "title": "Catálogo de cuentas",
+    "hint": "Las cuentas de la contabilidad de este proyecto, numeradas como esperan los contadores: 1 activos, 2 pasivos, 3 patrimonio, 4 ingresos, 5 costos, 6 gastos. Revísalas con tu contador. Las cuentas estándar se pueden renombrar o desactivar, nunca eliminar.",
+    "code": "Código",
+    "name": "Nombre (español)",
+    "nameEn": "Etiqueta en inglés",
+    "parent": "Subcuenta de",
+    "noParent": "Ninguna (cuenta principal)",
+    "type": "Tipo",
+    "status": "Estado",
+    "types": {
+      "asset": "Activo",
+      "liability": "Pasivo",
+      "equity": "Patrimonio",
+      "income": "Ingreso",
+      "cost": "Costo",
+      "expense": "Gasto"
+    },
+    "active": "Activa",
+    "inactive": "Desactivada",
+    "add": "Agregar cuenta",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "editOf": "Editar {{ name }}",
+    "switchOff": "Desactivar",
+    "switchOn": "Activar",
+    "switchOffOf": "Desactivar {{ name }}",
+    "switchOnOf": "Activar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudo cargar el catálogo de cuentas.",
     "back": "Volver al proyecto"
   }
 }

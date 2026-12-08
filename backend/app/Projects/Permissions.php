@@ -49,6 +49,8 @@ final class Permissions
         'stock.count' => ProjectRole::Admin,       // count the stock and adjust the differences (ATB-7.6)
         'warehouses.manage' => ProjectRole::Admin, // define the warehouses of the project (ATB-7.1)
         'locations.manage' => ProjectRole::Admin,  // define where in the warehouse batches are kept (ATB-7.1)
+        'accounts.view' => ProjectRole::Admin,     // read the chart of accounts and the books (ATB-16.1)
+        'accounts.manage' => ProjectRole::Admin,   // add, rename and switch off accounts (ATB-16.1)
     ];
 
     /**
