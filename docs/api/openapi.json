@@ -92,7 +92,8 @@
                 "stock_transfer",
                 "shrinkage_reason",
                 "shrinkage",
-                "stock_count"
+                "stock_count",
+                "stock_count_line"
               ]
             }
           },
