@@ -175,13 +175,26 @@
               [id]="'quantity-' + i"
               type="number"
               step="0.001"
-              min="0.001"
+              min="0"
               inputmode="decimal"
               formControlName="quantity"
             />
             @if (errors()['lines.' + i + '.quantity']; as message) {
               <span class="error" role="alert">{{ message }}</span>
             }
+          </div>
+
+          <div class="field">
+            <label [for]="'expected-' + i">{{ 'purchases.expected' | transloco }}</label>
+            <input
+              pInputText
+              [id]="'expected-' + i"
+              type="number"
+              step="0.001"
+              min="0"
+              inputmode="decimal"
+              formControlName="expected_quantity"
+            />
           </div>
 
           <div class="field">
@@ -448,6 +461,9 @@
         />
       }
       @if (purchaseId !== null && !readOnly()) {
+        <a [routerLink]="[...listLink, purchaseId, 'receive']">{{
+          'purchases.receiveWithScanner' | transloco
+        }}</a>
         <p-button
           type="button"
           severity="secondary"

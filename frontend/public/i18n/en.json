@@ -858,6 +858,31 @@
     "confirmed": "The purchase was confirmed and the goods are in inventory.",
     "saveFirst": "Save your changes before confirming.",
     "suggestedPrice": "Suggested price per unit",
-    "expectedMargin": "margin"
+    "expectedMargin": "margin",
+    "expected": "Expected (invoice)",
+    "receiveWithScanner": "Receive with a scanner",
+    "receive": {
+      "title": "Receive goods",
+      "scan": "Scan a barcode",
+      "scanPlaceholder": "Scan or type a code and press Enter",
+      "scanError": "The code could not be read. Try again.",
+      "unknown": "Unknown barcode",
+      "unknownHint": "Nothing has the code {{code}}. Link it to a product and packaging; what you counted is kept.",
+      "link": "Link and count",
+      "linkError": "The code could not be linked.",
+      "newProduct": "Create a new product",
+      "lastScan": "Last scan",
+      "saving": "Saving…",
+      "saved": "Saved on the draft.",
+      "differences": "{{n}} line(s) differ from the invoice. Check them before confirming.",
+      "table": "Goods received",
+      "received": "Received",
+      "receivedOf": "Received of {{name}}",
+      "batchOf": "Batch of {{name}}",
+      "expiryOf": "Expiry of {{name}}",
+      "difference": "Difference: {{n}}",
+      "empty": "Nothing counted yet. Scan the first box.",
+      "backToDraft": "Back to the draft"
+    }
   }
 }

@@ -1,0 +1,222 @@
+<h1>{{ 'purchases.receive.title' | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'purchases.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  @if (purchase(); as current) {
+    <p class="hint">
+      {{ current.supplier.name }}
+      @if (current.supplier_invoice) {
+        · {{ current.supplier_invoice }}
+      }
+    </p>
+  }
+
+  @if (readOnly()) {
+    <p class="hint">{{ 'purchases.readOnly' | transloco }}</p>
+  } @else {
+    <form class="scan" (submit)="$event.preventDefault(); scan(scanInput)">
+      <label for="scan">{{ 'purchases.receive.scan' | transloco }}</label>
+      <input
+        #scanInput
+        pInputText
+        id="scan"
+        autocomplete="off"
+        inputmode="none"
+        [placeholder]="'purchases.receive.scanPlaceholder' | transloco"
+      />
+    </form>
+
+    @if (message(); as text) {
+      <p class="hint">{{ text }}</p>
+    }
+
+    @if (unknown(); as code) {
+      <section
+        class="unknown"
+        role="group"
+        [attr.aria-label]="'purchases.receive.unknown' | transloco"
+      >
+        <h2>{{ 'purchases.receive.unknown' | transloco }}</h2>
+        <p>{{ 'purchases.receive.unknownHint' | transloco: { code } }}</p>
+        <div class="field">
+          <label for="link-product">{{ 'purchases.product' | transloco }}</label>
+          <select
+            id="link-product"
+            [ngModel]="linkProduct()"
+            (ngModelChange)="productPicked($event)"
+          >
+            <option [ngValue]="null">{{ 'purchases.choose' | transloco }}</option>
+            @for (product of products(); track product.id) {
+              <option [ngValue]="product.id">{{ product.code }} · {{ product.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="link-packaging">{{ 'purchases.packaging' | transloco }}</label>
+          <select
+            id="link-packaging"
+            [ngModel]="linkPackaging()"
+            (ngModelChange)="linkPackaging.set($event)"
+          >
+            <option [ngValue]="null">{{ 'purchases.baseUnit' | transloco }}</option>
+            @for (packaging of linkPackagings(); track packaging.id) {
+              <option [ngValue]="packaging.id">
+                {{ packaging.name }} (×{{ packaging.factor }})
+              </option>
+            }
+          </select>
+        </div>
+        <div class="buttons">
+          <p-button
+            type="button"
+            [label]="'purchases.receive.link' | transloco"
+            [disabled]="linkProduct() === null"
+            (onClick)="link()"
+          />
+          <button type="button" (click)="cancelLink()">{{ 'purchases.cancel' | transloco }}</button>
+          <a [routerLink]="newProductLink" target="_blank" rel="noopener">{{
+            'purchases.receive.newProduct' | transloco
+          }}</a>
+        </div>
+      </section>
+    }
+
+    @if (last(); as row) {
+      <p class="last">
+        <label for="last-quantity">
+          {{ 'purchases.receive.lastScan' | transloco }}:
+          <strong>{{ row.product.code }} · {{ row.product.name }}</strong>
+          ({{ row.packaging?.name ?? ('purchases.baseUnit' | transloco) }})
+        </label>
+        <input
+          pInputText
+          id="last-quantity"
+          type="number"
+          step="0.001"
+          min="0"
+          inputmode="decimal"
+          [(ngModel)]="row.quantity"
+          (change)="edited()"
+        />
+      </p>
+    }
+  }
+
+  <p class="status" role="status">
+    @if (saving()) {
+      {{ 'purchases.receive.saving' | transloco }}
+    } @else if (savedAt()) {
+      {{ 'purchases.receive.saved' | transloco }}
+    }
+  </p>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (differences() > 0) {
+    <p class="warn" role="alert">
+      {{ 'purchases.receive.differences' | transloco: { n: differences() } }}
+    </p>
+  }
+
+  <table>
+    <caption class="visually-hidden">
+      {{
+        'purchases.receive.table' | transloco
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'purchases.product' | transloco }}</th>
+        <th scope="col">{{ 'purchases.packaging' | transloco }}</th>
+        <th scope="col">{{ 'purchases.expected' | transloco }}</th>
+        <th scope="col">{{ 'purchases.receive.received' | transloco }}</th>
+        <th scope="col">{{ 'purchases.batchNumber' | transloco }}</th>
+        <th scope="col">{{ 'purchases.expiry' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'purchases.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row; let i = $index) {
+        <tr [class.differs]="differs(row)">
+          <td>{{ row.product.code }} · {{ row.product.name }}</td>
+          <td>{{ row.packaging?.name ?? ('purchases.baseUnit' | transloco) }}</td>
+          <td>{{ row.expected ?? '—' }}</td>
+          <td>
+            <input
+              pInputText
+              type="number"
+              step="0.001"
+              min="0"
+              inputmode="decimal"
+              [attr.aria-label]="
+                'purchases.receive.receivedOf' | transloco: { name: row.product.name }
+              "
+              [(ngModel)]="row.quantity"
+              [disabled]="readOnly()"
+              (change)="edited()"
+            />
+            @if (differs(row)) {
+              <span class="diff">
+                {{
+                  'purchases.receive.difference'
+                    | transloco: { n: row.quantity - (row.expected ?? 0) }
+                }}
+              </span>
+            }
+          </td>
+          <td>
+            <input
+              pInputText
+              maxlength="60"
+              [attr.aria-label]="
+                'purchases.receive.batchOf' | transloco: { name: row.product.name }
+              "
+              [(ngModel)]="row.batch"
+              [disabled]="readOnly()"
+              (change)="edited()"
+            />
+          </td>
+          <td>
+            <input
+              pInputText
+              type="date"
+              [attr.aria-label]="
+                'purchases.receive.expiryOf' | transloco: { name: row.product.name }
+              "
+              [required]="row.tracksExpiry"
+              [(ngModel)]="row.expiry"
+              [disabled]="readOnly()"
+              (change)="edited()"
+            />
+            @if (row.tracksExpiry && !row.expiry) {
+              <span class="diff">{{ 'purchases.required' | transloco }}</span>
+            }
+          </td>
+          <td>
+            @if (!readOnly()) {
+              <button
+                type="button"
+                [attr.aria-label]="'purchases.removeLine' | transloco: { n: i + 1 }"
+                (click)="remove(row)"
+              >
+                {{ 'purchases.remove' | transloco }}
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7">{{ 'purchases.receive.empty' | transloco }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p>
+    <a [routerLink]="formLink">{{ 'purchases.receive.backToDraft' | transloco }}</a>
+  </p>
+}

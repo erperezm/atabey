@@ -148,6 +148,13 @@ export const routes: Routes = [
       import('./features/purchases/purchase-form-page').then((m) => m.PurchaseFormPage),
   },
   {
+    // Receiving a draft by scanning (ATB-5.6); listed before the plain id.
+    path: 'projects/:id/purchases/:purchaseId/receive',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/purchases/purchase-receive-page').then((m) => m.PurchaseReceivePage),
+  },
+  {
     path: 'projects/:id/purchases/:purchaseId',
     canActivate: [authGuard],
     loadComponent: () =>

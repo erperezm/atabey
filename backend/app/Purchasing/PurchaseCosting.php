@@ -42,24 +42,29 @@ final class PurchaseCosting
             ProrationMethod::Weight => $row['base']->multipliedBy($row['line']->product->weight_per_unit ?? '0'),
             ProrationMethod::Manual => BigDecimal::of($row['line']->proration_percent ?? '0'),
         }, $rows);
-        $parts = CostProrater::split((string) $expenses, $weights);
-
         $sum = BigDecimal::zero();
         foreach ($weights as $weight) {
             $sum = $sum->plus($weight);
         }
+        // Nothing received yet (every quantity is zero): there is nothing to share the expenses by.
+        $parts = $sum->isPositive()
+            ? CostProrater::split((string) $expenses, $weights)
+            : array_map(fn () => '0.00', $weights);
 
         $result = [];
         foreach ($rows as $i => $row) {
             $allocated = BigDecimal::of($parts[$i]);
+            // What one base unit costs before the expenses: the cost of a package over its factor.
+            $original = BigDecimal::of($row['line']->unit_cost)->multipliedBy($rate)->dividedBy($row['line']->packaging->factor ?? '1', 8, RoundingMode::HalfUp);
             $result[] = [
                 'line_id' => $row['line']->id,
                 'base_quantity' => (string) $row['base']->toScale(Scale::QUANTITY, RoundingMode::HalfUp),
                 'share' => $sum->isPositive() ? (string) BigDecimal::of($weights[$i])->multipliedBy(100)->dividedBy($sum, 2, RoundingMode::HalfUp) : '0.00',
                 'line_cost' => (string) $row['cost'],
                 'allocated' => $parts[$i],
-                'original_unit_cost' => $this->perUnit($row['cost'], $row['base']),
-                'final_unit_cost' => $this->perUnit($row['cost']->plus($allocated), $row['base']),
+                'original_unit_cost' => (string) $original->toScale(Scale::UNIT, RoundingMode::HalfUp),
+                // With nothing received yet there is nothing to share, so the unit costs what it costs.
+                'final_unit_cost' => $row['base']->isPositive() ? $this->perUnit($row['cost']->plus($allocated), $row['base']) : (string) $original->toScale(Scale::UNIT, RoundingMode::HalfUp),
             ];
         }
 

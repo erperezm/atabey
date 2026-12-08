@@ -250,13 +250,15 @@ class PurchaseTest extends TestCase
     {
         $this->as(ProjectRole::Operator);
 
-        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['quantity' => '0', 'unit_cost' => '-1'])]]))
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['quantity' => '-1', 'unit_cost' => '-1'])]]))
             ->assertJsonValidationErrors(['lines.0.quantity', 'lines.0.unit_cost']);
         $this->postJson($this->url(), $this->data(['lines' => [$this->line(['quantity' => '1.0005'])]]))
             ->assertJsonValidationErrors('lines.0.quantity');
-        // The product tracks expiry, so a line without a date is refused.
-        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['expiry_date' => null])]]))
-            ->assertJsonValidationErrors('lines.0.expiry_date');
+        // A draft may lack the date while goods are still being received; confirming asks for it.
+        $this->setRate();
+        $id = $this->postJson($this->url(), $this->data(['lines' => [$this->line(['expiry_date' => null])]]))->assertCreated()->json('id');
+        $this->postJson($this->url("/{$id}/confirm"))->assertUnprocessable();
+        $this->assertSame(0, Batch::query()->count());
         $this->postJson($this->url(), $this->data(['lines' => [$this->line(), $this->line(['expiry_date' => 'soon'])]]))
             ->assertJsonValidationErrors('lines.1.expiry_date');
     }
@@ -673,6 +675,26 @@ class PurchaseTest extends TestCase
         $this->as(ProjectRole::Operator)->postJson($this->url("/{$id}/confirm"))->assertForbidden();
         $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/confirm"))->assertForbidden();
         $this->as(ProjectRole::Admin)->postJson($this->url("/{$id}/confirm"))->assertOk();
+    }
+
+    public function test_a_container_can_be_received_in_several_sessions(): void
+    {
+        $this->as(ProjectRole::Operator);
+        // The invoice says 20 boxes; nothing has been counted yet.
+        $id = $this->draft(['lines' => [$this->line(['quantity' => '0', 'expected_quantity' => '20'])], 'expenses' => [$this->cost()]]);
+
+        $this->getJson($this->url("/{$id}"))->assertJsonPath('lines.0.quantity', '0.000')->assertJsonPath('lines.0.expected_quantity', '20.000')
+            ->assertJsonPath('lines.0.allocated_dop', '0.00')->assertJsonPath('lines.0.final_unit_cost_dop', '15.0500');
+
+        // Nothing received, so it cannot be confirmed yet.
+        $this->postJson($this->url("/{$id}/confirm"))->assertUnprocessable();
+        $this->assertSame(0, Batch::query()->count());
+
+        $lineId = Purchase::query()->find($id)->lines->first()->id;
+        $this->putJson($this->url("/{$id}"), $this->data(['lines' => [$this->line(['id' => $lineId, 'quantity' => '18', 'expected_quantity' => '20'])]]))
+            ->assertOk()->assertJsonPath('lines.0.quantity', '18.000');
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk()->assertJsonPath('lines.0.expected_quantity', '20.000');
+        $this->assertSame('180.000', app(StockLedger::class)->balance(Batch::query()->firstOrFail(), $this->location));
     }
 
     public function test_every_endpoint_is_closed_to_outsiders(): void
