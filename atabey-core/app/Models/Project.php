@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
+use App\Parties\InternalCustomer;
 use App\Projects\PermissionSync;
 use App\Projects\ProfitMethod;
 use App\Projects\ProjectRole;
 use App\Projects\ProrationMethod;
+use App\Warehouse\DefaultLocation;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,7 +46,15 @@ class Project extends Model
     protected static function booted(): void
     {
         // A new project gets its three roles with their permissions (ATB-2.4).
-        static::created(fn (Project $project) => app(PermissionSync::class)->project($project));
+        static::created(function (Project $project): void {
+            app(PermissionSync::class)->project($project);
+            // ...and the customer for what the business consumes itself (ATB-4.3).
+            app(InternalCustomer::class)->ensureFor($project);
+            // ...and the general location where goods are kept (ATB-7.1).
+            app(DefaultLocation::class)->ensureFor($project);
+            // ...and the usual expense categories (ATB-5.8).
+            app(DefaultExpenseCategories::class)->ensureFor($project);
+        });
     }
 
     /**

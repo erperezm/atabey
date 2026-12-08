@@ -12,6 +12,7 @@ enum DocumentType: string
     case Purchase = 'purchase';
     case Invoice = 'invoice';
     case Payment = 'payment';
+    case Expense = 'expense';
 
     /** Short prefix shown before the number in screens and printed documents. */
     public function prefix(): string
@@ -20,6 +21,7 @@ enum DocumentType: string
             self::Purchase => 'PUR',
             self::Invoice => 'INV',
             self::Payment => 'PAY',
+            self::Expense => 'EXP',
         };
     }
 
