@@ -265,6 +265,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sales/sale-page').then((m) => m.SalePage),
   },
   {
+    // An invoice laid out for paper: 80 mm ticket or letter (ATB-13.7).
+    path: 'projects/:id/sales/:saleId/invoice',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/sales/sale-invoice-page').then((m) => m.SaleInvoicePage),
+  },
+  {
     // Cost reports for admins: profitability per purchase (ATB-12.1) and stock valuation (ATB-12.2).
     path: 'projects/:id/reports/purchase-profitability',
     canActivate: [authGuard],

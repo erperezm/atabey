@@ -178,6 +178,7 @@ describe('SalePage', () => {
     fixture.detectChanges();
 
     expect(root().querySelector('.lines')!.textContent).toContain('Tap a product');
+    expect(root().querySelector('.last a')!.getAttribute('href')).toContain('/sales/1/invoice');
     expect(root().querySelector('.process')!.hasAttribute('disabled')).toBe(true);
   });
 

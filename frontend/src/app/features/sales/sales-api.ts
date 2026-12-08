@@ -40,6 +40,37 @@ export interface Sale {
   warnings?: string[];
 }
 
+/** One line of a processed invoice (ATB-13.7). */
+export interface SaleDetailLine {
+  id: number;
+  product: { id: number; code: string; name: string };
+  packaging: { id: number; name: string } | null;
+  quantity: string;
+  unit_price: string;
+  discount_percent: string;
+  itbis_rate: string;
+  discount_amount: string;
+  net_amount: string;
+  itbis_amount: string;
+  total: string;
+}
+
+/** A processed invoice with what a printed copy shows. */
+export interface SaleDetail extends Sale {
+  sold_on: string;
+  payment_type: 'cash' | 'credit';
+  due_date: string | null;
+  customer: { id: number; name: string } | null;
+  customer_document: string | null;
+  seller: { id: number; name: string };
+  issuer: { name: string; tax_id: string | null; address: string | null };
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
+  subtotal: string;
+  discount_total: string;
+  itbis_total: string;
+  lines: SaleDetailLine[];
+}
+
 /** Invoices of goods sold. */
 @Injectable({ providedIn: 'root' })
 export class SalesApi {
@@ -53,5 +84,10 @@ export class SalesApi {
   /** Processes the sale at once: stock, cost, profit and, for cash, the payment. */
   create(projectId: number, sale: SaleInput): Observable<Sale> {
     return this.api.post<Sale>(`projects/${projectId}/sales`, sale);
+  }
+
+  /** A processed invoice, with its lines. */
+  get(projectId: number, id: number): Observable<SaleDetail> {
+    return this.api.get<SaleDetail>(`projects/${projectId}/sales/${id}`);
   }
 }

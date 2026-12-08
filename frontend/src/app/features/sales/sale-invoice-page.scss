@@ -1,0 +1,105 @@
+.formats button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  cursor: pointer;
+
+  &.active {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+}
+
+.invoice {
+  margin: 0 auto;
+
+  &.letter {
+    max-width: 48rem;
+  }
+
+  // 80 mm paper: narrow, compact and always black on white.
+  &.ticket {
+    width: 76mm;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    color: #000;
+    background: #fff;
+
+    h1 {
+      font-size: 1.1rem;
+    }
+
+    h2 {
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      padding: 0.15rem 0.1rem;
+    }
+  }
+}
+
+header {
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 0.75rem;
+}
+
+dd {
+  margin: 0;
+}
+
+.totals {
+  margin-left: auto;
+  max-width: 18rem;
+
+  dd {
+    text-align: right;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+}
+
+th,
+td {
+  padding: 0.35rem;
+  text-align: left;
+  border-bottom: 1px dashed var(--p-content-border-color);
+}
+
+small {
+  display: block;
+  color: var(--p-text-muted-color);
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.thanks {
+  text-align: center;
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+// Only the invoice goes on paper, without its buttons.
+@media print {
+  .no-print {
+    display: none;
+  }
+}

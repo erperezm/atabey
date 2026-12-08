@@ -31,6 +31,15 @@
       }
     </div>
 
+    @if (lastSale(); as last) {
+      <p class="last" role="status">
+        {{ 'sale.processed' | transloco: { reference: last.reference, total: last.total } }}
+        <a [routerLink]="['/projects', projectId, 'sales', last.id, 'invoice']">{{
+          'sale.print' | transloco: { reference: last.reference }
+        }}</a>
+      </p>
+    }
+
     @if (loadFailed()) {
       <p class="error" role="alert">{{ 'sale.loadError' | transloco }}</p>
     }

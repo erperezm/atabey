@@ -1442,6 +1442,32 @@
     "total": "Total",
     "process": "Procesar",
     "processed": "Factura {{ reference }} procesada: RD$ {{ total }}",
-    "error": "No se pudo procesar la venta. Intenta de nuevo."
+    "error": "No se pudo procesar la venta. Intenta de nuevo.",
+    "print": "Imprimir factura {{ reference }}"
+  },
+  "invoice": {
+    "title": "Factura {{ reference }}",
+    "format": "Tamaño del papel",
+    "ticket": "Ticket de 80 mm",
+    "letter": "Página carta",
+    "date": "Fecha",
+    "customer": "Cliente",
+    "walkIn": "Cliente al paso",
+    "payment": "Pago",
+    "cash": "Contado",
+    "credit": "Crédito",
+    "due": "vence",
+    "seller": "Vendedor",
+    "item": "Artículo",
+    "quantity": "Cant.",
+    "price": "Precio",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "itbis": "ITBIS",
+    "thanks": "Gracias por su compra.",
+    "print": "Imprimir",
+    "newSale": "Nueva venta",
+    "loadError": "No se pudo cargar la factura."
   }
 }
