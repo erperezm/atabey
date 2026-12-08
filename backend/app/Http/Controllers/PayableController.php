@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Payables\AgingRequest;
 use App\Http\Requests\Payables\PayableDueDateRequest;
 use App\Http\Requests\Payables\PayableListRequest;
 use App\Models\Payable;
 use App\Models\Project;
-use App\Models\Purchase;
+use App\Payables\PayableAging;
 use App\Payables\PayableStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -52,6 +53,14 @@ class PayableController extends Controller
         ]);
     }
 
+    /** What is owed grouped by days overdue, per supplier and currency (ATB-10.4). */
+    public function aging(AgingRequest $request, Project $project, PayableAging $aging): JsonResponse
+    {
+        $asOf = $request->filled('as_of') ? Carbon::parse($request->string('as_of')->toString()) : Carbon::today();
+
+        return response()->json($aging->on($asOf));
+    }
+
     public function show(Project $project, Payable $payable): JsonResponse
     {
         return response()->json($this->present($payable->load(['supplier', 'source']), Carbon::today()));
@@ -80,7 +89,7 @@ class PayableController extends Controller
                 'type' => $payable->source_type,
                 'id' => $payable->source_id,
                 'number' => $source->reference(),
-                'supplier_invoice' => $source instanceof Purchase ? $source->supplier_invoice : $source->receipt_number,
+                'supplier_invoice' => $source->supplierDocument(),
             ],
             'supplier' => ['id' => $payable->supplier->id, 'name' => $payable->supplier->name],
             'issued_on' => $payable->issued_on->toDateString(),

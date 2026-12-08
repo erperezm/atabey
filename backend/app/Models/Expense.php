@@ -86,6 +86,12 @@ class Expense extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** The number of the supplier's own receipt (NCF), as printed on it. */
+    public function supplierDocument(): ?string
+    {
+        return $this->receipt_number;
+    }
+
     /** `EXP-000012`, or null while it is a draft. */
     public function reference(): ?string
     {

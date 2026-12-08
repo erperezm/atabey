@@ -6,6 +6,9 @@
 }
 
 <p>
+  <a [routerLink]="['/projects', projectId, 'payables', 'aging']">{{
+    'payables.aging' | transloco
+  }}</a>
   <a
     *appCan="'supplier_payments.create'"
     [routerLink]="['/projects', projectId, 'supplier-payments', 'new']"
@@ -68,7 +71,18 @@
       <tbody>
         @for (payable of current.data; track payable.id) {
           <tr [class.inactive]="payable.status === 'voided'" [class.late]="payable.overdue">
-            <th scope="row">{{ payable.supplier.name }}</th>
+            <th scope="row">
+              <a
+                [routerLink]="[
+                  '/projects',
+                  projectId,
+                  'suppliers',
+                  payable.supplier.id,
+                  'statement',
+                ]"
+                >{{ payable.supplier.name }}</a
+              >
+            </th>
             <td>
               {{ payable.source.number || '—' }}
               @if (payable.source.supplier_invoice) {

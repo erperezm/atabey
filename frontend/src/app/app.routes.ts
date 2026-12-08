@@ -216,6 +216,19 @@ export const routes: Routes = [
       ),
   },
   {
+    // What is owed by days overdue (ATB-10.4) and the statement of a supplier (ATB-10.3).
+    path: 'projects/:id/payables/aging',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/payables/payables-aging-page').then((m) => m.PayablesAgingPage),
+  },
+  {
+    path: 'projects/:id/suppliers/:supplierId/statement',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/payables/supplier-statement-page').then((m) => m.SupplierStatementPage),
+  },
+  {
     // What the project owes its suppliers (ATB-10.1).
     path: 'projects/:id/payables',
     canActivate: [authGuard],
