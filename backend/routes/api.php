@@ -22,6 +22,7 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\PayableController;
+use App\Http\Controllers\PlanillaImportController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
@@ -241,4 +242,5 @@ Route::prefix('projects/{project}')
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
+        Route::post('/import/planilla', PlanillaImportController::class)->middleware('throttle:10,1')->name('projects.import.planilla');
     });

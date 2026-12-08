@@ -2,6 +2,7 @@
 
 namespace App\Purchasing;
 
+use App\Accounting\PurchasePoster;
 use App\Expenses\ExpenseAmounts;
 use App\Expenses\PaymentTerms;
 use App\Models\Batch;
@@ -14,6 +15,9 @@ use App\Money\Currency;
 use App\Money\DailyRates;
 use App\Money\Money;
 use App\Money\Scale;
+use App\Numbering\DocumentNumbering;
+use App\Numbering\DocumentType;
+use App\Payables\PayableLedger;
 use App\Stock\StockLedger;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -34,7 +38,27 @@ class PurchaseWriter
         private readonly PurchaseCosting $costing,
         private readonly PriceSuggester $prices,
         private readonly StockLedger $ledger,
+        private readonly DocumentNumbering $numbering,
+        private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
+
+    /**
+     * Confirms a locked draft (ATB-5.5): receives its goods, gives it its number, records what is
+     * owed when it is on credit (ATB-10.1) and posts its entries (ATB-16.3).
+     */
+    public function confirm(Purchase $locked, Project $project, ?int $userId): void
+    {
+        $this->receive($locked, $project, $userId);
+
+        $locked->forceFill([
+            'status' => PurchaseStatus::Confirmed,
+            'number' => $this->numbering->next($project, DocumentType::Purchase),
+            'confirmed_at' => Carbon::now(),
+        ])->save();
+        $this->payables->sync($locked->refresh());
+        $this->books->post($locked, $userId);
+    }
 
     /**
      * Receives the lines of a purchase into stock (ATB-5.5): each becomes a batch in its location

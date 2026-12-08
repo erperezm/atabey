@@ -16,7 +16,6 @@ use App\Money\Currency;
 use App\Money\Money;
 use App\Money\Scale;
 use App\Numbering\DocumentNumbering;
-use App\Numbering\DocumentType;
 use App\Payables\PayableLedger;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
@@ -26,7 +25,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -128,16 +126,7 @@ class PurchaseController extends Controller
             $locked = Purchase::query()->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === PurchaseStatus::Draft, 409, __('purchases.already_confirmed'));
 
-            $this->writer->receive($locked, $project, $request->user()?->id);
-
-            $locked->forceFill([
-                'status' => PurchaseStatus::Confirmed,
-                'number' => $this->numbering->next($project, DocumentType::Purchase),
-                'confirmed_at' => Carbon::now(),
-            ])->save();
-            // On credit it is owed to the supplier until it is paid (ATB-10.1).
-            $this->payables->sync($locked->refresh());
-            $this->books->post($locked, $request->user()?->id);
+            $this->writer->confirm($locked, $project, $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
