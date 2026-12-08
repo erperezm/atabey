@@ -60,7 +60,7 @@ class ProductSearchTest extends TestCase
         /** @var list<array{code: string}> $rows */
         $rows = $response->json('data');
 
-        return array_values(array_column($rows, 'code'));
+        return array_column($rows, 'code');
     }
 
     private function stock(): void
