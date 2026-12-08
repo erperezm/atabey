@@ -4,6 +4,7 @@ namespace App\Sales;
 
 use App\Models\Customer;
 use App\Models\CustomerPayment;
+use App\Models\CustomerPaymentAllocation;
 use App\Models\Project;
 use App\Models\Sale;
 use App\Numbering\DocumentNumbering;
@@ -89,6 +90,7 @@ final class SalePayments
     /** Removes the payment taken at the till of a sale that is deleted. */
     public function forget(Sale $sale): void
     {
+        CustomerPaymentAllocation::query()->where('sale_id', $sale->id)->get()->each(fn (CustomerPaymentAllocation $a) => $a->delete());
         CustomerPayment::query()->where('sale_id', $sale->id)->get()->each(fn (CustomerPayment $p) => $p->delete());
     }
 

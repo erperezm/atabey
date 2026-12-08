@@ -5,6 +5,19 @@
   <p class="error" role="alert">{{ message }}</p>
 }
 
+<p>
+  <a
+    *appCan="'customer_payments.create'"
+    [routerLink]="['/projects', projectId, 'customer-payments', 'new']"
+    >{{ 'receivables.collect' | transloco }}</a
+  >
+  <a
+    *appCan="'customer_payments.view'"
+    [routerLink]="['/projects', projectId, 'customer-payments']"
+    >{{ 'receivables.collections' | transloco }}</a
+  >
+</p>
+
 <form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
   <label class="visually-hidden" for="q">{{ 'receivables.search' | transloco }}</label>
   <input
