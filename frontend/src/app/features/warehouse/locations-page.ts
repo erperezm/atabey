@@ -17,9 +17,10 @@ import { Observable } from 'rxjs';
 
 import { CanDirective } from '../../core/projects/can.directive';
 import { Location, LocationInput, LocationsApi } from './locations-api';
+import { Warehouse, WarehousesApi } from './warehouses-api';
 
 /**
- * The locations of the warehouse (ATB-7.1): everyone reads the list; the project admin adds,
+ * The locations of the warehouses (ATB-7.1): everyone reads the list; the project admin adds,
  * renames, switches off and deletes. The general location is always there and cannot be removed.
  */
 @Component({
@@ -38,11 +39,13 @@ import { Location, LocationInput, LocationsApi } from './locations-api';
 })
 export class LocationsPage implements OnInit {
   private readonly api = inject(LocationsApi);
+  private readonly warehousesApi = inject(WarehousesApi);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  protected readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly locations = signal<Location[] | null>(null);
+  protected readonly warehouses = signal<Warehouse[]>([]);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -53,6 +56,7 @@ export class LocationsPage implements OnInit {
 
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly addForm = this.fb.group({
+    warehouse_id: [0, [Validators.required, Validators.min(1)]],
     name: ['', [Validators.required, Validators.maxLength(80)]],
     description: ['', Validators.maxLength(255)],
   });
@@ -63,6 +67,17 @@ export class LocationsPage implements OnInit {
   });
 
   ngOnInit(): void {
+    this.warehousesApi
+      .list(this.projectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((warehouses) => {
+        this.warehouses.set(warehouses);
+        // A new location goes, unless chosen otherwise, to the warehouse the member works in.
+        if (this.addForm.controls.warehouse_id.value === 0) {
+          const mine = warehouses.find((w) => w.is_mine) ?? warehouses[0];
+          this.addForm.controls.warehouse_id.setValue(mine?.id ?? 0);
+        }
+      });
     this.reload();
   }
 
@@ -71,8 +86,9 @@ export class LocationsPage implements OnInit {
       this.addForm.markAllAsTouched();
       return;
     }
-    this.run(this.api.create(this.projectId, this.input(this.addForm.getRawValue())), () =>
-      this.addForm.reset(),
+    const { warehouse_id, ...rest } = this.addForm.getRawValue();
+    this.run(this.api.create(this.projectId, { ...this.input(rest), warehouse_id }), () =>
+      this.addForm.patchValue({ name: '', description: '' }),
     );
   }
 
@@ -130,6 +146,11 @@ export class LocationsPage implements OnInit {
         this.error.set(reason ?? this.transloco.translate('locations.error'));
       },
     });
+  }
+
+  /** The name of a location's warehouse, for the list. */
+  protected warehouseName(id: number): string {
+    return this.warehouses().find((w) => w.id === id)?.name ?? '';
   }
 
   private reload(): void {

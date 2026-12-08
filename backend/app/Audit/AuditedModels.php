@@ -15,6 +15,7 @@ use App\Models\Project;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -36,6 +37,7 @@ final class AuditedModels
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
         'customer' => Customer::class,
+        'warehouse' => Warehouse::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,

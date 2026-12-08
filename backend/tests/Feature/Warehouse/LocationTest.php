@@ -6,10 +6,12 @@ use App\Audit\Activity;
 use App\Models\Location;
 use App\Models\Project;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
 use App\Warehouse\DefaultLocation;
+use App\Warehouse\DefaultWarehouse;
 use Tests\Concerns\AssertsProjectIsolation;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
@@ -47,10 +49,17 @@ class LocationTest extends TestCase
      */
     private function make(array $attributes, ?Project $project = null): Location
     {
+        $project ??= $this->project;
+
         return app(CurrentProject::class)->runAs(
-            $project ?? $this->project,
-            fn () => Location::query()->create($attributes),
+            $project,
+            fn () => Location::query()->create($attributes + ['warehouse_id' => $this->mainWarehouse($project)]),
         );
+    }
+
+    private function mainWarehouse(?Project $project = null): int
+    {
+        return app(DefaultWarehouse::class)->ensureFor($project ?? $this->project)->id;
     }
 
     public function test_every_project_starts_with_a_general_location(): void
@@ -86,10 +95,33 @@ class LocationTest extends TestCase
 
     public function test_the_admin_defines_a_location(): void
     {
-        $this->as(ProjectRole::Admin)->postJson($this->url(), ['name' => '  Aisle 3 ', 'description' => ''])
+        $this->as(ProjectRole::Admin)->postJson($this->url(), ['warehouse_id' => $this->mainWarehouse(), 'name' => '  Aisle 3 ', 'description' => ''])
             ->assertCreated()
             ->assertJsonPath('name', 'Aisle 3')->assertJsonPath('description', null)
             ->assertJsonPath('is_default', false)->assertJsonPath('active', true);
+    }
+
+    public function test_a_name_can_repeat_in_another_warehouse_and_the_warehouse_cannot_change(): void
+    {
+        $other = app(CurrentProject::class)->runAs($this->project, fn () => Warehouse::query()->create(['name' => 'Annex building']));
+        $aisle = $this->make(['name' => 'Aisle 1']);
+        $this->as(ProjectRole::Admin);
+
+        $this->postJson($this->url(), ['warehouse_id' => $this->mainWarehouse(), 'name' => 'Aisle 1'])->assertJsonValidationErrors('name');
+        $this->postJson($this->url(), ['warehouse_id' => $other->id, 'name' => 'Aisle 1'])
+            ->assertCreated()->assertJsonPath('warehouse_id', $other->id);
+        $this->patchJson($this->url("/{$aisle->id}"), ['warehouse_id' => $other->id, 'name' => 'Aisle 1'])
+            ->assertJsonValidationErrors('warehouse_id');
+        $this->getJson($this->url("?warehouse_id={$other->id}"))->assertJsonCount(2); // General + Aisle 1
+    }
+
+    public function test_the_warehouse_must_be_of_the_project(): void
+    {
+        $foreign = app(DefaultWarehouse::class)->ensureFor(Project::factory()->create());
+        $this->as(ProjectRole::Admin);
+
+        $this->postJson($this->url(), ['name' => 'Annex'])->assertJsonValidationErrors('warehouse_id');
+        $this->postJson($this->url(), ['warehouse_id' => $foreign->id, 'name' => 'Annex'])->assertJsonValidationErrors('warehouse_id');
     }
 
     public function test_the_name_is_required_and_unique_in_the_project_only(): void
@@ -98,10 +130,12 @@ class LocationTest extends TestCase
         $this->make(['name' => 'Aisle 3'], Project::factory()->create());
         $this->as(ProjectRole::Admin);
 
-        $this->postJson($this->url(), ['name' => ''])->assertJsonValidationErrors('name');
-        $this->postJson($this->url(), ['name' => 'Annex'])->assertJsonValidationErrors('name');
-        $this->postJson($this->url(), ['name' => 'General'])->assertJsonValidationErrors('name');
-        $this->postJson($this->url(), ['name' => 'Aisle 3'])->assertCreated();
+        $warehouse = ['warehouse_id' => $this->mainWarehouse()];
+
+        $this->postJson($this->url(), $warehouse + ['name' => ''])->assertJsonValidationErrors('name');
+        $this->postJson($this->url(), $warehouse + ['name' => 'Annex'])->assertJsonValidationErrors('name');
+        $this->postJson($this->url(), $warehouse + ['name' => 'General'])->assertJsonValidationErrors('name');
+        $this->postJson($this->url(), $warehouse + ['name' => 'Aisle 3'])->assertCreated();
     }
 
     public function test_a_location_can_be_renamed_deactivated_and_deleted(): void
@@ -132,9 +166,9 @@ class LocationTest extends TestCase
         $location = $this->make(['name' => 'Annex']);
 
         $this->as(ProjectRole::Viewer)->getJson($this->url())->assertOk();
-        $this->postJson($this->url(), ['name' => 'New'])->assertForbidden();
+        $this->postJson($this->url(), ['warehouse_id' => $this->mainWarehouse(), 'name' => 'New'])->assertForbidden();
         $this->as(ProjectRole::Operator)->getJson($this->url())->assertOk();
-        $this->postJson($this->url(), ['name' => 'New'])->assertForbidden();
+        $this->postJson($this->url(), ['warehouse_id' => $this->mainWarehouse(), 'name' => 'New'])->assertForbidden();
         $this->patchJson($this->url("/{$location->id}"), ['name' => 'Other'])->assertForbidden();
         $this->deleteJson($this->url("/{$location->id}"))->assertForbidden();
     }
@@ -151,13 +185,13 @@ class LocationTest extends TestCase
     public function test_every_endpoint_is_closed_to_outsiders(): void
     {
         $this->assertProjectIsolated('GET', '/api/projects/{project}/locations');
-        $this->assertProjectIsolated('POST', '/api/projects/{project}/locations', ['name' => 'X']);
+        $this->assertProjectIsolated('POST', '/api/projects/{project}/locations', ['warehouse_id' => 1, 'name' => 'X']);
     }
 
     public function test_changes_go_to_the_audit_log(): void
     {
         $this->as(ProjectRole::Admin);
-        $id = $this->postJson($this->url(), ['name' => 'Annex'])->json('id');
+        $id = $this->postJson($this->url(), ['warehouse_id' => $this->mainWarehouse(), 'name' => 'Annex'])->json('id');
         $this->patchJson($this->url("/{$id}"), ['name' => 'Annex 2']);
 
         $events = Activity::query()->where('log_name', 'locations')->where('subject_id', $id)->orderBy('id')->pluck('event')->all();

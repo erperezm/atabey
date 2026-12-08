@@ -75,6 +75,11 @@ interface ProjectInfo {
         </p>
       }
       <p>
+        <a [routerLink]="['/projects', current.id, 'warehouses']">{{
+          'projects.warehouses' | transloco
+        }}</a>
+      </p>
+      <p>
         <a [routerLink]="['/projects', current.id, 'locations']">{{
           'projects.locations' | transloco
         }}</a>

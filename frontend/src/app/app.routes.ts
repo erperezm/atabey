@@ -117,6 +117,13 @@ export const routes: Routes = [
       import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
   },
   {
+    // Warehouses of the project (ATB-7.1). Members read and pick theirs; the project admin defines them.
+    path: 'projects/:id/warehouses',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/warehouse/warehouses-page').then((m) => m.WarehousesPage),
+  },
+  {
     // Locations of the warehouse (ATB-7.1). Members read; the project admin defines them.
     path: 'projects/:id/locations',
     canActivate: [authGuard],

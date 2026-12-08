@@ -201,7 +201,8 @@
     "customers": "Customers",
     "locations": "Warehouse locations",
     "expenses": "Expenses",
-    "expenseCategories": "Expense categories"
+    "expenseCategories": "Expense categories",
+    "warehouses": "Warehouses"
   },
   "members": {
     "title": "Project members",
@@ -594,7 +595,9 @@
     "cancel": "Cancel",
     "error": "The change could not be saved.",
     "loadError": "The locations could not be loaded.",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "warehouse": "Warehouse",
+    "toWarehouses": "Manage warehouses"
   },
   "expenses": {
     "title": "General expenses",
@@ -690,5 +693,32 @@
     "error": "The change could not be saved.",
     "loadError": "The categories could not be loaded.",
     "back": "Back to the project"
+  },
+  "warehouses": {
+    "title": "Warehouses",
+    "hint": "Where the goods are kept. Each warehouse has its own locations, and stock can be moved between warehouses.",
+    "name": "Name",
+    "description": "Description",
+    "add": "Add warehouse",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activeLabel": "Active (can receive stock)",
+    "general": "Main warehouse",
+    "mine": "You work here",
+    "choose": "Work here",
+    "chooseOf": "Work in {{ name }}",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOf": "Edit {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The warehouses could not be loaded.",
+    "back": "Back to the project",
+    "toLocations": "Manage locations"
   }
 }
