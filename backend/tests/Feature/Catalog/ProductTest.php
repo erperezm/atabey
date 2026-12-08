@@ -117,6 +117,18 @@ class ProductTest extends TestCase
             ->assertJsonPath('meta.total', 2);
     }
 
+    public function test_the_list_carries_the_packagings_only_when_asked(): void
+    {
+        $product = $this->make(['code' => 'A']);
+        app(CurrentProject::class)->runAs($this->project, fn () => $product->packagings()->create(['name' => 'Box of 10', 'factor' => '10']));
+        $this->as(ProjectRole::Viewer);
+
+        $this->getJson($this->url())->assertOk()->assertJsonMissingPath('data.0.packagings');
+        $this->getJson($this->url('?with_packagings=1'))->assertOk()
+            ->assertJsonPath('data.0.packagings.0.name', 'Box of 10')
+            ->assertJsonPath('data.0.packagings.0.factor', '10.000');
+    }
+
     public function test_an_operator_edits_and_deactivates_a_product(): void
     {
         $product = $this->make();

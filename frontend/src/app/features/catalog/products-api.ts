@@ -69,6 +69,8 @@ export interface ProductQuery {
   direction?: 'asc' | 'desc';
   page?: number;
   per_page?: number;
+  /** Also send each product's packagings, for screens that sell by the box. */
+  with_packagings?: boolean;
 }
 
 /** One page of products with the totals the pager needs. */
@@ -134,6 +136,7 @@ export class ProductsApi {
       ...query,
       q: query.q || undefined,
       status: query.status || undefined,
+      with_packagings: query.with_packagings ? 1 : undefined,
     });
   }
 

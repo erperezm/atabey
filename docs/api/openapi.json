@@ -5209,7 +5209,7 @@
     "/projects/{project}/products": {
       "get": {
         "operationId": "projects.products.index",
-        "summary": "The products of the project, one page at a time. `q` looks in the code and the name,\n`category_id` and `status` narrow the list, `sort` and `direction` order it",
+        "summary": "The products of the project, one page at a time. `q` looks in the code and the name,\n`category_id` and `status` narrow the list, `sort` and `direction` order it and\n`with_packagings` adds the packagings of each product",
         "tags": ["Product"],
         "parameters": [
           {
@@ -5267,6 +5267,14 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
+            }
+          },
+          {
+            "name": "with_packagings",
+            "in": "query",
+            "description": "Also send each product's packagings, for screens that sell by the box (ATB-13.12).",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],

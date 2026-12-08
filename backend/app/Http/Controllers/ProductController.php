@@ -28,7 +28,8 @@ class ProductController extends Controller
 
     /**
      * The products of the project, one page at a time. `q` looks in the code and the name,
-     * `category_id` and `status` narrow the list, `sort` and `direction` order it.
+     * `category_id` and `status` narrow the list, `sort` and `direction` order it and
+     * `with_packagings` adds the packagings of each product.
      */
     public function index(ProductListRequest $request, Project $project): JsonResponse
     {
@@ -42,6 +43,7 @@ class ProductController extends Controller
                 $q->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('name', 'like', $like)
                     ->orWhereHas('barcodes', fn ($b) => $b->where('code', 'like', $like)));
             })
+            ->when($request->boolean('with_packagings'), fn ($q) => $q->with('packagings'))
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->input('status') === 'active', fn ($q) => $q->where('active', true))
             ->when($request->input('status') === 'inactive', fn ($q) => $q->where('active', false));

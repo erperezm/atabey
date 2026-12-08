@@ -54,7 +54,10 @@ test.describe('touch invoicing', () => {
       route.fulfill({
         json: {
           data: [
-            product(1, 'Fungicide', 1, 'Chemicals'),
+            {
+              ...product(1, 'Fungicide', 1, 'Chemicals'),
+              packagings: [{ id: 9, name: 'Box of 10', factor: '10.000', sale_price: null }],
+            },
             product(2, 'Compost', 2, 'Organic'),
             product(3, 'Herbicide', 1, 'Chemicals'),
           ],
@@ -93,6 +96,9 @@ test.describe('touch invoicing', () => {
     await page.getByRole('button', { name: /Fungicide/ }).click();
     await expect(page.getByLabel('Quantity of Fungicide').first()).toHaveValue('2');
 
+    // A package button sells a whole box.
+    await page.getByRole('button', { name: /Box of 10/ }).click();
+
     await page.getByRole('button', { name: 'Process' }).click();
     await expect
       .poll(() => sent)
@@ -100,7 +106,8 @@ test.describe('touch invoicing', () => {
         payment_type: 'cash',
         lines: [
           { product_id: 2, quantity: '1' },
-          { product_id: 1, quantity: '2' },
+          { product_id: 1, packaging_id: null, quantity: '2' },
+          { product_id: 1, packaging_id: 9, quantity: '1' },
         ],
       });
   });
