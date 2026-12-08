@@ -4,8 +4,6 @@ namespace Tests\Feature\Accounting;
 
 use App\Models\Account;
 use App\Models\ExpenseCategory;
-use App\Models\JournalEntry;
-use App\Models\JournalLine;
 use App\Models\Location;
 use App\Models\Product;
 use App\Models\Project;
@@ -15,9 +13,9 @@ use App\Money\DailyRates;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
-use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Tests\Concerns\BuildsStock;
+use Tests\Concerns\ReadsBooks;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
 
@@ -25,6 +23,7 @@ use Tests\TestCase;
 class PurchaseEntriesTest extends TestCase
 {
     use BuildsStock;
+    use ReadsBooks;
     use RefreshesDatabase;
 
     private Project $project;
@@ -102,32 +101,6 @@ class PurchaseEntriesTest extends TestCase
         return $id;
     }
 
-    /**
-     * Net balance (debit less credit) of every account the books touched, by account code.
-     *
-     * @return array<string, string>
-     */
-    private function books(): array
-    {
-        return app(CurrentProject::class)->runAs($this->project, function (): array {
-            $net = [];
-            foreach (JournalLine::query()->with('account')->get() as $line) {
-                $code = $line->account->code;
-                $net[$code] = ($net[$code] ?? BigDecimal::zero())->plus($line->debit)->minus($line->credit);
-            }
-            ksort($net);
-
-            $books = [];
-            foreach ($net as $code => $amount) {
-                if (! $amount->isZero()) {
-                    $books[$code] = (string) $amount->toScale(2);
-                }
-            }
-
-            return $books;
-        });
-    }
-
     public function test_a_cash_purchase_puts_goods_and_container_costs_into_inventory(): void
     {
         $cost = $this->category('Fuel');
@@ -159,7 +132,7 @@ class PurchaseEntriesTest extends TestCase
         $this->postJson($this->url("/purchases/{$id}/void"), ['reason' => 'Wrong supplier'])->assertOk();
 
         $this->assertSame([], $this->books());
-        $this->assertSame(2, app(CurrentProject::class)->runAs($this->project, fn () => JournalEntry::query()->count()));
+        $this->assertSame(2, $this->entryCount());
     }
 
     public function test_correcting_a_purchase_replaces_its_entry(): void
