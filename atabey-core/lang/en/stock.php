@@ -10,4 +10,5 @@ return [
     'warehouse_inactive' => 'That warehouse is switched off and cannot receive goods.',
     'not_in_transit' => 'These goods are not in transit.',
     'location_of_other_warehouse' => 'That location belongs to another warehouse.',
+    'expired_batch' => 'This batch expired on :date and cannot be sold. Write it off as shrinkage instead.',
 ];

@@ -10,4 +10,5 @@ return [
     'warehouse_inactive' => 'Ese almacén está desactivado y no puede recibir mercancía.',
     'not_in_transit' => 'Esta mercancía no está en tránsito.',
     'location_of_other_warehouse' => 'Esa localización es de otro almacén.',
+    'expired_batch' => 'Este lote venció el :date y no se puede vender. Dalo de baja como merma.',
 ];

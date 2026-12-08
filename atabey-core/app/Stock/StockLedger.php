@@ -28,9 +28,16 @@ final class StockLedger
         return $this->record($batch, $location, MovementType::Receipt, $this->positive($quantity), $source, $userId, $note);
     }
 
-    /** Goods go out (a sale, internal use…): takes away from the location, or fails. */
+    /**
+     * Goods go out (a sale, internal use…): takes away from the location, or fails. A batch past
+     * its expiry date cannot be sold; it leaves as shrinkage or a transfer instead (ATB-7.5).
+     */
     public function issue(Batch $batch, Location $location, string $quantity, ?Model $source = null, ?int $userId = null, ?string $note = null): StockMovement
     {
+        if ($batch->isExpired()) {
+            throw new ExpiredBatchException((string) $batch->expiry_date?->toDateString());
+        }
+
         return $this->record($batch, $location, MovementType::Issue, $this->positive($quantity)->negated(), $source, $userId, $note);
     }
 
