@@ -1,0 +1,37 @@
+form {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+select {
+  padding: 0.375rem;
+  font: inherit;
+  border: 1px solid var(--p-inputtext-border-color, #ccc);
+  border-radius: var(--p-inputtext-border-radius, 6px);
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}

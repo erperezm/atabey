@@ -1,0 +1,155 @@
+<h1>{{ (supplierId === null ? 'suppliers.newTitle' : 'suppliers.editTitle') | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'suppliers.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="document-type">{{ 'suppliers.documentType' | transloco }}</label>
+      <select id="document-type" formControlName="document_type">
+        <option value="rnc">{{ 'suppliers.type.rnc' | transloco }}</option>
+        <option value="cedula">{{ 'suppliers.type.cedula' | transloco }}</option>
+      </select>
+      @if (errors()['document_type']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="document-number">{{ 'suppliers.documentNumber' | transloco }}</label>
+      <input
+        pInputText
+        id="document-number"
+        formControlName="document_number"
+        maxlength="20"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+      <span class="hint">{{ 'suppliers.documentHint' | transloco }}</span>
+      @if (errors()['document_number']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="name">{{ 'suppliers.name' | transloco }}</label>
+      <input pInputText id="name" formControlName="name" maxlength="160" autocomplete="off" />
+      @if (errors()['name']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="contact">{{ 'suppliers.contact' | transloco }}</label>
+      <input
+        pInputText
+        id="contact"
+        formControlName="contact_name"
+        maxlength="120"
+        autocomplete="off"
+      />
+      @if (errors()['contact_name']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">{{ 'suppliers.phone' | transloco }}</label>
+      <input
+        pInputText
+        id="phone"
+        type="tel"
+        formControlName="phone"
+        maxlength="30"
+        autocomplete="off"
+      />
+      @if (errors()['phone']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">{{ 'suppliers.email' | transloco }}</label>
+      <input
+        pInputText
+        id="email"
+        type="email"
+        formControlName="email"
+        maxlength="160"
+        autocomplete="off"
+      />
+      @if (errors()['email']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="currency">{{ 'suppliers.currency' | transloco }}</label>
+      <select id="currency" formControlName="currency">
+        <option value="DOP">DOP</option>
+        <option value="USD">USD</option>
+      </select>
+      <span class="hint">{{ 'suppliers.currencyHint' | transloco }}</span>
+      @if (errors()['currency']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="credit-days">{{ 'suppliers.creditDays' | transloco }}</label>
+      <input
+        pInputText
+        id="credit-days"
+        type="number"
+        min="0"
+        max="365"
+        step="1"
+        formControlName="credit_days"
+        inputmode="numeric"
+      />
+      <span class="hint">{{ 'suppliers.creditDaysHint' | transloco }}</span>
+      @if (errors()['credit_days']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="lead-time">{{ 'suppliers.leadTime' | transloco }}</label>
+      <input
+        pInputText
+        id="lead-time"
+        type="number"
+        min="0"
+        max="365"
+        step="1"
+        formControlName="lead_time_days"
+        inputmode="numeric"
+      />
+      <span class="hint">{{ 'suppliers.leadTimeHint' | transloco }}</span>
+      @if (errors()['lead_time_days']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    @if (supplierId !== null) {
+      <label class="check">
+        <input type="checkbox" formControlName="active" />
+        {{ 'suppliers.activeLabel' | transloco }}
+      </label>
+    }
+
+    @if (errors()['_']; as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="'suppliers.save' | transloco"
+        [loading]="busy()"
+        [disabled]="busy()"
+      />
+      <a [routerLink]="listLink">{{ 'suppliers.cancel' | transloco }}</a>
+    </div>
+  </form>
+}

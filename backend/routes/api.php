@@ -18,6 +18,7 @@ use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
@@ -117,6 +118,11 @@ Route::prefix('projects/{project}')
         Route::patch('/products/{product}/packagings/{packaging}', [PackagingController::class, 'update'])->middleware('can:products.update')->name('projects.products.packagings.update');
         Route::delete('/products/{product}/packagings/{packaging}', [PackagingController::class, 'destroy'])->middleware('can:products.update')->name('projects.products.packagings.destroy');
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('can:products.delete')->name('projects.products.destroy');
+        Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('can:suppliers.view')->name('projects.suppliers.index');
+        Route::post('/suppliers', [SupplierController::class, 'store'])->middleware('can:suppliers.create')->name('projects.suppliers.store');
+        Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('can:suppliers.view')->name('projects.suppliers.show');
+        Route::patch('/suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('can:suppliers.update')->name('projects.suppliers.update');
+        Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('can:suppliers.delete')->name('projects.suppliers.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
