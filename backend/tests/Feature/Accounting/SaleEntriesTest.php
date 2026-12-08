@@ -121,11 +121,11 @@ class SaleEntriesTest extends TestCase
     public function test_a_card_sale_lands_in_the_bank_and_a_credit_sale_in_receivable(): void
     {
         $this->postJson($this->url(), $this->sale(['payment_method' => 'card']))->assertCreated();
-        $this->assertSame('436.00', $this->books()['1103']);
+        $this->assertSame('436.00', ($this->books()['1103'] ?? null));
 
         $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => [], 'credit_days' => 30]));
         $this->postJson($this->url(), $this->sale(['payment_type' => 'credit', 'customer_id' => $customer->id]))->assertCreated();
-        $this->assertSame('436.00', $this->books()['1201']);
+        $this->assertSame('436.00', ($this->books()['1201'] ?? null));
     }
 
     public function test_a_collection_moves_money_from_receivable_to_the_bank(): void
@@ -139,12 +139,12 @@ class SaleEntriesTest extends TestCase
         ])->assertCreated()->json('id');
 
         $books = $this->books();
-        $this->assertSame('336.00', $books['1201']);
-        $this->assertSame('100.00', $books['1103']);
+        $this->assertSame('336.00', ($books['1201'] ?? null));
+        $this->assertSame('100.00', ($books['1103'] ?? null));
 
         $this->postJson($this->url("/customer-payments/{$payment}/void"), ['reason' => 'Bounced'])->assertOk();
         $books = $this->books();
-        $this->assertSame('436.00', $books['1201']);
+        $this->assertSame('436.00', ($books['1201'] ?? null));
         $this->assertArrayNotHasKey('1103', $books);
     }
 
