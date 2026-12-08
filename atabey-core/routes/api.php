@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
@@ -87,6 +88,8 @@ Route::prefix('projects/{project}')
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
         Route::get('/settings', [ProjectSettingsController::class, 'show'])->name('projects.settings.show');
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('projects.audit-log.index');
+        Route::get('/audit-log/options', [AuditLogController::class, 'options'])->middleware('can:audit.view')->name('projects.audit-log.options');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

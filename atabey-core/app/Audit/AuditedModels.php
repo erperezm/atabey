@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Audit;
+
+use App\Models\DailyRate;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Short names for the audited models (ATB-9.4). The audit log stores `project`, not
+ * `App\Models\Project`, so the API never shows class names and renaming a class cannot orphan
+ * old entries. Every model that uses {@see Audited} must be listed here (a test checks it).
+ */
+final class AuditedModels
+{
+    /** @var array<string, class-string<Model>> */
+    public const MAP = [
+        'project' => Project::class,
+        'user' => User::class,
+        'daily_rate' => DailyRate::class,
+    ];
+}

@@ -192,7 +192,8 @@
     "saveError": "We could not save the project. Try again.",
     "loadError": "We could not load the projects. Try again.",
     "settings": "Settings",
-    "exchangeRates": "USD rate"
+    "exchangeRates": "USD rate",
+    "auditLog": "Audit log"
   },
   "members": {
     "title": "Project members",
@@ -291,5 +292,30 @@
     "back": "Back to the project",
     "banner": "Today's USD exchange rate is missing. Documents in USD cannot be saved or confirmed until it is set.",
     "bannerAction": "Set it now"
+  },
+  "audit": {
+    "title": "Audit log",
+    "hint": "Every create, change and delete, with who did it and the values before and after. It cannot be edited.",
+    "user": "User",
+    "from": "From",
+    "to": "To",
+    "module": "Module",
+    "action": "Action",
+    "all": "All",
+    "apply": "Filter",
+    "clear": "Clear",
+    "empty": "Nothing matches these filters.",
+    "loadError": "The audit log could not be loaded.",
+    "system": "System",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Pages",
+    "pageOf": "Page {{ page }} of {{ pages }}",
+    "back": "Back to the project",
+    "historyTitle": "History of changes",
+    "noHistory": "No changes recorded yet."
   }
 }

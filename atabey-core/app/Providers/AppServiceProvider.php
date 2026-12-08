@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Audit\AuditedModels;
 use App\Install\InstallerToken;
 use App\Install\InstallRecord;
 use App\Logs\ErrorLogReader;
@@ -9,6 +10,7 @@ use App\Projects\CurrentProject;
 use App\Scheduling\SchedulerHeartbeat;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -40,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // API answers are the resource itself, never wrapped in {"data": …}.
         JsonResource::withoutWrapping();
+
+        // The audit log stores short names for models, not class names (ATB-9.4).
+        Relation::morphMap(AuditedModels::MAP);
 
         $this->configureRateLimiting();
         $this->configureTrustedProxies();
