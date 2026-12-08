@@ -23,7 +23,7 @@ final class PurchaseCosting
         $rate = BigDecimal::of($purchase->exchange_rate);
         $rows = [];
         foreach ($purchase->lines as $line) {
-            $base = BigDecimal::of($line->quantity)->multipliedBy($line->packaging?->factor ?? '1');
+            $base = BigDecimal::of($line->quantity)->multipliedBy($line->packaging->factor ?? '1');
             $rows[] = [
                 'line' => $line,
                 'base' => $base,

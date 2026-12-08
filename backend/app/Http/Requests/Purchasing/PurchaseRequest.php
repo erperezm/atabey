@@ -169,7 +169,7 @@ class PurchaseRequest extends FormRequest
             return;
         }
         $method = ProrationMethod::tryFrom((string) $this->input('proration_method'))
-            ?? $this->project()?->proration_method ?? ProrationMethod::Quantity;
+            ?? $this->project()->proration_method ?? ProrationMethod::Quantity;
 
         switch ($method) {
             case ProrationMethod::Weight:

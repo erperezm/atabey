@@ -21,6 +21,7 @@ use App\Projects\Members;
 use App\Projects\ProjectRole;
 use App\Purchasing\PurchaseStatus;
 use App\Warehouse\DefaultLocation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\AssertsProjectIsolation;
@@ -503,6 +504,7 @@ class PurchaseTest extends TestCase
     /**
      * @param  list<array<string, mixed>>|null  $expenses
      * @param  list<string|null>  $linePercents
+     * @return TestResponse<JsonResponse>
      */
     private function shared(string $method, ?array $expenses = null, array $linePercents = [null, null]): TestResponse
     {
