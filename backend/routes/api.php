@@ -17,6 +17,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
+use App\Http\Controllers\PayableController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
@@ -192,6 +193,9 @@ Route::prefix('projects/{project}')
         Route::put('/purchases/{purchase}/correct', [PurchaseController::class, 'correct'])->middleware('can:purchases.correct')->name('projects.purchases.correct');
         Route::post('/purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('can:purchases.void')->name('projects.purchases.void');
         Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
+        Route::get('/payables', [PayableController::class, 'index'])->middleware('can:payables.view')->name('projects.payables.index');
+        Route::get('/payables/{payable}', [PayableController::class, 'show'])->middleware('can:payables.view')->name('projects.payables.show');
+        Route::patch('/payables/{payable}', [PayableController::class, 'update'])->middleware('can:payables.correct')->name('projects.payables.update');
         Route::get('/expenses', [ExpenseController::class, 'index'])->middleware('can:expenses.view')->name('projects.expenses.index');
         Route::post('/expenses', [ExpenseController::class, 'store'])->middleware('can:expenses.create')->name('projects.expenses.store');
         Route::get('/expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:expenses.view')->name('projects.expenses.show');
