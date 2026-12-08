@@ -16,6 +16,9 @@ use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
+use App\Models\Sale;
+use App\Models\SaleLine;
+use App\Models\SaleLineBatch;
 use App\Models\Shrinkage;
 use App\Models\ShrinkageReason;
 use App\Models\StockCount;
@@ -59,5 +62,8 @@ final class AuditedModels
         'shrinkage' => Shrinkage::class,
         'stock_count' => StockCount::class,
         'stock_count_line' => StockCountLine::class,
+        'sale' => Sale::class,
+        'sale_line' => SaleLine::class,
+        'sale_line_batch' => SaleLineBatch::class,
     ];
 }
