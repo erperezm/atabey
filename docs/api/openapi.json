@@ -817,6 +817,9 @@
                           },
                           "active": {
                             "type": "boolean"
+                          },
+                          "is_internal": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -831,7 +834,8 @@
                           "preferred_channels",
                           "credit_days",
                           "credit_limit",
-                          "active"
+                          "active",
+                          "is_internal"
                         ]
                       }
                     },
@@ -943,6 +947,9 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "is_internal": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -957,7 +964,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
-                    "active"
+                    "active",
+                    "is_internal"
                   ]
                 }
               }
@@ -1045,6 +1053,9 @@
                     },
                     "active": {
                       "type": "string"
+                    },
+                    "is_internal": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1059,7 +1070,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
-                    "active"
+                    "active",
+                    "is_internal"
                   ]
                 }
               }
@@ -1155,6 +1167,9 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "is_internal": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1169,7 +1184,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
-                    "active"
+                    "active",
+                    "is_internal"
                   ]
                 }
               }
@@ -1215,6 +1231,23 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This is the project's own customer for internal use. It cannot be deleted or deactivated."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"

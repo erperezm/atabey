@@ -568,7 +568,9 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} customers)",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "internal": "Internal use",
+    "internalHint": "This is the project's own customer for what the business consumes itself. You can rename it, but it cannot be deleted or deactivated."
   },
   "expenses": {
     "title": "General expenses",

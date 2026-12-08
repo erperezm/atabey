@@ -45,6 +45,8 @@ export class CustomerFormPage implements OnInit {
   protected readonly customerId = this.params.get('customerId')
     ? Number(this.params.get('customerId'))
     : null;
+  /** True for the project's own customer for internal use: it can never be switched off. */
+  protected readonly internal = signal(false);
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
@@ -140,6 +142,7 @@ export class CustomerFormPage implements OnInit {
   }
 
   private fill(customer: Customer): void {
+    this.internal.set(customer.is_internal);
     this.form.setValue({
       document_type: customer.document_type ?? '',
       document_number: customer.document_number ?? '',

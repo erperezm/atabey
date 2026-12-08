@@ -6,6 +6,7 @@ use App\Audit\Activity;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Models\User;
+use App\Parties\InternalCustomer;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
@@ -207,7 +208,8 @@ class CustomerTest extends TestCase
         $this->as(ProjectRole::Viewer);
 
         $this->getJson($this->url())->assertOk()
-            ->assertJsonPath('data.0.name', 'Alfa')->assertJsonPath('data.1.name', 'Zeta')->assertJsonPath('meta.total', 2);
+            ->assertJsonPath('data.0.name', 'Alfa')->assertJsonPath('data.1.name', 'Internal use')
+            ->assertJsonPath('data.2.name', 'Zeta')->assertJsonPath('meta.total', 3);
         $this->getJson($this->url('?q=zet'))->assertJsonCount(1, 'data');
         $this->getJson($this->url('?q=corp.example'))->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Zeta');
         $this->getJson($this->url('?q=1-01-01010-1'))->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Zeta');
@@ -223,7 +225,8 @@ class CustomerTest extends TestCase
         $this->as(ProjectRole::Viewer);
 
         $this->getJson($this->url('?status=inactive'))->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Gone');
-        $this->getJson($this->url())->assertJsonCount(2, 'data');
+        // The two of this project plus the one every project has for internal use.
+        $this->getJson($this->url())->assertJsonCount(3, 'data');
     }
 
     public function test_a_viewer_reads_but_cannot_change_and_an_operator_cannot_delete(): void
@@ -267,7 +270,57 @@ class CustomerTest extends TestCase
         $id = $this->postJson($this->url(), $this->data())->json('id');
         $this->patchJson($this->url("/{$id}"), $this->data(['name' => 'Renamed']));
 
-        $events = Activity::query()->where('log_name', 'customers')->orderBy('id')->pluck('event')->all();
+        $events = Activity::query()->where('log_name', 'customers')->where('subject_id', $id)->orderBy('id')->pluck('event')->all();
         $this->assertSame(['created', 'updated'], $events);
+    }
+
+    public function test_every_project_has_an_internal_use_customer_from_the_start(): void
+    {
+        $internal = app(CurrentProject::class)->runAs(
+            $this->project,
+            fn () => Customer::query()->where('is_internal', true)->get(),
+        );
+
+        $this->assertCount(1, $internal);
+        $this->assertSame('Internal use', $internal[0]->name);
+        $this->assertNull($internal[0]->document_number);
+        $this->assertSame([], $internal[0]->preferred_channels);
+    }
+
+    public function test_the_internal_customer_is_created_once_and_in_the_language_of_the_creator(): void
+    {
+        $service = app(InternalCustomer::class);
+        $first = $service->ensureFor($this->project);
+
+        $this->assertTrue($service->ensureFor($this->project)->is($first));
+
+        app()->setLocale('es');
+        $other = Project::factory()->create();
+        $this->assertSame('Uso interno', $service->ensureFor($other)->name);
+    }
+
+    public function test_the_internal_customer_is_listed_marked_and_cannot_be_deleted_or_deactivated(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $internal = $this->getJson($this->url('?q=internal'))->assertJsonCount(1, 'data')->json('data.0');
+
+        $this->assertTrue($internal['is_internal']);
+        $this->deleteJson($this->url("/{$internal['id']}"))->assertStatus(409)
+            ->assertJsonPath('message', 'This is the project\'s own customer for internal use. It cannot be deleted or deactivated.');
+        $this->patchJson($this->url("/{$internal['id']}"), ['name' => 'Consumo propio', 'credit_days' => 0, 'active' => false])
+            ->assertOk()->assertJsonPath('name', 'Consumo propio')->assertJsonPath('active', true);
+        $this->assertDatabaseHas('customers', ['id' => $internal['id']]);
+    }
+
+    public function test_regular_customers_are_not_internal_and_reports_can_leave_the_internal_one_out(): void
+    {
+        $this->make(['name' => 'Real']);
+        $names = app(CurrentProject::class)->runAs(
+            $this->project,
+            fn () => Customer::query()->external()->pluck('name')->all(),
+        );
+
+        $this->assertSame(['Real'], $names);
+        $this->as(ProjectRole::Viewer)->getJson($this->url('?q=real'))->assertJsonPath('data.0.is_internal', false);
     }
 }
