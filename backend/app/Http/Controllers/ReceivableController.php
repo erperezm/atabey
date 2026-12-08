@@ -89,20 +89,21 @@ class ReceivableController extends Controller
     private function present(Sale $sale, Carbon $today): array
     {
         $status = $this->status($sale);
-        $overdue = $status === 'open' && $sale->due_date !== null && $sale->due_date->lt($today);
+        $due = $sale->due_date;
+        $overdue = $status === 'open' && $due !== null && $due->lt($today);
 
         return [
             'id' => $sale->id,
             'invoice' => DocumentType::Invoice->reference($sale->number),
             'customer' => $sale->customer === null ? null : ['id' => $sale->customer->id, 'name' => $sale->customer->name],
             'issued_on' => $sale->sold_on->toDateString(),
-            'due_date' => $sale->due_date?->toDateString(),
+            'due_date' => $due?->toDateString(),
             'total' => $sale->total,
             'amount_paid' => $sale->amount_paid,
             'balance' => $status === 'voided' ? '0.00' : (string) $sale->balance(),
             'status' => $status,
             'overdue' => $overdue,
-            'days_overdue' => $overdue && $sale->due_date !== null ? (int) $sale->due_date->diffInDays($today) : 0,
+            'days_overdue' => $due !== null && $overdue ? (int) $due->diffInDays($today) : 0,
         ];
     }
 }

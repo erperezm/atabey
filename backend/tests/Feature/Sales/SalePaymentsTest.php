@@ -59,11 +59,6 @@ class SalePaymentsTest extends TestCase
         app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->receive($batch, $location ?? $this->general, $quantity));
     }
 
-    private function balance(Batch $batch, ?Location $location = null): string
-    {
-        return app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($batch, $location ?? $this->general));
-    }
-
     private function as(ProjectRole $role): static
     {
         $user = User::factory()->create();
@@ -99,6 +94,10 @@ class SalePaymentsTest extends TestCase
         ]));
     }
 
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @param  array<string, mixed>  $line
+     */
     private function sold(array $overrides = [], array $line = []): int
     {
         return $this->postJson($this->url(), $this->sale($line, $overrides))->assertCreated()->json('id');
