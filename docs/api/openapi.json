@@ -70,7 +70,7 @@
             "description": "The history of one record: its type (a short name) and id go together.",
             "schema": {
               "type": "string",
-              "enum": ["project", "user", "daily_rate", "category"]
+              "enum": ["project", "user", "daily_rate", "category", "unit"]
             }
           },
           {
@@ -1943,6 +1943,231 @@
         }
       }
     },
+    "/projects/{project}/units": {
+      "get": {
+        "operationId": "projects.units.index",
+        "summary": "All units, in alphabetical order",
+        "tags": ["Unit"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name", "symbol"]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.units.store",
+        "tags": ["Unit"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name", "symbol"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/units/{unit}": {
+      "patch": {
+        "operationId": "projects.units.update",
+        "tags": ["Unit"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "path",
+            "required": true,
+            "description": "The unit ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name", "symbol"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.units.destroy",
+        "tags": ["Unit"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "path",
+            "required": true,
+            "description": "The unit ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/admin/users": {
       "get": {
         "operationId": "admin.users.index",
@@ -2471,6 +2696,22 @@
         },
         "required": ["token", "email", "password", "password_confirmation"],
         "title": "ResetPasswordRequest"
+      },
+      "UnitRequest": {
+        "type": "object",
+        "description": "The data of a unit of measure (ATB-3.2): a name and a short symbol, each unique in the project.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": ["name", "symbol"],
+        "title": "UnitRequest"
       },
       "UpdateProfileRequest": {
         "type": "object",

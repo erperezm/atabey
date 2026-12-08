@@ -57,6 +57,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalog/categories-page').then((m) => m.CategoriesPage),
   },
   {
+    // Units of measure (ATB-3.2). Members read; the API decides who may change them.
+    path: 'projects/:id/units',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/catalog/units-page').then((m) => m.UnitsPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

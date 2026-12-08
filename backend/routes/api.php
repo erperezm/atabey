@@ -15,6 +15,7 @@ use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
+use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -95,6 +96,10 @@ Route::prefix('projects/{project}')
         Route::post('/categories', [CategoryController::class, 'store'])->middleware('can:categories.create')->name('projects.categories.store');
         Route::patch('/categories/{category}', [CategoryController::class, 'update'])->middleware('can:categories.update')->name('projects.categories.update');
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->middleware('can:categories.delete')->name('projects.categories.destroy');
+        Route::get('/units', [UnitController::class, 'index'])->middleware('can:units.view')->name('projects.units.index');
+        Route::post('/units', [UnitController::class, 'store'])->middleware('can:units.create')->name('projects.units.store');
+        Route::patch('/units/{unit}', [UnitController::class, 'update'])->middleware('can:units.update')->name('projects.units.update');
+        Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->middleware('can:units.delete')->name('projects.units.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
