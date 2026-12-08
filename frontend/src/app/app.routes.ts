@@ -259,6 +259,12 @@ export const routes: Routes = [
       import('./features/payables/supplier-statement-page').then((m) => m.SupplierStatementPage),
   },
   {
+    // The invoices of the project: open, print, void and delete (ATB-13.10).
+    path: 'projects/:id/sales',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sales/sales-page').then((m) => m.SalesPage),
+  },
+  {
     // Touch invoicing (ATB-13.1 to 13.6).
     path: 'projects/:id/sales/new',
     canActivate: [authGuard],

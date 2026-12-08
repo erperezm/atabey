@@ -213,7 +213,8 @@
     "customerPayments": "Cobros a clientes",
     "purchaseProfitability": "Rentabilidad por compra",
     "inventoryValuation": "Valoración del inventario",
-    "newSale": "Nueva venta"
+    "newSale": "Nueva venta",
+    "sales": "Ventas"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1469,5 +1470,37 @@
     "print": "Imprimir",
     "newSale": "Nueva venta",
     "loadError": "No se pudo cargar la factura."
+  },
+  "sales": {
+    "title": "Ventas",
+    "hint": "Las facturas del proyecto. Una factura equivocada se anula con un motivo: la mercancía vuelve a sus lotes y el pago se revierte.",
+    "add": "Nueva venta",
+    "customer": "Cliente",
+    "allCustomers": "Todos los clientes",
+    "from": "Desde",
+    "to": "Hasta",
+    "filter": "Filtrar",
+    "number": "Factura",
+    "date": "Fecha",
+    "payment": "Pago",
+    "cash": "Contado",
+    "credit": "Crédito",
+    "total": "Total",
+    "walkIn": "Cliente al paso",
+    "actions": "Acciones",
+    "invoice": "Factura",
+    "delete": "Borrar",
+    "deleteOf": "Borrar {{ name }}",
+    "confirmDelete": "Confirmar borrado",
+    "cancel": "Cancelar",
+    "empty": "Todavía no hay ventas.",
+    "noMatches": "Ninguna venta coincide con los filtros.",
+    "loadError": "No se pudieron cargar las ventas.",
+    "error": "No se pudo guardar el cambio. Intenta de nuevo.",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} ventas)",
+    "back": "Volver al proyecto"
   }
 }

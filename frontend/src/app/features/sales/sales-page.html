@@ -1,0 +1,128 @@
+<h1>{{ 'sales.title' | transloco }}</h1>
+<p class="hint">{{ 'sales.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p>
+  <a *appCan="'sales.create'" [routerLink]="['/projects', projectId, 'sales', 'new']">{{
+    'sales.add' | transloco
+  }}</a>
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="filter-customer">{{ 'sales.customer' | transloco }}</label>
+  <select id="filter-customer" formControlName="customer_id" (change)="search()">
+    <option [ngValue]="null">{{ 'sales.allCustomers' | transloco }}</option>
+    @for (customer of customers(); track customer.id) {
+      <option [ngValue]="customer.id">{{ customer.name }}</option>
+    }
+  </select>
+  <label for="from">{{ 'sales.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'sales.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  <button type="submit">{{ 'sales.filter' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'sales.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'sales.noMatches' : 'sales.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'sales.number' | transloco }}</th>
+          <th scope="col">{{ 'sales.date' | transloco }}</th>
+          <th scope="col">{{ 'sales.customer' | transloco }}</th>
+          <th scope="col">{{ 'sales.payment' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'sales.total' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'sales.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (sale of current.data; track sale.id) {
+          <tr [class.inactive]="sale.voided">
+            <th scope="row">{{ sale.reference }}</th>
+            <td>
+              {{ sale.sold_on }}<br /><small>{{ sale.seller.name }}</small>
+            </td>
+            <td>{{ sale.customer?.name ?? ('sales.walkIn' | transloco) }}</td>
+            <td>{{ 'sales.' + sale.payment_type | transloco }}</td>
+            <td class="amount">
+              RD$ {{ sale.total }}
+              @if (sale.voided; as v) {
+                <br /><small>{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</small>
+              }
+            </td>
+            <td class="actions">
+              @if (deleting() === sale.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(sale)">
+                  {{ 'sales.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'sales.cancel' | transloco }}
+                </button>
+              } @else {
+                <a [routerLink]="['/projects', projectId, 'sales', sale.id, 'invoice']">{{
+                  'sales.invoice' | transloco
+                }}</a>
+                @if (!sale.voided) {
+                  <app-void-panel
+                    *appCan="'sales.void'"
+                    [busy]="busy()"
+                    (confirmed)="voidIt(sale, $event)"
+                  />
+                } @else {
+                  <button
+                    *appCan="'sales.delete'"
+                    type="button"
+                    [attr.aria-label]="'sales.deleteOf' | transloco: { name: sale.reference }"
+                    (click)="deleting.set(sale.id)"
+                  >
+                    {{ 'sales.delete' | transloco }}
+                  </button>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'sales.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'sales.previous' | transloco }}
+      </button>
+      <span>{{
+        'sales.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'sales.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'sales.back' | transloco }}</a>
+</p>

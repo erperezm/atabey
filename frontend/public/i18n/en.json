@@ -213,7 +213,8 @@
     "customerPayments": "Collections from customers",
     "purchaseProfitability": "Profitability per purchase",
     "inventoryValuation": "Inventory valuation",
-    "newSale": "New sale"
+    "newSale": "New sale",
+    "sales": "Sales"
   },
   "members": {
     "title": "Project members",
@@ -1469,5 +1470,37 @@
     "print": "Print",
     "newSale": "New sale",
     "loadError": "The invoice could not be loaded."
+  },
+  "sales": {
+    "title": "Sales",
+    "hint": "The invoices of the project. A wrong invoice is voided with a reason: the goods go back to their batches and the payment is reversed.",
+    "add": "New sale",
+    "customer": "Customer",
+    "allCustomers": "All customers",
+    "from": "From",
+    "to": "To",
+    "filter": "Filter",
+    "number": "Invoice",
+    "date": "Date",
+    "payment": "Payment",
+    "cash": "Cash",
+    "credit": "Credit",
+    "total": "Total",
+    "walkIn": "Walk-in customer",
+    "actions": "Actions",
+    "invoice": "Invoice",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm deletion",
+    "cancel": "Cancel",
+    "empty": "There are no sales yet.",
+    "noMatches": "No sales match the filters.",
+    "loadError": "The sales could not be loaded.",
+    "error": "The change could not be saved. Try again.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} sales)",
+    "back": "Back to the project"
   }
 }

@@ -71,6 +71,30 @@ export interface SaleDetail extends Sale {
   lines: SaleDetailLine[];
 }
 
+/** One row of the list of invoices (ATB-13.10). */
+export interface SaleRow {
+  id: number;
+  reference: string;
+  sold_on: string;
+  payment_type: 'cash' | 'credit';
+  customer: { id: number; name: string } | null;
+  seller: { id: number; name: string };
+  total: string;
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
+}
+
+export interface SalePage {
+  data: SaleRow[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
+export interface SaleQuery {
+  customer_id?: number | null;
+  from?: string;
+  to?: string;
+  page?: number;
+}
+
 /** Invoices of goods sold. */
 @Injectable({ providedIn: 'root' })
 export class SalesApi {
@@ -89,5 +113,24 @@ export class SalesApi {
   /** A processed invoice, with its lines. */
   get(projectId: number, id: number): Observable<SaleDetail> {
     return this.api.get<SaleDetail>(`projects/${projectId}/sales/${id}`);
+  }
+
+  list(projectId: number, query: SaleQuery = {}): Observable<SalePage> {
+    return this.api.get<SalePage>(`projects/${projectId}/sales`, {
+      customer_id: query.customer_id ?? undefined,
+      from: query.from || undefined,
+      to: query.to || undefined,
+      page: query.page,
+    });
+  }
+
+  /** Voids an invoice with a reason: the goods go back to their batches and the payment is reversed. */
+  void(projectId: number, id: number, reason: string): Observable<SaleDetail> {
+    return this.api.post<SaleDetail>(`projects/${projectId}/sales/${id}/void`, { reason });
+  }
+
+  /** Deletes a voided invoice (admins). */
+  remove(projectId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/sales/${id}`);
   }
 }
