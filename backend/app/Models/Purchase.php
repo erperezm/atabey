@@ -37,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property-read Supplier $supplier
  * @property-read User|null $creator
  * @property-read Collection<int, PurchaseLine> $lines
+ * @property-read Collection<int, PurchaseExpense> $expenses
  */
 class Purchase extends Model
 {
@@ -86,6 +87,12 @@ class Purchase extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(PurchaseLine::class)->orderBy('position');
+    }
+
+    /** @return HasMany<PurchaseExpense, $this> */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(PurchaseExpense::class)->orderBy('position');
     }
 
     /** `PUR-000012`, or null while it is a draft. */

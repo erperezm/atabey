@@ -9,4 +9,5 @@ return [
     'expiry_required' => 'This product tracks expiry, so the line needs an expiry date.',
     'location_inactive' => 'That location, or its warehouse, is switched off.',
     'line_not_of_purchase' => 'That line does not belong to this purchase.',
+    'expense_not_of_purchase' => 'That expense does not belong to this purchase.',
 ];

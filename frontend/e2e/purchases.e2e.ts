@@ -34,7 +34,8 @@ const products = [
 
 test.describe('purchases', () => {
   test('records a purchase with two lines going to different warehouses', async ({ page }) => {
-    let sent: { lines: Record<string, unknown>[] } | null = null;
+    let sent: { lines: Record<string, unknown>[]; expenses: Record<string, unknown>[] } | null =
+      null;
     await page.route('**/api/user', (route) => route.fulfill({ json: user }));
     await page.route('**/api/projects/4', (route) =>
       route.fulfill({
@@ -110,6 +111,9 @@ test.describe('purchases', () => {
         ],
       }),
     );
+    await page.route('**/api/projects/4/expense-categories', (route) =>
+      route.fulfill({ json: [{ id: 1, name: 'Freight' }] }),
+    );
     await page.route('**/api/projects/4/purchases?**', (route) =>
       route.fulfill({
         json: { data: [], meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 } },
@@ -138,11 +142,26 @@ test.describe('purchases', () => {
     await page.locator('#location-1').selectOption({ label: 'Annex / General' });
     await expect(page.getByText('Total: DOP 3070.00')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Add expense' }).click();
+    await page.locator('#etype-0').selectOption({ label: 'Freight' });
+    await page.locator('#edescription-0').fill('Sea freight');
+    await page.locator('#eamount-0').fill('12500');
+    await expect(page.getByText('Expenses in pesos: RD$ 12500.00')).toBeVisible();
+
     await page.getByRole('button', { name: 'Save draft' }).click();
     await expect(page).toHaveURL(/\/projects\/4\/purchases$/);
 
     expect(sent!.lines).toHaveLength(2);
     expect(sent!.lines[0]).toMatchObject({ product_id: 5, packaging_id: 3, location_id: 10 });
+    expect(sent!.expenses).toEqual([
+      {
+        expense_category_id: 1,
+        description: 'Sea freight',
+        supplier_id: null,
+        currency: 'DOP',
+        amount: 12500,
+      },
+    ]);
     expect(sent!.lines[1]).toMatchObject({ product_id: 6, packaging_id: null, location_id: 20 });
   });
 });

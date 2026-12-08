@@ -24,7 +24,19 @@ export interface PurchaseLine {
   warehouse: { id: number; name: string };
 }
 
-/** A purchase as the API answers it. The list leaves out the lines. */
+/** A cost that comes with a purchase, such as freight (ATB-5.3). */
+export interface PurchaseExpense {
+  id: number;
+  category: { id: number; name: string };
+  description: string;
+  supplier: { id: number; name: string } | null;
+  currency: 'DOP' | 'USD';
+  exchange_rate: string;
+  amount: string;
+  amount_dop: string;
+}
+
+/** A purchase as the API answers it. The list leaves out the lines and expenses. */
 export interface Purchase {
   id: number;
   /** `PUR-000012`; null while it is a draft. */
@@ -48,7 +60,10 @@ export interface Purchase {
   confirmed_at: string | null;
   /** Whether the person asking may change it. */
   editable: boolean;
+  /** What the expenses add up to, in pesos. */
+  expenses_total_dop: string;
   lines?: PurchaseLine[];
+  expenses?: PurchaseExpense[];
 }
 
 /** What the form sends for each line; with an `id` the line already on the draft is kept. */
@@ -63,6 +78,16 @@ export interface PurchaseLineInput {
   location_id: number;
 }
 
+/** What the form sends for each expense; with an `id` the one already on the draft is kept. */
+export interface PurchaseExpenseInput {
+  id?: number;
+  expense_category_id: number;
+  description: string;
+  supplier_id: number | null;
+  currency: 'DOP' | 'USD';
+  amount: number;
+}
+
 /** What the form sends. */
 export interface PurchaseInput {
   purchase_date: string;
@@ -75,6 +100,7 @@ export interface PurchaseInput {
   /** Only an admin may send it; empty means the rate of the day. */
   exchange_rate?: number | null;
   lines: PurchaseLineInput[];
+  expenses: PurchaseExpenseInput[];
 }
 
 /** What the list can be searched and filtered by. */

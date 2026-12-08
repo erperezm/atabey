@@ -25,6 +25,7 @@ import { Notifier } from '../../core/notifications/notifier';
 import { ExchangeRateStatus } from '../../core/projects/exchange-rate-status';
 import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Product, ProductsApi } from '../catalog/products-api';
+import { ExpenseCategoriesApi, ExpenseCategory } from '../expenses/expense-categories-api';
 import { Supplier, SuppliersApi } from '../parties/suppliers-api';
 import { Location, LocationsApi } from '../warehouse/locations-api';
 import { Warehouse, WarehousesApi } from '../warehouse/warehouses-api';
@@ -32,6 +33,7 @@ import {
   PaymentTerms,
   Purchase,
   PurchaseInput,
+  PurchaseExpense,
   PurchaseKind,
   PurchaseLine,
   PurchasesApi,
@@ -57,11 +59,22 @@ type LineGroup = FormGroup<{
   location_id: FormControl<number | null>;
 }>;
 
+/** The form of one expense of the purchase (freight, customs…). */
+type ExpenseGroup = FormGroup<{
+  id: FormControl<number | null>;
+  expense_category_id: FormControl<number | null>;
+  description: FormControl<string>;
+  supplier_id: FormControl<number | null>;
+  currency: FormControl<'DOP' | 'USD'>;
+  amount: FormControl<number | null>;
+}>;
+
 /**
  * Creates or edits a purchase draft (ATB-5.1): the header and as many lines as arrived. A line
  * says what came (product and how it was packed), how much and at what cost, its batch and expiry,
  * and the location it goes to; new lines go to the general location of the warehouse the member
- * works in. A draft leaves inventory alone. The server checks everything again and answers the
+ * works in. Costs that come with it (freight, customs) go in as expenses, each in its own currency.
+ * A draft leaves inventory alone. The server checks everything again and answers the
  * reason when it refuses.
  */
 @Component({
@@ -77,6 +90,7 @@ export class PurchaseFormPage implements OnInit {
   private readonly productsApi = inject(ProductsApi);
   private readonly locationsApi = inject(LocationsApi);
   private readonly warehousesApi = inject(WarehousesApi);
+  private readonly categoriesApi = inject(ExpenseCategoriesApi);
   private readonly notifier = inject(Notifier);
   private readonly dayRate = inject(ExchangeRateStatus);
   private readonly permissions = inject(ProjectPermissions);
@@ -96,6 +110,7 @@ export class PurchaseFormPage implements OnInit {
   protected readonly products = signal<Product[]>([]);
   protected readonly locations = signal<Location[]>([]);
   protected readonly warehouses = signal<Warehouse[]>([]);
+  protected readonly categories = signal<ExpenseCategory[]>([]);
   /** Products whose packagings were loaded, by id: the list leaves them out. */
   protected readonly details = signal<Record<number, Product>>({});
   protected readonly loaded = signal(false);
@@ -106,6 +121,7 @@ export class PurchaseFormPage implements OnInit {
   protected readonly listLink = ['/projects', this.projectId, 'purchases'];
 
   protected readonly lines = this.fb.array<LineGroup>([]);
+  protected readonly expenses = this.fb.array<ExpenseGroup>([]);
   protected readonly form = this.fb.group({
     purchase_date: [today(), Validators.required],
     supplier_id: [null as number | null, Validators.required],
@@ -117,6 +133,7 @@ export class PurchaseFormPage implements OnInit {
     /** Only an admin sees it: the rate of this document when it is not the rate of the day. */
     exchange_rate: [null as number | null, Validators.min(0.000001)],
     lines: this.lines,
+    expenses: this.expenses,
   });
 
   ngOnInit(): void {
@@ -128,6 +145,7 @@ export class PurchaseFormPage implements OnInit {
       products: this.productsApi.list(this.projectId, { status: 'active', per_page: 100 }),
       locations: this.locationsApi.list(this.projectId),
       warehouses: this.warehousesApi.list(this.projectId),
+      categories: this.categoriesApi.list(this.projectId),
       purchase: purchase$,
     })
       .pipe(
@@ -142,11 +160,12 @@ export class PurchaseFormPage implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ suppliers, products, locations, warehouses, purchase, details }) => {
+        next: ({ suppliers, products, locations, warehouses, categories, purchase, details }) => {
           this.suppliers.set(suppliers.data);
           this.products.set(products.data);
           this.locations.set(locations);
           this.warehouses.set(warehouses);
+          this.categories.set(categories);
           this.details.set(Object.fromEntries(details.map((p) => [p.id, p])));
           if (purchase) this.fill(purchase);
           else this.addLine();
@@ -169,6 +188,24 @@ export class PurchaseFormPage implements OnInit {
 
   protected removeLine(index: number): void {
     this.lines.removeAt(index);
+  }
+
+  protected addExpense(): void {
+    this.expenses.push(this.newExpense());
+  }
+
+  protected removeExpense(index: number): void {
+    this.expenses.removeAt(index);
+  }
+
+  /** What the expenses add up to in pesos, at the rate of the day for the ones in dollars. */
+  protected expensesTotal(): number {
+    const day = this.dayRate.rate();
+    return this.expenses.controls.reduce((sum, expense) => {
+      const { amount, currency } = expense.getRawValue();
+      const rate = currency === 'DOP' ? 1 : day === null ? null : Number(day);
+      return sum + (rate === null ? 0 : Math.round((amount ?? 0) * rate * 100) / 100);
+    }, 0);
   }
 
   /** Picking a product loads how it can be packed and clears a packaging that no longer fits. */
@@ -263,6 +300,14 @@ export class PurchaseFormPage implements OnInit {
         expiry_date: line.expiry_date || null,
         location_id: line.location_id as number,
       })),
+      expenses: value.expenses.map((expense) => ({
+        ...(expense.id === null ? {} : { id: expense.id }),
+        expense_category_id: expense.expense_category_id as number,
+        description: expense.description.trim(),
+        supplier_id: expense.supplier_id,
+        currency: expense.currency,
+        amount: expense.amount as number,
+      })),
     };
     const request =
       this.purchaseId === null
@@ -308,6 +353,20 @@ export class PurchaseFormPage implements OnInit {
     });
   }
 
+  private newExpense(from?: PurchaseExpense): ExpenseGroup {
+    return this.fb.group({
+      id: [from?.id ?? (null as number | null)],
+      expense_category_id: [from?.category.id ?? (null as number | null), Validators.required],
+      description: [from?.description ?? '', [Validators.required, Validators.maxLength(255)]],
+      supplier_id: [from?.supplier?.id ?? (null as number | null)],
+      currency: [from?.currency ?? ('DOP' as 'DOP' | 'USD')],
+      amount: [
+        from ? Number(from.amount) : (null as number | null),
+        [Validators.required, Validators.min(0.01)],
+      ],
+    });
+  }
+
   /** The general location of the warehouse the member works in. */
   private defaultLocation(): number | null {
     const mine = this.warehouses().find((w) => w.is_mine) ?? this.warehouses()[0];
@@ -328,6 +387,7 @@ export class PurchaseFormPage implements OnInit {
       exchange_rate: purchase.rate_overridden ? Number(purchase.exchange_rate) : null,
     });
     for (const line of purchase.lines ?? []) this.lines.push(this.newLine(line));
+    for (const expense of purchase.expenses ?? []) this.expenses.push(this.newExpense(expense));
     if (!purchase.editable) this.form.disable();
   }
 }

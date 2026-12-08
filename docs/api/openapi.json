@@ -87,7 +87,8 @@
                 "expense_category",
                 "expense",
                 "purchase",
-                "purchase_line"
+                "purchase_line",
+                "purchase_expense"
               ]
             }
           },
@@ -5520,6 +5521,9 @@
                             "type": "integer",
                             "minimum": 0
                           },
+                          "expenses_total_dop": {
+                            "type": "string"
+                          },
                           "total": {
                             "type": "string"
                           },
@@ -5643,6 +5647,66 @@
                                 "warehouse"
                               ]
                             }
+                          },
+                          "expenses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "category": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["id", "name"]
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "supplier": {
+                                  "type": ["object", "null"],
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["id", "name"]
+                                },
+                                "currency": {
+                                  "type": "string"
+                                },
+                                "exchange_rate": {
+                                  "type": "string"
+                                },
+                                "amount": {
+                                  "type": "string"
+                                },
+                                "amount_dop": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "category",
+                                "description",
+                                "supplier",
+                                "currency",
+                                "exchange_rate",
+                                "amount",
+                                "amount_dop"
+                              ]
+                            }
                           }
                         },
                         "required": [
@@ -5660,12 +5724,14 @@
                           "exchange_rate",
                           "rate_overridden",
                           "line_count",
+                          "expenses_total_dop",
                           "total",
                           "total_dop",
                           "created_by",
                           "confirmed_at",
                           "editable",
-                          "lines"
+                          "lines",
+                          "expenses"
                         ]
                       }
                     },
@@ -5794,6 +5860,9 @@
                       "type": "integer",
                       "minimum": 0
                     },
+                    "expenses_total_dop": {
+                      "type": "string"
+                    },
                     "total": {
                       "type": "string"
                     },
@@ -5917,6 +5986,66 @@
                           "warehouse"
                         ]
                       }
+                    },
+                    "expenses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -5934,12 +6063,14 @@
                     "exchange_rate",
                     "rate_overridden",
                     "line_count",
+                    "expenses_total_dop",
                     "total",
                     "total_dop",
                     "created_by",
                     "confirmed_at",
                     "editable",
-                    "lines"
+                    "lines",
+                    "expenses"
                   ]
                 }
               }
@@ -6047,6 +6178,9 @@
                       "type": "integer",
                       "minimum": 0
                     },
+                    "expenses_total_dop": {
+                      "type": "string"
+                    },
                     "total": {
                       "type": "string"
                     },
@@ -6170,6 +6304,66 @@
                           "warehouse"
                         ]
                       }
+                    },
+                    "expenses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -6187,12 +6381,14 @@
                     "exchange_rate",
                     "rate_overridden",
                     "line_count",
+                    "expenses_total_dop",
                     "total",
                     "total_dop",
                     "created_by",
                     "confirmed_at",
                     "editable",
-                    "lines"
+                    "lines",
+                    "expenses"
                   ]
                 }
               }
@@ -6305,6 +6501,9 @@
                       "type": "integer",
                       "minimum": 0
                     },
+                    "expenses_total_dop": {
+                      "type": "string"
+                    },
                     "total": {
                       "type": "string"
                     },
@@ -6428,6 +6627,66 @@
                           "warehouse"
                         ]
                       }
+                    },
+                    "expenses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -6445,12 +6704,14 @@
                     "exchange_rate",
                     "rate_overridden",
                     "line_count",
+                    "expenses_total_dop",
                     "total",
                     "total_dop",
                     "created_by",
                     "confirmed_at",
                     "editable",
-                    "lines"
+                    "lines",
+                    "expenses"
                   ]
                 }
               }
@@ -8744,6 +9005,36 @@
             },
             "minItems": 1,
             "maxItems": 200
+          },
+          "expenses": {
+            "type": ["array", "null"],
+            "description": "Costs that come with the purchase (ATB-5.3): freight, customs and the like.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": ["integer", "null"]
+                },
+                "expense_category_id": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "supplier_id": {
+                  "type": ["integer", "null"]
+                },
+                "currency": {
+                  "$ref": "#/components/schemas/Currency"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": ["expense_category_id", "description", "currency", "amount"]
+            },
+            "maxItems": 50
           }
         },
         "required": ["purchase_date", "supplier_id", "kind", "payment_terms", "currency", "lines"],
