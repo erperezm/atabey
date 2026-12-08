@@ -6,6 +6,7 @@ use App\Expenses\ExpenseAmounts;
 use App\Expenses\PaymentTerms;
 use App\Http\Requests\Purchasing\PurchaseListRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Batch;
 use App\Models\Project;
 use App\Models\Purchase;
@@ -22,6 +23,7 @@ use App\Numbering\DocumentType;
 use App\Purchasing\PriceSuggester;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
+use App\Purchasing\PurchaseVoider;
 use App\Stock\StockLedger;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -47,6 +49,7 @@ class PurchaseController extends Controller
         private readonly PriceSuggester $prices,
         private readonly StockLedger $ledger,
         private readonly DocumentNumbering $numbering,
+        private readonly PurchaseVoider $voider,
     ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
@@ -55,7 +58,7 @@ class PurchaseController extends Controller
         $search = $request->string('q')->trim()->toString();
 
         $query = Purchase::query()
-            ->with(['supplier', 'creator', 'lines', 'expenses'])
+            ->with(['supplier', 'creator', 'voider', 'lines', 'expenses'])
             ->when($search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($inner) => $inner->where('supplier_invoice', 'like', $like)
@@ -168,6 +171,17 @@ class PurchaseController extends Controller
                 'confirmed_at' => Carbon::now(),
             ])->save();
         });
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    /**
+     * Voids a confirmed purchase with a reason (ATB-9.1). The goods it received leave the stock;
+     * that is only possible while none of them was sold or moved.
+     */
+    public function void(VoidRequest $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        $this->voider->void($purchase, $request->user()?->id, $request->string('reason')->toString());
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
     }
@@ -336,7 +350,7 @@ class PurchaseController extends Controller
 
     private function fresh(Purchase $purchase): Purchase
     {
-        return $purchase->refresh()->load(['supplier', 'creator', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse', 'expenses.category', 'expenses.supplier']);
+        return $purchase->refresh()->load(['supplier', 'creator', 'voider', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse', 'expenses.category', 'expenses.supplier']);
     }
 
     /**
@@ -371,6 +385,7 @@ class PurchaseController extends Controller
             'total_dop' => $this->inPesos($total, $purchase)->amount(Scale::TOTAL),
             'created_by' => $purchase->creator === null ? null : ['id' => $purchase->creator->id, 'name' => $purchase->creator->name],
             'confirmed_at' => $purchase->confirmed_at?->toIso8601String(),
+            'voided' => $purchase->voidSummary(),
             // Whether the person asking may change it, so the screen can offer it.
             'editable' => $purchase->status === PurchaseStatus::Draft && $this->mayEdit($purchase, $user),
         ];

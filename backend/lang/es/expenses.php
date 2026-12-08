@@ -7,4 +7,5 @@ return [
     'not_yours' => 'Solo puedes cambiar los borradores que creaste.',
     'already_confirmed' => 'Este gasto ya está confirmado.',
     'credit_needs_supplier' => 'Un gasto a crédito necesita el suplidor al que se le debe.',
+    'void_only_confirmed' => 'Solo se puede anular un gasto confirmado. Un borrador se elimina.',
 ];

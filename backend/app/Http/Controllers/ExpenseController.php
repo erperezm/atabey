@@ -7,6 +7,7 @@ use App\Expenses\ExpenseStatus;
 use App\Expenses\PaymentTerms;
 use App\Http\Requests\Expenses\ExpenseListRequest;
 use App\Http\Requests\Expenses\ExpenseRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Supplier;
@@ -40,7 +41,7 @@ class ExpenseController extends Controller
         $search = $request->string('q')->trim()->toString();
 
         $query = Expense::query()
-            ->with(['category', 'supplier', 'creator'])
+            ->with(['category', 'supplier', 'creator', 'voider'])
             ->when($search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($inner) => $inner->where('description', 'like', $like)
@@ -71,7 +72,7 @@ class ExpenseController extends Controller
 
     public function show(Request $request, Project $project, Expense $expense): JsonResponse
     {
-        return response()->json($this->present($expense->load(['category', 'supplier', 'creator']), $request->user()));
+        return response()->json($this->present($expense->load(['category', 'supplier', 'creator', 'voider']), $request->user()));
     }
 
     public function store(ExpenseRequest $request, Project $project): JsonResponse
@@ -109,6 +110,26 @@ class ExpenseController extends Controller
                 'number' => $this->numbering->next($project, DocumentType::Expense),
                 'confirmed_at' => Carbon::now(),
             ])->save();
+        });
+
+        return response()->json($this->present($this->fresh($expense), $request->user()));
+    }
+
+    /**
+     * Voids a confirmed expense with a reason (ATB-9.1). It stays on record but stops counting.
+     * Voiding it twice, or at the same moment as someone else, changes nothing the second time.
+     */
+    public function void(VoidRequest $request, Project $project, Expense $expense): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($expense, $userId, $reason): void {
+            $locked = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === ExpenseStatus::Confirmed, 409, __('expenses.void_only_confirmed'));
+
+            $locked->forceFill(['status' => ExpenseStatus::Voided])->save();
+            $locked->markVoided($userId, $reason);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
@@ -160,7 +181,7 @@ class ExpenseController extends Controller
 
     private function fresh(Expense $expense): Expense
     {
-        return $expense->refresh()->load(['category', 'supplier', 'creator']);
+        return $expense->refresh()->load(['category', 'supplier', 'creator', 'voider']);
     }
 
     /**
@@ -186,6 +207,7 @@ class ExpenseController extends Controller
             'amount_dop' => $expense->amount_dop,
             'created_by' => $expense->creator === null ? null : ['id' => $expense->creator->id, 'name' => $expense->creator->name],
             'confirmed_at' => $expense->confirmed_at?->toIso8601String(),
+            'voided' => $expense->voidSummary(),
             // Whether the person asking may change and confirm it, so the screen can offer it.
             'editable' => $expense->status === ExpenseStatus::Draft && $this->mayEdit($expense, $user),
         ];

@@ -75,6 +75,7 @@ const moved: StockTransfer = {
   received_by: null,
   quantity: '5.000',
   note: 'Tidy up',
+  voided: null,
   created_by: { id: 1, name: 'Ana' },
 };
 /** Twenty bottles sent to the annex that nobody has received yet. */
@@ -293,5 +294,68 @@ describe('StockTransfersPage', () => {
 
     expect(root().querySelector('form')).toBeNull();
     expect(root().textContent).toContain('Moves made');
+  });
+
+  it('voids a made transfer with a reason and reads the lists again', () => {
+    open();
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Void')!.click();
+    fixture.detectChanges();
+    const input = root().querySelector(
+      'input[placeholder="Reason for voiding"]',
+    ) as HTMLInputElement;
+    input.value = 'Wrong aisle';
+    input.dispatchEvent(new Event('input'));
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Confirm void')!
+      .click();
+
+    const request = http.expectOne({
+      method: 'POST',
+      url: 'api/projects/4/stock/transfers/1/void',
+    });
+    expect(request.request.body).toEqual({ reason: 'Wrong aisle' });
+    request.flush({ ...moved, status: 'voided' });
+    transitRequest().flush({ ...history, data: [] });
+    historyRequest().flush(history);
+  });
+
+  it('shows a voided transfer with its reason and no void button', () => {
+    TestBed.configureTestingModule({
+      imports: [StockTransfersPage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        { provide: ProjectPermissions, useValue: { can: () => true } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(StockTransfersPage);
+    fixture.detectChanges();
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
+    transitRequest().flush({ ...history, data: [] });
+    http.expectOne((r) => r.url === 'api/projects/4/stock').flush(summary);
+    http.expectOne('api/projects/4/locations').flush(locations);
+    historyRequest().flush({
+      ...history,
+      data: [
+        {
+          ...moved,
+          status: 'voided',
+          voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Wrong aisle' },
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Voided: Wrong aisle');
+    expect(
+      [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
+    ).toBe(false);
   });
 });

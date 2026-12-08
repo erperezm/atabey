@@ -23,6 +23,17 @@
     @if (readOnly()) {
       <p class="hint">{{ 'purchases.readOnly' | transloco }}</p>
     }
+    @if (current.voided; as v) {
+      <p class="hint">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</p>
+    } @else if (current.status === 'confirmed') {
+      <p *appCan="'purchases.void'">
+        <app-void-panel
+          [busy]="busy()"
+          [error]="errors()['void'] ?? null"
+          (confirmed)="voidIt($event)"
+        />
+      </p>
+    }
   }
 
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>

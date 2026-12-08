@@ -697,7 +697,8 @@
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} expenses)",
     "back": "Back to the project",
-    "backToList": "Back to the expenses"
+    "backToList": "Back to the expenses",
+    "voided": "Expense voided."
   },
   "expenseCategories": {
     "title": "Expense categories",
@@ -826,8 +827,10 @@
         "completed": "Moved",
         "in_transit": "In transit",
         "received": "Received",
-        "cancelled": "Called back"
-      }
+        "cancelled": "Called back",
+        "voided": "Voided"
+      },
+      "voided": "The transfer was voided. The goods are back where they were."
     },
     "moveStock": "Move stock",
     "writeOff": "Write off goods",
@@ -1018,7 +1021,8 @@
       "difference": "Difference: {{n}}",
       "empty": "Nothing counted yet. Scan the first box.",
       "backToDraft": "Back to the draft"
-    }
+    },
+    "voided": "Purchase voided. Its goods left the stock."
   },
   "shrinkage": {
     "title": "Write off goods",
@@ -1045,11 +1049,6 @@
     "manageReasons": "Reasons",
     "back": "Back to stock",
     "actions": "Actions",
-    "void": "Void",
-    "voidReason": "Reason for voiding",
-    "voidReasonRequired": "Say why you void it (at least 3 characters).",
-    "voidConfirm": "Void write-off",
-    "voidCancel": "Cancel",
     "voided": "Write-off voided. The goods are back in the stock.",
     "voidedBy": "Voided: {{ reason }}"
   },
@@ -1070,5 +1069,13 @@
     "error": "The change could not be saved.",
     "loadError": "The reasons could not be loaded.",
     "back": "Back to the project"
+  },
+  "voiding": {
+    "void": "Void",
+    "reason": "Reason for voiding",
+    "reasonRequired": "Say why you void it (at least 3 characters).",
+    "confirm": "Confirm void",
+    "cancel": "Cancel",
+    "voidedBy": "Voided: {{ reason }}"
   }
 }

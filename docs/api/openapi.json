@@ -1689,6 +1689,21 @@
                           "confirmed_at": {
                             "type": ["string", "null"]
                           },
+                          "voided": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "at": {
+                                "type": ["string", "null"]
+                              },
+                              "by": {
+                                "type": ["string", "null"]
+                              },
+                              "reason": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["at", "by", "reason"]
+                          },
                           "editable": {
                             "type": "boolean",
                             "description": "Whether the person asking may change and confirm it, so the screen can offer it."
@@ -1712,6 +1727,7 @@
                           "amount_dop",
                           "created_by",
                           "confirmed_at",
+                          "voided",
                           "editable"
                         ]
                       }
@@ -1866,6 +1882,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change and confirm it, so the screen can offer it."
@@ -1889,6 +1920,7 @@
                     "amount_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable"
                   ]
                 }
@@ -2022,6 +2054,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change and confirm it, so the screen can offer it."
@@ -2045,6 +2092,7 @@
                     "amount_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable"
                   ]
                 }
@@ -2183,6 +2231,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change and confirm it, so the screen can offer it."
@@ -2206,6 +2269,7 @@
                     "amount_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable"
                   ]
                 }
@@ -2396,6 +2460,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change and confirm it, so the screen can offer it."
@@ -2419,6 +2498,7 @@
                     "amount_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable"
                   ]
                 }
@@ -2433,6 +2513,189 @@
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expenses/{expense}/void": {
+      "post": {
+        "operationId": "projects.expenses.void",
+        "summary": "Voids a confirmed expense with a reason (ATB-9.1). It stays on record but stops counting.\nVoiding it twice, or at the same moment as someone else, changes nothing the second time",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expense",
+            "in": "path",
+            "required": true,
+            "description": "The expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "expense_date": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "receipt_number": {
+                      "type": ["string", "null"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "amount_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "expense_date",
+                    "category",
+                    "description",
+                    "supplier",
+                    "receipt_number",
+                    "type_606",
+                    "payment_terms",
+                    "due_date",
+                    "currency",
+                    "exchange_rate",
+                    "amount",
+                    "amount_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "voided",
+                    "editable"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           }
         }
       }
@@ -5635,6 +5898,21 @@
                           "confirmed_at": {
                             "type": ["string", "null"]
                           },
+                          "voided": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "at": {
+                                "type": ["string", "null"]
+                              },
+                              "by": {
+                                "type": ["string", "null"]
+                              },
+                              "reason": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["at", "by", "reason"]
+                          },
                           "editable": {
                             "type": "boolean",
                             "description": "Whether the person asking may change it, so the screen can offer it."
@@ -5824,6 +6102,7 @@
                           "total_dop",
                           "created_by",
                           "confirmed_at",
+                          "voided",
                           "editable",
                           "lines",
                           "expenses"
@@ -5983,6 +6262,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change it, so the screen can offer it."
@@ -6172,6 +6466,7 @@
                     "total_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable",
                     "lines",
                     "expenses"
@@ -6310,6 +6605,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change it, so the screen can offer it."
@@ -6499,6 +6809,7 @@
                     "total_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable",
                     "lines",
                     "expenses"
@@ -6642,6 +6953,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change it, so the screen can offer it."
@@ -6831,6 +7157,7 @@
                     "total_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable",
                     "lines",
                     "expenses"
@@ -7009,6 +7336,21 @@
                     "confirmed_at": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "editable": {
                       "type": "boolean",
                       "description": "Whether the person asking may change it, so the screen can offer it."
@@ -7198,6 +7540,7 @@
                     "total_dop",
                     "created_by",
                     "confirmed_at",
+                    "voided",
                     "editable",
                     "lines",
                     "expenses"
@@ -7214,6 +7557,360 @@
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/purchases/{purchase}/void": {
+      "post": {
+        "operationId": "projects.purchases.void",
+        "summary": "Voids a confirmed purchase with a reason (ATB-9.1). The goods it received leave the stock;\nthat is only possible while none of them was sold or moved",
+        "tags": ["Purchase"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "purchase",
+            "in": "path",
+            "required": true,
+            "description": "The purchase ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "purchase_date": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "supplier_invoice": {
+                      "type": ["string", "null"]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["batch", "container"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "origin": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "rate_overridden": {
+                      "type": "boolean"
+                    },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
+                    "line_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expenses_total_dop": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    },
+                    "total_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change it, so the screen can offer it."
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name", "unit"]
+                          },
+                          "packaging": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "factor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "factor"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "expected_quantity": {
+                            "type": ["string", "null"]
+                          },
+                          "unit_cost": {
+                            "type": "string"
+                          },
+                          "line_total": {
+                            "type": "string"
+                          },
+                          "line_total_dop": {
+                            "type": "string"
+                          },
+                          "batch_number": {
+                            "type": ["string", "null"]
+                          },
+                          "expiry_date": {
+                            "type": ["string", "null"]
+                          },
+                          "location": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "warehouse": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "product",
+                          "packaging",
+                          "quantity",
+                          "expected_quantity",
+                          "unit_cost",
+                          "line_total",
+                          "line_total_dop",
+                          "batch_number",
+                          "expiry_date",
+                          "location",
+                          "warehouse"
+                        ]
+                      }
+                    },
+                    "expenses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "purchase_date",
+                    "supplier",
+                    "supplier_invoice",
+                    "kind",
+                    "payment_terms",
+                    "due_date",
+                    "origin",
+                    "currency",
+                    "exchange_rate",
+                    "rate_overridden",
+                    "proration_method",
+                    "line_count",
+                    "expenses_total_dop",
+                    "total",
+                    "total_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "voided",
+                    "editable",
+                    "lines",
+                    "expenses"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           }
         }
       }
@@ -10030,7 +10727,7 @@
                           },
                           "status": {
                             "type": "string",
-                            "enum": ["completed", "in_transit", "received", "cancelled"]
+                            "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
                           },
                           "to": {
                             "type": ["object", "null"],
@@ -10081,6 +10778,21 @@
                           "note": {
                             "type": ["string", "null"]
                           },
+                          "voided": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "at": {
+                                "type": ["string", "null"]
+                              },
+                              "by": {
+                                "type": ["string", "null"]
+                              },
+                              "reason": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["at", "by", "reason"]
+                          },
                           "created_by": {
                             "type": ["object", "null"],
                             "properties": {
@@ -10107,6 +10819,7 @@
                           "received_by",
                           "quantity",
                           "note",
+                          "voided",
                           "created_by"
                         ]
                       }
@@ -10231,7 +10944,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                      "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
                     },
                     "to": {
                       "type": ["object", "null"],
@@ -10282,6 +10995,21 @@
                     "note": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "created_by": {
                       "type": ["object", "null"],
                       "properties": {
@@ -10308,6 +11036,7 @@
                     "received_by",
                     "quantity",
                     "note",
+                    "voided",
                     "created_by"
                   ]
                 }
@@ -10416,7 +11145,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                      "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
                     },
                     "to": {
                       "type": ["object", "null"],
@@ -10467,6 +11196,21 @@
                     "note": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "created_by": {
                       "type": ["object", "null"],
                       "properties": {
@@ -10493,6 +11237,7 @@
                     "received_by",
                     "quantity",
                     "note",
+                    "voided",
                     "created_by"
                   ]
                 }
@@ -10609,7 +11354,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                      "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
                     },
                     "to": {
                       "type": ["object", "null"],
@@ -10660,6 +11405,21 @@
                     "note": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "created_by": {
                       "type": ["object", "null"],
                       "properties": {
@@ -10686,6 +11446,217 @@
                     "received_by",
                     "quantity",
                     "note",
+                    "voided",
+                    "created_by"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/transfers/{transfer}/void": {
+      "post": {
+        "operationId": "projects.stock.transfers.void",
+        "summary": "Voids a transfer that was made or received (ATB-9.1): the goods go back to the place they\nleft. If they are no longer where they arrived (sold or moved on), it cannot be voided.\nGoods still in transit are called back with the cancel action instead",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "description": "The transfer ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name"]
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date"]
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
+                    },
+                    "to": {
+                      "type": ["object", "null"],
+                      "description": "Null while the goods are in transit: the place is chosen when they are received.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "to_warehouse": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "received_at": {
+                      "type": ["string", "null"]
+                    },
+                    "received_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at",
+                    "product",
+                    "batch",
+                    "from",
+                    "status",
+                    "to",
+                    "to_warehouse",
+                    "received_at",
+                    "received_by",
+                    "quantity",
+                    "note",
+                    "voided",
                     "created_by"
                   ]
                 }
@@ -10802,7 +11773,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["completed", "in_transit", "received", "cancelled"]
+                      "enum": ["completed", "in_transit", "received", "cancelled", "voided"]
                     },
                     "to": {
                       "type": ["object", "null"],
@@ -10853,6 +11824,21 @@
                     "note": {
                       "type": ["string", "null"]
                     },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
                     "created_by": {
                       "type": ["object", "null"],
                       "properties": {
@@ -10879,6 +11865,7 @@
                     "received_by",
                     "quantity",
                     "note",
+                    "voided",
                     "created_by"
                   ]
                 }

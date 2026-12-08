@@ -322,4 +322,46 @@ class StockTransferTest extends TestCase
 
         $this->assertSame(1, Activity::query()->where('log_name', 'stock_transfers')->where('event', 'created')->count());
     }
+
+    public function test_voiding_a_transfer_puts_the_goods_back_where_they_were(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->assertCreated()->json('id');
+
+        $this->postJson($this->url()."/{$id}/void", [])->assertJsonValidationErrors('reason');
+        $this->postJson($this->url()."/{$id}/void", ['reason' => 'Wrong aisle'])
+            ->assertOk()->assertJsonPath('status', 'voided')->assertJsonPath('voided.reason', 'Wrong aisle');
+
+        $this->assertSame('50.000', $this->balance($this->general));
+        $this->assertSame('0.000', $this->balance($this->aisle));
+        $this->postJson($this->url()."/{$id}/void", ['reason' => 'Again'])->assertStatus(409);
+    }
+
+    public function test_a_transfer_cannot_be_voided_when_the_goods_moved_on(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->assertCreated()->json('id');
+        app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->issue($this->batch, $this->aisle, '5'));
+
+        $this->postJson($this->url()."/{$id}/void", ['reason' => 'Mistake'])->assertStatus(409);
+
+        $this->assertSame('30.000', $this->balance($this->general));
+        $this->assertSame('15.000', $this->balance($this->aisle));
+        $this->assertSame('completed', StockTransfer::query()->findOrFail($id)->status->value);
+    }
+
+    public function test_goods_in_transit_are_called_back_not_voided(): void
+    {
+        $annex = $this->warehouseNamed($this->project, 'Annex');
+        $this->as(ProjectRole::Operator);
+        $id = $this->postJson("/api/projects/{$this->project->id}/stock/shipments", [
+            'batch_id' => $this->batch->id, 'from_location_id' => $this->general->id, 'to_warehouse_id' => $annex->id, 'quantity' => '10',
+        ])->assertCreated()->json('id');
+
+        $this->postJson($this->url()."/{$id}/void", ['reason' => 'Mistake'])->assertStatus(409);
+    }
+
+    public function test_a_viewer_cannot_void_a_transfer(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->json('id');
+        $this->as(ProjectRole::Viewer)->postJson($this->url()."/{$id}/void", ['reason' => 'No right'])->assertForbidden();
+    }
 }

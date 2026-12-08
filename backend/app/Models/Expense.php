@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Audit\Audited;
 use App\Expenses\ExpenseStatus;
 use App\Expenses\PaymentTerms;
+use App\Models\Concerns\CanBeVoided;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
@@ -38,7 +39,7 @@ use Illuminate\Support\Carbon;
  */
 class Expense extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -62,6 +63,7 @@ class Expense extends Model
             'expense_date' => 'date',
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
+            'voided_at' => 'datetime',
             'number' => 'integer',
         ];
     }

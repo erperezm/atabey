@@ -62,7 +62,7 @@ test.describe('shrinkage void', () => {
     await page.goto('/projects/4/stock/shrinkage');
     await page.getByRole('button', { name: 'Void', exact: true }).click();
     await page.getByPlaceholder('Reason for voiding').fill('Counted wrong');
-    await page.getByRole('button', { name: 'Void write-off' }).click();
+    await page.getByRole('button', { name: 'Confirm void' }).click();
 
     await expect(page.getByText('Voided: Counted wrong')).toBeVisible();
     expect(sent).toEqual({ reason: 'Counted wrong' });

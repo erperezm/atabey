@@ -14,4 +14,6 @@ return [
     'nothing_to_prorate_by_value' => 'Ninguna línea tiene costo, así que los gastos no se pueden repartir por valor.',
     'percent_must_be_100' => 'Los porcentajes de las líneas deben sumar 100.',
     'line_without_quantity' => 'Cada línea necesita más de cero recibido. Quita las líneas que no llegaron.',
+    'void_only_confirmed' => 'Solo se puede anular una compra confirmada. Un borrador se elimina.',
+    'void_goods_moved' => 'Parte de esta mercancía ya se vendió, se movió o se dio de baja. Anula eso primero, o pide a un administrador que corrija la compra.',
 ];

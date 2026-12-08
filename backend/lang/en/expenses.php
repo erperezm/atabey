@@ -7,4 +7,5 @@ return [
     'not_yours' => 'You can only change the drafts you created.',
     'already_confirmed' => 'This expense is already confirmed.',
     'credit_needs_supplier' => 'An expense on credit needs the supplier it is owed to.',
+    'void_only_confirmed' => 'Only a confirmed expense can be voided. A draft is deleted instead.',
 ];

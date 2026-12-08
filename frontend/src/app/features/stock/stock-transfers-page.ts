@@ -17,6 +17,7 @@ import { InputTextModule } from 'primeng/inputtext';
 
 import { CanDirective } from '../../core/projects/can.directive';
 import { Notifier } from '../../core/notifications/notifier';
+import { VoidPanel } from '../../core/ui/void-panel';
 import { Location, LocationsApi } from '../warehouse/locations-api';
 import { Warehouse, WarehousesApi } from '../warehouse/warehouses-api';
 import {
@@ -43,6 +44,7 @@ import {
     ButtonModule,
     InputTextModule,
     CanDirective,
+    VoidPanel,
   ],
   templateUrl: './stock-transfers-page.html',
   styleUrl: './stock-transfers-page.scss',
@@ -71,6 +73,8 @@ export class StockTransfersPage implements OnInit {
   protected readonly busy = signal(false);
   /** Messages of the server by field, plus `_` for a failure without one. */
   protected readonly errors = signal<Record<string, string>>({});
+  /** What went wrong with a void, shown next to its reason. */
+  protected readonly voidError = computed(() => this.errors()['_'] ?? null);
   protected readonly stockLink = ['/projects', this.projectId, 'stock'];
 
   protected readonly form = this.fb.group({
@@ -267,6 +271,12 @@ export class StockTransfersPage implements OnInit {
       this.api.receive(this.projectId, move.id, this.landAt()[move.id] ?? null),
       'received',
     );
+  }
+
+  /** Voids a transfer that was made or received: the goods return to where they left. */
+  protected voidMove(move: StockTransfer, reason: string): void {
+    if (this.busy()) return;
+    this.land(move, this.api.voidTransfer(this.projectId, move.id, reason), 'voided');
   }
 
   /** Calls goods in transit back to their origin warehouse. */

@@ -203,7 +203,7 @@ describe('ShrinkagePage', () => {
     reason.value = ' Counted wrong ';
     reason.dispatchEvent(new Event('input'));
     [...root().querySelectorAll('button')]
-      .find((b) => b.textContent?.trim() === 'Void write-off')!
+      .find((b) => b.textContent?.trim() === 'Confirm void')!
       .click();
 
     const request = http.expectOne({
@@ -223,7 +223,7 @@ describe('ShrinkagePage', () => {
     [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Void')!.click();
     fixture.detectChanges();
     [...root().querySelectorAll('button')]
-      .find((b) => b.textContent?.trim() === 'Void write-off')!
+      .find((b) => b.textContent?.trim() === 'Confirm void')!
       .click();
     fixture.detectChanges();
 

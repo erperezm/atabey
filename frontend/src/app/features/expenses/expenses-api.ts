@@ -26,6 +26,8 @@ export interface Expense {
   amount: string;
   amount_dop: string;
   created_by: { id: number; name: string } | null;
+  /** Set when it was voided (ATB-9.1). */
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
   confirmed_at: string | null;
   /** Whether the person asking may change and confirm it. */
   editable: boolean;
@@ -90,6 +92,11 @@ export class ExpensesApi {
 
   update(projectId: number, id: number, expense: ExpenseInput): Observable<Expense> {
     return this.api.patch<Expense>(`projects/${projectId}/expenses/${id}`, expense);
+  }
+
+  /** Voids a confirmed expense with a reason. */
+  void(projectId: number, id: number, reason: string): Observable<Expense> {
+    return this.api.post<Expense>(`projects/${projectId}/expenses/${id}/void`, { reason });
   }
 
   confirm(projectId: number, id: number): Observable<Expense> {

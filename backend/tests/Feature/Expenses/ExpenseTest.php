@@ -305,4 +305,21 @@ class ExpenseTest extends TestCase
         $events = Activity::query()->where('log_name', 'expenses')->where('subject_id', $id)->orderBy('id')->pluck('event')->all();
         $this->assertSame(['created', 'updated', 'updated'], $events);
     }
+
+    public function test_a_confirmed_expense_is_voided_once_with_a_reason(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->postJson($this->url(), $this->data())->assertCreated()->json('id');
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Too early'])->assertStatus(409);
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+
+        $this->postJson($this->url("/{$id}/void"), [])->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Paid twice'])
+            ->assertOk()->assertJsonPath('status', 'voided')->assertJsonPath('voided.reason', 'Paid twice')
+            ->assertJsonPath('number', 'EXP-000001');
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Again'])->assertStatus(409);
+        $this->getJson($this->url('?status=voided'))->assertJsonCount(1, 'data');
+
+        $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
+    }
 }
