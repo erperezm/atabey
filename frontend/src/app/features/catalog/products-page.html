@@ -9,18 +9,67 @@
   <a [routerLink]="['/projects', projectId, 'products', 'new']">{{ 'products.add' | transloco }}</a>
 </p>
 
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'products.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'products.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-category">{{ 'products.category' | transloco }}</label>
+  <select id="filter-category" formControlName="category_id" (change)="search()">
+    <option [ngValue]="null">{{ 'products.allCategories' | transloco }}</option>
+    @for (category of categories(); track category.id) {
+      <option [ngValue]="category.id">{{ category.name }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="filter-status">{{ 'products.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'products.anyStatus' | transloco }}</option>
+    <option value="active">{{ 'products.active' | transloco }}</option>
+    <option value="inactive">{{ 'products.inactive' | transloco }}</option>
+  </select>
+  <button type="submit">{{ 'products.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'products.clear' | transloco }}</button>
+</form>
+
 @if (failed()) {
   <p class="error" role="alert">{{ 'products.loadError' | transloco }}</p>
-} @else if (products(); as list) {
-  @if (list.length === 0) {
-    <p class="hint">{{ 'products.empty' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'products.noMatches' : 'products.empty') | transloco }}</p>
   } @else {
     <table>
       <thead>
         <tr>
-          <th scope="col">{{ 'products.code' | transloco }}</th>
-          <th scope="col">{{ 'products.name' | transloco }}</th>
-          <th scope="col">{{ 'products.category' | transloco }}</th>
+          <th scope="col" [attr.aria-sort]="ariaSort('code')">
+            <button type="button" class="sort" (click)="sortBy('code')">
+              {{ 'products.code' | transloco }}
+              @if (sort() === 'code') {
+                <span aria-hidden="true">{{ direction() === 'asc' ? '▲' : '▼' }}</span>
+              }
+            </button>
+          </th>
+          <th scope="col" [attr.aria-sort]="ariaSort('name')">
+            <button type="button" class="sort" (click)="sortBy('name')">
+              {{ 'products.name' | transloco }}
+              @if (sort() === 'name') {
+                <span aria-hidden="true">{{ direction() === 'asc' ? '▲' : '▼' }}</span>
+              }
+            </button>
+          </th>
+          <th scope="col" [attr.aria-sort]="ariaSort('category')">
+            <button type="button" class="sort" (click)="sortBy('category')">
+              {{ 'products.category' | transloco }}
+              @if (sort() === 'category') {
+                <span aria-hidden="true">{{ direction() === 'asc' ? '▲' : '▼' }}</span>
+              }
+            </button>
+          </th>
           <th scope="col">{{ 'products.unit' | transloco }}</th>
           <th scope="col">{{ 'products.status' | transloco }}</th>
           <th scope="col">
@@ -29,7 +78,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (product of list; track product.id) {
+        @for (product of current.data; track product.id) {
           <tr [class.inactive]="!product.active">
             <th scope="row">{{ product.code }}</th>
             <td>{{ product.name }}</td>
@@ -65,6 +114,32 @@
         }
       </tbody>
     </table>
+
+    <nav class="pager" [attr.aria-label]="'products.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'products.previous' | transloco }}
+      </button>
+      <span>{{
+        'products.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'products.next' | transloco }}
+      </button>
+    </nav>
   }
 }
 

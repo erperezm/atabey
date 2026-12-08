@@ -1169,7 +1169,7 @@
     "/projects/{project}/products": {
       "get": {
         "operationId": "projects.products.index",
-        "summary": "All products, by code. Search, filters and paging come with ATB-3.4",
+        "summary": "The products of the project, one page at a time. `q` looks in the code and the name,\n`category_id` and `status` narrow the list, `sort` and `direction` order it",
         "tags": ["Product"],
         "parameters": [
           {
@@ -1180,6 +1180,54 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["active", "inactive"]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["code", "name", "category"]
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"]
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
           }
         ],
         "responses": {
@@ -1188,79 +1236,103 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "code": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "category": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
                         "type": "object",
                         "properties": {
                           "id": {
                             "type": "integer"
                           },
-                          "name": {
+                          "code": {
                             "type": "string"
-                          }
-                        },
-                        "required": ["id", "name"]
-                      },
-                      "unit": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "integer"
                           },
                           "name": {
                             "type": "string"
                           },
-                          "symbol": {
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "unit": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "symbol": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "symbol"]
+                          },
+                          "weight_per_unit": {
+                            "type": ["string", "null"]
+                          },
+                          "itbis_applies": {
+                            "type": "boolean"
+                          },
+                          "tracks_expiry": {
+                            "type": "boolean"
+                          },
+                          "min_stock": {
                             "type": "string"
+                          },
+                          "profit_percent": {
+                            "type": ["string", "null"]
+                          },
+                          "active": {
+                            "type": "boolean"
                           }
                         },
-                        "required": ["id", "name", "symbol"]
-                      },
-                      "weight_per_unit": {
-                        "type": ["string", "null"]
-                      },
-                      "itbis_applies": {
-                        "type": "boolean"
-                      },
-                      "tracks_expiry": {
-                        "type": "boolean"
-                      },
-                      "min_stock": {
-                        "type": "string"
-                      },
-                      "profit_percent": {
-                        "type": ["string", "null"]
-                      },
-                      "active": {
-                        "type": "boolean"
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "category",
+                          "unit",
+                          "weight_per_unit",
+                          "itbis_applies",
+                          "tracks_expiry",
+                          "min_stock",
+                          "profit_percent",
+                          "active"
+                        ]
                       }
                     },
-                    "required": [
-                      "id",
-                      "code",
-                      "name",
-                      "category",
-                      "unit",
-                      "weight_per_unit",
-                      "itbis_applies",
-                      "tracks_expiry",
-                      "min_stock",
-                      "profit_percent",
-                      "active"
-                    ]
-                  }
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
                 }
               }
             }
@@ -1273,6 +1345,9 @@
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           }
         }
       },

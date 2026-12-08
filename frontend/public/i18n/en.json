@@ -394,6 +394,17 @@
     "deleteError": "The product could not be deleted.",
     "empty": "There are no products yet.",
     "loadError": "The products could not be loaded.",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "search": "Search",
+    "searchPlaceholder": "Search by code or name",
+    "searchButton": "Search",
+    "clear": "Clear",
+    "allCategories": "All categories",
+    "anyStatus": "Any status",
+    "noMatches": "No product matches the search.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} products)"
   }
 }

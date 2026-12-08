@@ -113,7 +113,8 @@ class ProductTest extends TestCase
         $this->make(['code' => 'Z'], Project::factory()->create());
 
         $this->as(ProjectRole::Viewer)->getJson($this->url())->assertOk()
-            ->assertJsonCount(2)->assertJsonPath('0.code', 'A')->assertJsonPath('1.code', 'B');
+            ->assertJsonCount(2, 'data')->assertJsonPath('data.0.code', 'A')->assertJsonPath('data.1.code', 'B')
+            ->assertJsonPath('meta.total', 2);
     }
 
     public function test_an_operator_edits_and_deactivates_a_product(): void
@@ -124,7 +125,7 @@ class ProductTest extends TestCase
             ->patchJson($this->url("/{$product->id}"), $this->data(['name' => 'New name', 'active' => false, 'profit_percent' => '45']))
             ->assertOk()->assertJsonPath('name', 'New name')->assertJsonPath('active', false)->assertJsonPath('profit_percent', '45.00');
 
-        $this->getJson($this->url())->assertJsonCount(1);
+        $this->getJson($this->url())->assertJsonCount(1, 'data');
     }
 
     public function test_a_viewer_cannot_create_or_edit_and_an_operator_cannot_delete(): void
@@ -142,7 +143,7 @@ class ProductTest extends TestCase
 
         $this->as(ProjectRole::Admin)->deleteJson($this->url("/{$product->id}"))->assertNoContent();
 
-        $this->getJson($this->url())->assertJsonCount(0);
+        $this->getJson($this->url())->assertJsonCount(0, 'data');
         $this->getJson($this->url("/{$product->id}"))->assertNotFound();
         $this->postJson($this->url(), $this->data(['code' => 'old']))
             ->assertUnprocessable()->assertJsonValidationErrors('code');
