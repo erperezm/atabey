@@ -10,6 +10,7 @@ use App\Projects\Members;
 use App\Projects\ProjectRole;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
 
@@ -41,6 +42,7 @@ class AuditLogBrowseTest extends TestCase
         parent::tearDown();
     }
 
+    /** @param array<string, string|int> $query */
     private function url(string $suffix = '', array $query = []): string
     {
         return "/api/projects/{$this->project->id}/audit-log{$suffix}".($query === [] ? '' : '?'.http_build_query($query));
@@ -54,6 +56,10 @@ class AuditLogBrowseTest extends TestCase
         return app(CurrentProject::class)->runAs($this->project, fn () => DailyRate::query()->create(['rate_date' => $date, 'dop_per_usd' => $value]));
     }
 
+    /**
+     * @param  array<string, string|int>  $query
+     * @return TestResponse<Response>
+     */
     private function read(string $suffix = '', array $query = []): TestResponse
     {
         $this->app['auth']->forgetGuards();

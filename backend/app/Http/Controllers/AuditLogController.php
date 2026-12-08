@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Audit\Activity;
 use App\Http\Requests\Projects\AuditLogRequest;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 
 /**
