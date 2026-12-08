@@ -1472,7 +1472,8 @@
     "thanks": "Thank you for your purchase.",
     "print": "Print",
     "newSale": "New sale",
-    "loadError": "The invoice could not be loaded."
+    "loadError": "The invoice could not be loaded.",
+    "downloadPdf": "Download the PDF"
   },
   "sales": {
     "title": "Sales",

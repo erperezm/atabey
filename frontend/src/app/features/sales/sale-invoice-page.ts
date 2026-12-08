@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { environment } from '../../../environments/environment';
 import { SaleDetail, SalesApi } from './sales-api';
 
 /** The two paper sizes of an invoice: the 80 mm thermal ticket and the full letter page. */
@@ -37,6 +38,8 @@ export class SaleInvoicePage implements OnInit {
   protected readonly projectId = Number(this.route.paramMap.get('id'));
   private readonly saleId = Number(this.route.paramMap.get('saleId'));
 
+  /** The full-page PDF the server makes, the one sent to customers. */
+  protected readonly pdfUrl = `${environment.apiBaseUrl}/projects/${this.projectId}/sales/${this.saleId}/pdf`;
   protected readonly sale = signal<SaleDetail | null>(null);
   protected readonly failed = signal(false);
   protected readonly format = signal<InvoiceFormat>(

@@ -1472,7 +1472,8 @@
     "thanks": "Gracias por su compra.",
     "print": "Imprimir",
     "newSale": "Nueva venta",
-    "loadError": "No se pudo cargar la factura."
+    "loadError": "No se pudo cargar la factura.",
+    "downloadPdf": "Descargar el PDF"
   },
   "sales": {
     "title": "Ventas",

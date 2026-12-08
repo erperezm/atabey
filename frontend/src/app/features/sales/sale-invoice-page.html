@@ -100,6 +100,7 @@
 
   <p class="no-print">
     <button type="button" (click)="print()">{{ 'invoice.print' | transloco }}</button>
+    <a [href]="pdfUrl" target="_blank" rel="noopener">{{ 'invoice.downloadPdf' | transloco }}</a>
     <a [routerLink]="newSaleLink">{{ 'invoice.newSale' | transloco }}</a>
   </p>
 }

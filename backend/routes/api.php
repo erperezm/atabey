@@ -179,6 +179,7 @@ Route::prefix('projects/{project}')
         Route::put('/sales/{sale}/correct', [SaleController::class, 'correct'])->middleware('can:sales.correct')->name('projects.sales.correct');
         Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('can:sales.void')->name('projects.sales.void');
         Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->middleware('can:sales.delete')->name('projects.sales.destroy');
+        Route::get('/sales/{sale}/pdf', [SaleController::class, 'pdf'])->middleware('can:sales.view')->name('projects.sales.pdf');
         Route::get('/sales/{sale}', [SaleController::class, 'show'])->middleware('can:sales.view')->name('projects.sales.show');
         Route::get('/stock/products/{product}/kardex', [StockKardexController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.kardex');
         Route::get('/stock/products/{product}', [StockController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.show');

@@ -115,6 +115,15 @@ describe('SaleInvoicePage', () => {
     expect(root().querySelector('.invoice')!.classList).toContain('letter');
   });
 
+  it('links to the PDF the server makes for the customer', () => {
+    open();
+    http.expectOne('api/projects/4/sales/5').flush(sale);
+    fixture.detectChanges();
+
+    const link = root().querySelector('a[href$="/projects/4/sales/5/pdf"]');
+    expect(link?.textContent).toContain('Download the PDF');
+  });
+
   it('says so when the invoice cannot be loaded', () => {
     open();
     http.expectOne('api/projects/4/sales/5').flush({}, { status: 404, statusText: 'Not Found' });

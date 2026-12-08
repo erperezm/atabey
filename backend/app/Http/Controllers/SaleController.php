@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
 use App\Sales\CreditWarnings;
+use App\Sales\InvoicePdf;
 use App\Sales\SalePayments;
 use App\Sales\SaleProcessor;
 use App\Sales\SaleVoider;
@@ -68,6 +69,17 @@ class SaleController extends Controller
     public function show(Request $request, Project $project, Sale $sale): JsonResponse
     {
         return response()->json($this->present($this->loaded($sale), $request->user()?->can('cost.view') === true, true));
+    }
+
+    /** The full-page PDF of an invoice, the one that is sent to the customer (ATB-13.7). */
+    public function pdf(Project $project, Sale $sale, InvoicePdf $pdf): Response
+    {
+        $sale = $this->loaded($sale);
+
+        return response($pdf->render($sale), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.DocumentType::Invoice->reference((int) $sale->number).'.pdf"',
+        ]);
     }
 
     public function store(SaleRequest $request, Project $project): JsonResponse
