@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Catalog\ProductListRequest;
 use App\Http\Requests\Catalog\ProductRequest;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Products of a project (ATB-3.3). Every member reads them; operators create and edit (and
@@ -14,12 +17,43 @@ use Illuminate\Http\Response;
  */
 class ProductController extends Controller
 {
-    /** All products, by code. Search, filters and paging come with ATB-3.4. */
-    public function index(Project $project): JsonResponse
+    /**
+     * The products of the project, one page at a time. `q` looks in the code and the name,
+     * `category_id` and `status` narrow the list, `sort` and `direction` order it.
+     */
+    public function index(ProductListRequest $request, Project $project): JsonResponse
     {
-        $products = Product::query()->with(['category', 'unit'])->orderBy('code')->get();
+        $search = $request->string('q')->trim()->toString();
+        $direction = $request->input('direction') === 'desc' ? 'desc' : 'asc';
 
-        return response()->json($products->map(fn (Product $product): array => $this->present($product))->all());
+        $query = Product::query()->with(['category', 'unit'])
+            ->when($search !== '', function ($q) use ($search): void {
+                // `%` and `_` typed by the user are plain characters, not wildcards.
+                $like = '%'.addcslashes($search, '\\%_').'%';
+                $q->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('name', 'like', $like));
+            })
+            ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
+            ->when($request->input('status') === 'active', fn ($q) => $q->where('active', true))
+            ->when($request->input('status') === 'inactive', fn ($q) => $q->where('active', false));
+
+        if ($request->input('sort') === 'category') {
+            $query->orderBy(Category::query()->select('name')->whereColumn('categories.id', 'products.category_id'), $direction);
+        } else {
+            $query->orderBy($request->input('sort') === 'name' ? 'name' : 'code', $direction);
+        }
+
+        /** @var LengthAwarePaginator<int, Product> $page */
+        $page = $query->orderBy('id')->paginate($request->integer('per_page', 25));
+
+        return response()->json([
+            'data' => $page->getCollection()->map(fn (Product $product): array => $this->present($product))->values(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+        ]);
     }
 
     public function show(Project $project, Product $product): JsonResponse

@@ -29,6 +29,12 @@ describe('ProductsPage', () => {
   const button = (text: string) =>
     [...root().querySelectorAll('button')].find((b) => b.textContent?.includes(text));
 
+  const page = (list: Product[], current = 1, last = 1) => ({
+    data: list,
+    meta: { current_page: current, last_page: last, per_page: 25, total: list.length },
+  });
+  const categories = [{ id: 1, name: 'Fungicides' }];
+
   function open(allowed: string[], list: Product[] = [product(1, 'A1'), product(2, 'B2', false)]) {
     TestBed.configureTestingModule({
       imports: [ProductsPage, translocoTesting],
@@ -46,9 +52,13 @@ describe('ProductsPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductsPage);
     fixture.detectChanges();
-    http.expectOne('api/projects/4/products').flush(list);
+    http.expectOne('api/projects/4/categories').flush(categories);
+    http.expectOne(listUrl()).flush(page(list));
     fixture.detectChanges();
   }
+
+  /** The list request: the address of the endpoint with its query. */
+  const listUrl = (query = 'sort=code&direction=asc&page=1') => `api/projects/4/products?${query}`;
 
   afterEach(() => http.verify());
 
@@ -87,7 +97,77 @@ describe('ProductsPage', () => {
     button('Confirm delete')?.click();
 
     http.expectOne({ method: 'DELETE', url: 'api/projects/4/products/1' }).flush(null);
-    http.expectOne('api/projects/4/products').flush([product(2, 'B2', false)]);
+    http.expectOne(listUrl()).flush(page([product(2, 'B2', false)]));
+  });
+
+  it('searches by text and category, starting from the first page', () => {
+    open(['products.view']);
+
+    const q = root().querySelector('#q') as HTMLInputElement;
+    q.value = 'cop';
+    q.dispatchEvent(new Event('input'));
+    const select = root().querySelector('#filter-category') as HTMLSelectElement;
+    select.value = select.options[1].value;
+    select.dispatchEvent(new Event('change'));
+
+    http
+      .expectOne(listUrl('q=cop&category_id=1&sort=code&direction=asc&page=1'))
+      .flush(page([product(1, 'A1')]));
+  });
+
+  it('sorts by a column and reverses it on a second click', () => {
+    open(['products.view']);
+
+    (root().querySelectorAll('th button')[1] as HTMLButtonElement).click();
+    http.expectOne(listUrl('sort=name&direction=asc&page=1')).flush(page([product(1, 'A1')]));
+    fixture.detectChanges();
+    expect(root().querySelectorAll('th')[1].getAttribute('aria-sort')).toBe('ascending');
+
+    (root().querySelectorAll('th button')[1] as HTMLButtonElement).click();
+    http.expectOne(listUrl('sort=name&direction=desc&page=1')).flush(page([]));
+  });
+
+  it('moves between pages', () => {
+    TestBed.configureTestingModule({
+      imports: [ProductsPage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },
+        },
+        { provide: ProjectPermissions, useValue: { can: () => false } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProductsPage);
+    fixture.detectChanges();
+    http.expectOne('api/projects/4/categories').flush(categories);
+    http.expectOne(listUrl()).flush(page([product(1, 'A1')], 1, 2));
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Page 1 of 2');
+    button('Next')?.click();
+    http.expectOne(listUrl('sort=code&direction=asc&page=2')).flush(page([product(3, 'C3')], 2, 2));
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('C3');
+    expect((button('Next') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('says that nothing matches when a search finds no product', () => {
+    open(['products.view']);
+
+    const q = root().querySelector('#q') as HTMLInputElement;
+    q.value = 'zzz';
+    q.dispatchEvent(new Event('input'));
+    (root().querySelector('.filters button[type="submit"]') as HTMLButtonElement).click();
+    http.expectOne(listUrl('q=zzz&sort=code&direction=asc&page=1')).flush(page([]));
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('No product matches the search.');
   });
 
   it('says so when there are no products', () => {

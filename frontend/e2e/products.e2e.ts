@@ -49,7 +49,12 @@ test.describe('products', () => {
         list.push(created);
         return route.fulfill({ status: 201, json: created });
       }
-      return route.fulfill({ json: list });
+      return route.fulfill({
+        json: {
+          data: list,
+          meta: { current_page: 1, last_page: 1, per_page: 25, total: list.length },
+        },
+      });
     });
 
     await page.goto('/projects/4/products');

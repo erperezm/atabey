@@ -21,6 +21,23 @@ export interface Product {
   active: boolean;
 }
 
+/** What the list can be searched, filtered and sorted by (ATB-3.4). */
+export interface ProductQuery {
+  q?: string;
+  category_id?: number | null;
+  status?: 'active' | 'inactive' | '';
+  sort?: 'code' | 'name' | 'category';
+  direction?: 'asc' | 'desc';
+  page?: number;
+  per_page?: number;
+}
+
+/** One page of products with the totals the pager needs. */
+export interface ProductPage {
+  data: Product[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
 /** What the form sends. */
 export interface ProductInput {
   code: string;
@@ -40,8 +57,13 @@ export interface ProductInput {
 export class ProductsApi {
   private readonly api = inject(ApiClient);
 
-  list(projectId: number): Observable<Product[]> {
-    return this.api.get<Product[]>(`projects/${projectId}/products`);
+  list(projectId: number, query: ProductQuery = {}): Observable<ProductPage> {
+    // Empty filters are left out so the address stays short and the server applies no filter.
+    return this.api.get<ProductPage>(`projects/${projectId}/products`, {
+      ...query,
+      q: query.q || undefined,
+      status: query.status || undefined,
+    });
   }
 
   get(projectId: number, id: number): Observable<Product> {

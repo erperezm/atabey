@@ -394,6 +394,17 @@
     "deleteError": "No se pudo eliminar el producto.",
     "empty": "Todavía no hay productos.",
     "loadError": "No se pudieron cargar los productos.",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar por código o nombre",
+    "searchButton": "Buscar",
+    "clear": "Limpiar",
+    "allCategories": "Todas las categorías",
+    "anyStatus": "Cualquier estado",
+    "noMatches": "Ningún producto coincide con la búsqueda.",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} productos)"
   }
 }
