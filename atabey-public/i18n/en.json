@@ -423,7 +423,25 @@
     "choosePhoto": "Choose a photo",
     "removePhoto": "Remove photo",
     "photoHint": "JPG, PNG, WebP or GIF up to 5 MB. It is scaled down to 400 px.",
-    "photoError": "The photo could not be saved."
+    "photoError": "The photo could not be saved.",
+    "pricing": {
+      "title": "Pricing",
+      "latestCost": "Latest batch cost",
+      "averageCost": "Average cost of stock on hand",
+      "suggested": "Suggested price: {{ price }} ({{ percent }}% {{ method }})",
+      "margin": "margin",
+      "markup": "markup",
+      "use": "Use this price",
+      "noCost": "There are no batches yet, so there is no cost to suggest a price from.",
+      "net": "Price without ITBIS",
+      "itbis": "ITBIS ({{ rate }}%)",
+      "final": "Price with ITBIS",
+      "profit": "Profit per unit",
+      "belowCost": "This price is below the cost: every sale would lose money."
+    },
+    "salePrice": "Sale price",
+    "priceWithItbis": "Prices include ITBIS",
+    "priceWithoutItbis": "Prices are without ITBIS"
   },
   "packagings": {
     "title": "Packagings",

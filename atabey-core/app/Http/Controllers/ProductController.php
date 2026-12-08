@@ -11,7 +11,9 @@ use App\Models\Category;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Pricing\ProductPricing;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -122,6 +124,18 @@ class ProductController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Costs, suggested price and profit of a product (ATB-6.1 to 6.3). `price` tries a price
+     * without saving it. It shows costs, so it needs `cost.view`.
+     */
+    public function pricing(Request $request, Project $project, Product $product): JsonResponse
+    {
+        $data = $request->validate(['price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999999', 'decimal:0,4']]);
+        $price = isset($data['price']) ? (string) $data['price'] : null;
+
+        return response()->json(app(ProductPricing::class)->for($product, $project, $price));
+    }
+
     /** Soft delete: the product disappears from every list but its code stays taken. */
     public function destroy(Project $project, Product $product): Response
     {
@@ -146,6 +160,7 @@ class ProductController extends Controller
             'tracks_expiry' => $product->tracks_expiry,
             'min_stock' => $product->min_stock,
             'profit_percent' => $product->profit_percent,
+            'sale_price' => $product->sale_price,
             'active' => $product->active,
             // The picture changes with each upload; the name works as a version for the cache.
             'photo' => $product->photo_path === null ? null : pathinfo($product->photo_path, PATHINFO_FILENAME),
