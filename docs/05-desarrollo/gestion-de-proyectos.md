@@ -118,3 +118,23 @@ API: `GET /api/projects/{project}/settings` for every member; `PATCH` for the pr
 Angular: `/projects/:id/settings`, linked from the project home to those who hold `settings.manage`, with the project backup download. The logo upload arrives with ATB-3.5.
 
 Tests: `ProjectSettingsTest`, the specs of `SettingsPage` and `ProjectHomePage`, and `e2e/settings.e2e.ts`.
+
+## Daily exchange rate (ATB-2.7)
+
+Pesos per US dollar for each day, per project. Documents in USD cannot be saved or confirmed until **today's** rate exists; each document keeps the rate it used, so changing a past rate never changes a document that already has its copy.
+
+| Call                                                | Who                                                   | Does                                               |
+| --------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |
+| `GET /api/projects/{project}/exchange-rates`        | Every member                                          | Today's state, the latest 60 rates and the history |
+| `GET /api/projects/{project}/exchange-rates/today`  | Every member                                          | `{date, rate, missing}`; the banner reads it       |
+| `PUT /api/projects/{project}/exchange-rates/{date}` | Project admin or platform admin (`exchange_rate.set`) | Sets or changes the rate of a day (`rate` > 0)     |
+
+Rules: today is in the time zone of the business (America/Santo_Domingo); a future day is refused (422), a past day can be corrected; setting the same value again records nothing. The value is stored with six decimals (`DECIMAL(15,6)`, `ExchangeRate`).
+
+**History.** Every set or change is kept in `exchange_rate_changes` (day, old and new value, who, when). It stands in for the audit log until ATB-9.3 exists; that story takes these entries over.
+
+**Blocking USD.** Code that saves or confirms a USD document calls `DailyRates::requireToday()` first: it returns the `ExchangeRate` to copy into the document, or throws a validation error (`exchange_rate`, 422) while the rate is missing. `DailyRates::on($date)` reads any day.
+
+Angular: `/projects/:id/exchange-rates` (form for those with `exchange_rate.set`, latest rates, history) and a banner under the top bar (`RateBanner`, fed by `ExchangeRateStatus`) while today's rate is missing, with a link for those who may set it.
+
+Tests: `ExchangeRateTest`, the specs of `RateBanner`, `ExchangeRatesPage` and `ProjectHomePage`, and `e2e/exchange-rates.e2e.ts`.

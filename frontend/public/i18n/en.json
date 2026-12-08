@@ -191,7 +191,8 @@
     "saved": "The project was saved.",
     "saveError": "We could not save the project. Try again.",
     "loadError": "We could not load the projects. Try again.",
-    "settings": "Settings"
+    "settings": "Settings",
+    "exchangeRates": "USD rate"
   },
   "members": {
     "title": "Project members",
@@ -265,5 +266,30 @@
     "backupHint": "Download all the data of this project.",
     "backupDownload": "Download backup",
     "back": "Back to the project"
+  },
+  "rates": {
+    "title": "USD exchange rate",
+    "hint": "Pesos per US dollar, set once a day. Until today's rate exists, no document in USD can be saved or confirmed.",
+    "today": "Today ({{ date }})",
+    "todayMissing": "Today's rate has not been set yet.",
+    "todayValue": "1 US$ = RD$ {{ rate }}",
+    "rateLabel": "Pesos per US dollar",
+    "save": "Set today's rate",
+    "saved": "Rate saved.",
+    "error": "The rate could not be saved.",
+    "latest": "Latest rates",
+    "empty": "No rate has been set yet.",
+    "date": "Date",
+    "rate": "Rate",
+    "setBy": "Set by",
+    "history": "History of changes",
+    "noHistory": "No changes yet.",
+    "from": "From",
+    "to": "To",
+    "changedBy": "Changed by",
+    "loadError": "The rates could not be loaded.",
+    "back": "Back to the project",
+    "banner": "Today's USD exchange rate is missing. Documents in USD cannot be saved or confirmed until it is set.",
+    "bannerAction": "Set it now"
   }
 }

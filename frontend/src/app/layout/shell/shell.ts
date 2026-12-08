@@ -15,6 +15,7 @@ import { Language } from '../../core/i18n/language';
 import { isLang } from '../../core/i18n/i18n.config';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { ProjectSelector } from '../project-selector/project-selector';
+import { RateBanner } from '../rate-banner/rate-banner';
 
 /** One entry of the side menu. */
 interface MenuItem {
@@ -33,6 +34,7 @@ interface MenuItem {
 @Component({
   selector: 'app-shell',
   imports: [
+    RateBanner,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,

@@ -39,6 +39,7 @@ final class Permissions
         'stats.finance.view' => ProjectRole::Admin,
         'members.manage' => ProjectRole::Admin,
         'settings.manage' => ProjectRole::Admin,
+        'exchange_rate.set' => ProjectRole::Admin,
     ];
 
     /**
