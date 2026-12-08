@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Sales\SaleCorrectionRequest;
 use App\Http\Requests\Sales\SaleRequest;
 use App\Http\Requests\VoidRequest;
 use App\Models\Customer;
@@ -39,7 +40,7 @@ class SaleController extends Controller
     {
         /** @var LengthAwarePaginator<int, Sale> $page */
         $page = Sale::query()
-            ->with(['customer', 'seller', 'warehouse', 'voider'])
+            ->with(['customer', 'seller', 'warehouse', 'voider', 'corrector'])
             ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
             ->when($request->filled('from'), fn ($q) => $q->whereDate('sold_on', '>=', $request->string('from')->toString()))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('sold_on', '<=', $request->string('to')->toString()))
@@ -80,6 +81,25 @@ class SaleController extends Controller
             $this->present($this->loaded($sale), $user->can('cost.view') === true, true),
             $created ? 201 : 200,
         );
+    }
+
+    /**
+     * Corrects a processed sale as an admin (ATB-9.5): same data as a new sale plus the reason.
+     * The stock of the old lines goes back and the sale is worked out again; its number stays.
+     */
+    public function correct(SaleCorrectionRequest $request, Project $project, Sale $sale): JsonResponse
+    {
+        $user = $request->user();
+        abort_if($user === null, 401);
+        $data = $request->validated();
+
+        $this->authorizeChanges($request, $data);
+        $this->assertCustomer($data);
+        $warehouse = $this->warehouse($project, $user, array_merge($data, ['warehouse_id' => $data['warehouse_id'] ?? $sale->warehouse_id]));
+
+        $this->processor->correct($project, $sale, $user, $warehouse, $data, (string) $data['reason']);
+
+        return response()->json($this->present($this->loaded($sale), $user->can('cost.view') === true, true));
     }
 
     /** Voids a sale with a reason (ATB-9.1): the goods go back to their batches, the invoice stays. */
@@ -170,7 +190,7 @@ class SaleController extends Controller
     private function loaded(Sale $sale): Sale
     {
         return Sale::query()
-            ->with(['customer', 'seller', 'warehouse', 'voider', 'lines.product', 'lines.packaging', 'lines.batches'])
+            ->with(['customer', 'seller', 'warehouse', 'voider', 'corrector', 'lines.product', 'lines.packaging', 'lines.batches'])
             ->findOrFail($sale->id);
     }
 
@@ -190,6 +210,7 @@ class SaleController extends Controller
             'warehouse' => ['id' => $sale->warehouse->id, 'name' => $sale->warehouse->name],
             'note' => $sale->note,
             'voided' => $sale->voidSummary(),
+            'corrected' => $sale->correctionSummary(),
             'subtotal' => $sale->subtotal,
             'discount_total' => $sale->discount_total,
             'itbis_total' => $sale->itbis_total,

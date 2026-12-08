@@ -3,7 +3,6 @@
 namespace App\Sales;
 
 use App\Models\Batch;
-use App\Models\Customer;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
@@ -18,6 +17,7 @@ use App\Numbering\DocumentNumbering;
 use App\Numbering\DocumentType;
 use App\Stock\ExpiredBatchException;
 use App\Stock\InsufficientStockException;
+use App\Stock\MovementType;
 use App\Stock\StockBalance;
 use App\Stock\StockLedger;
 use Brick\Math\BigDecimal;
@@ -72,27 +72,81 @@ final class SaleProcessor
     /** @param  array<string, mixed>  $data */
     private function create(Project $project, User $seller, Warehouse $warehouse, array $data): Sale
     {
-        /** @var list<array<string, mixed>> $lines */
-        $lines = array_values($data['lines']);
-        $customer = isset($data['customer_id']) ? Customer::query()->find($data['customer_id']) : null;
-        $products = Product::query()->whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
-        $packagings = Packaging::query()->whereIn('id', array_filter(array_column($lines, 'packaging_id')))->get()->keyBy('id');
-
-        $pool = new StockPool($this->lockedBalances($warehouse, $products->keys()->all()));
-
-        $sale = new Sale([
+        $sale = new Sale($this->header($data, $warehouse) + [
             'number' => $this->numbering->next($project, DocumentType::Invoice),
             'idempotency_key' => (string) $data['idempotency_key'],
-            'customer_id' => $customer?->id,
             'seller_id' => $seller->id,
-            'warehouse_id' => $warehouse->id,
-            'sold_on' => $data['sold_on'] ?? Carbon::today()->toDateString(),
-            'payment_type' => (string) $data['payment_type'],
-            'note' => $data['note'] ?? null,
             'subtotal' => '0', 'discount_total' => '0', 'itbis_total' => '0', 'total' => '0', 'cost_total' => '0', 'profit_total' => '0',
         ]);
         $sale->created_by = $seller->id;
         $sale->save();
+
+        $this->fill($sale, $project, $seller, $warehouse, $data);
+
+        return $sale;
+    }
+
+    /**
+     * Corrects a processed sale as an admin (ATB-9.5): the goods of the old lines go back to
+     * where they came from, and the sale is worked out again from the corrected data, as if it
+     * had been typed right the first time. The number, the key and the seller stay; the old
+     * values stay in the audit log. A voided sale cannot be corrected.
+     *
+     * @param  array<string, mixed>  $data  The validated request
+     */
+    public function correct(Project $project, Sale $sale, User $admin, Warehouse $warehouse, array $data, string $reason): Sale
+    {
+        return DB::transaction(function () use ($project, $sale, $admin, $warehouse, $data, $reason): Sale {
+            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->isVoided(), 409, __('sales.correct_voided'));
+
+            $locked->load('lines.batches.batch', 'lines.batches.location');
+            foreach ($locked->lines as $line) {
+                foreach ($line->batches as $taken) {
+                    $this->ledger->move($taken->batch, $taken->location, MovementType::Reversal, $taken->quantity, $locked, $admin->id, $reason);
+                    $taken->delete();
+                }
+                $line->delete();
+            }
+
+            $locked->forceFill($this->header($data, $warehouse))->save();
+            $this->fill($locked, $project, $admin, $warehouse, $data);
+            $locked->markCorrected($admin->id, $reason);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * The header fields a sale takes from a request.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function header(array $data, Warehouse $warehouse): array
+    {
+        return [
+            'customer_id' => $data['customer_id'] ?? null,
+            'warehouse_id' => $warehouse->id,
+            'sold_on' => $data['sold_on'] ?? Carbon::today()->toDateString(),
+            'payment_type' => (string) $data['payment_type'],
+            'note' => $data['note'] ?? null,
+        ];
+    }
+
+    /**
+     * Prices the lines, takes the goods out of stock and stores the totals, cost and profit.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function fill(Sale $sale, Project $project, User $seller, Warehouse $warehouse, array $data): void
+    {
+        /** @var list<array<string, mixed>> $lines */
+        $lines = array_values($data['lines']);
+        $products = Product::query()->whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
+        $packagings = Packaging::query()->whereIn('id', array_filter(array_column($lines, 'packaging_id')))->get()->keyBy('id');
+
+        $pool = new StockPool($this->lockedBalances($warehouse, $products->keys()->all()));
 
         $sums = ['subtotal' => BigDecimal::zero(), 'discount' => BigDecimal::zero(), 'itbis' => BigDecimal::zero(), 'total' => BigDecimal::zero(), 'cost' => BigDecimal::zero()];
 
@@ -144,7 +198,6 @@ final class SaleProcessor
             'cost_total' => (string) $sums['cost'], 'profit_total' => (string) $sums['subtotal']->minus($sums['cost']),
         ])->save();
 
-        return $sale;
     }
 
     /**

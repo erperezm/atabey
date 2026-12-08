@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Models\Concerns\CanBeCorrected;
 use App\Models\Concerns\CanBeVoided;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
  */
 class Sale extends Model
 {
-    use Audited, BelongsToProject, CanBeVoided;
+    use Audited, BelongsToProject, CanBeCorrected, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -57,7 +58,7 @@ class Sale extends Model
      */
     protected function casts(): array
     {
-        return ['sold_on' => 'date', 'voided_at' => 'datetime'];
+        return ['sold_on' => 'date', 'voided_at' => 'datetime', 'corrected_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Customer, $this> */
