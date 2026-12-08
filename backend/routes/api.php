@@ -34,6 +34,7 @@ use App\Http\Controllers\StockKardexController;
 use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierPaymentController;
+use App\Http\Controllers\SupplierStatementController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
@@ -195,6 +196,8 @@ Route::prefix('projects/{project}')
         Route::post('/purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('can:purchases.void')->name('projects.purchases.void');
         Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
         Route::get('/payables', [PayableController::class, 'index'])->middleware('can:payables.view')->name('projects.payables.index');
+        Route::get('/payables/aging', [PayableController::class, 'aging'])->middleware('can:payables.view')->name('projects.payables.aging');
+        Route::get('/suppliers/{supplier}/statement', SupplierStatementController::class)->middleware('can:payables.view')->name('projects.suppliers.statement');
         Route::get('/payables/{payable}', [PayableController::class, 'show'])->middleware('can:payables.view')->name('projects.payables.show');
         Route::patch('/payables/{payable}', [PayableController::class, 'update'])->middleware('can:payables.correct')->name('projects.payables.update');
         Route::get('/supplier-payments', [SupplierPaymentController::class, 'index'])->middleware('can:supplier_payments.view')->name('projects.supplier-payments.index');

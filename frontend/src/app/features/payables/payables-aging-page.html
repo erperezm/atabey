@@ -1,0 +1,62 @@
+<h1>{{ 'aging.title' | transloco }}</h1>
+<p class="hint">{{ 'aging.hint' | transloco }}</p>
+
+<form class="filters" (submit)="$event.preventDefault(); load()">
+  <label for="as-of">{{ 'aging.asOf' | transloco }}</label>
+  <input pInputText id="as-of" type="date" [formControl]="asOf" />
+  <button type="submit">{{ 'aging.show' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'aging.loadError' | transloco }}</p>
+} @else if (aging(); as current) {
+  @if (current.rows.length === 0) {
+    <p class="hint">{{ 'aging.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'aging.supplier' | transloco }}</th>
+          <th scope="col">{{ 'aging.currency' | transloco }}</th>
+          @for (bucket of buckets; track bucket) {
+            <th scope="col" class="amount">{{ 'aging.buckets.' + bucket | transloco }}</th>
+          }
+          <th scope="col" class="amount">{{ 'aging.total' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of current.rows; track row.supplier?.id + row.currency) {
+          <tr>
+            <th scope="row">
+              <a
+                [routerLink]="['/projects', projectId, 'suppliers', row.supplier?.id, 'statement']"
+                >{{ row.supplier?.name }}</a
+              >
+            </th>
+            <td>{{ row.currency }}</td>
+            @for (bucket of buckets; track bucket) {
+              <td class="amount">{{ row[bucket] }}</td>
+            }
+            <td class="amount">{{ row.total }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        @for (row of current.totals; track row.currency) {
+          <tr>
+            <th scope="row">{{ 'aging.totals' | transloco }}</th>
+            <td>{{ row.currency }}</td>
+            @for (bucket of buckets; track bucket) {
+              <td class="amount">{{ row[bucket] }}</td>
+            }
+            <td class="amount">{{ row.total }}</td>
+          </tr>
+        }
+      </tfoot>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="listLink">{{ 'aging.back' | transloco }}</a>
+</p>

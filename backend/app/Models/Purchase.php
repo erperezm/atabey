@@ -105,6 +105,12 @@ class Purchase extends Model
         return $this->hasMany(PurchaseExpense::class)->orderBy('position');
     }
 
+    /** The number of the supplier's own invoice, as printed on it. */
+    public function supplierDocument(): ?string
+    {
+        return $this->supplier_invoice;
+    }
+
     /** `PUR-000012`, or null while it is a draft. */
     public function reference(): ?string
     {

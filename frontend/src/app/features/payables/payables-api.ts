@@ -60,8 +60,73 @@ export class PayablesApi {
     });
   }
 
+  /** What is owed grouped by days overdue, as of a day (today when left out). */
+  aging(projectId: number, asOf?: string): Observable<Aging> {
+    return this.api.get<Aging>(`projects/${projectId}/payables/aging`, {
+      as_of: asOf || undefined,
+    });
+  }
+
+  /** A supplier's statement over a date range (all of its history when left out). */
+  statement(
+    projectId: number,
+    supplierId: number,
+    from?: string,
+    to?: string,
+  ): Observable<SupplierStatement> {
+    return this.api.get<SupplierStatement>(
+      `projects/${projectId}/suppliers/${supplierId}/statement`,
+      {
+        from: from || undefined,
+        to: to || undefined,
+      },
+    );
+  }
+
   /** Moves the due date (admins). */
   setDueDate(projectId: number, id: number, dueDate: string): Observable<Payable> {
     return this.api.patch<Payable>(`projects/${projectId}/payables/${id}`, { due_date: dueDate });
   }
+}
+
+/** One row of the aging: what a supplier is owed in a currency, by days past the due date. */
+export interface AgingRow {
+  supplier: { id: number; name: string } | null;
+  currency: 'DOP' | 'USD';
+  current: string;
+  d1_30: string;
+  d31_60: string;
+  d61_90: string;
+  d90_plus: string;
+  total: string;
+}
+
+export interface Aging {
+  as_of: string;
+  rows: AgingRow[];
+  totals: AgingRow[];
+}
+
+/** A supplier's invoices and payments over a date range, with a running balance per currency. */
+export interface SupplierStatement {
+  supplier: { id: number; name: string; document_number: string };
+  from: string | null;
+  to: string | null;
+  currencies: {
+    currency: 'DOP' | 'USD';
+    opening: string;
+    invoiced: string;
+    paid: string;
+    closing: string;
+  }[];
+  lines: {
+    date: string;
+    type: 'invoice' | 'payment';
+    document: string | null;
+    reference: string | null;
+    currency: 'DOP' | 'USD';
+    charge: string;
+    payment: string;
+    balance: string;
+  }[];
 }
