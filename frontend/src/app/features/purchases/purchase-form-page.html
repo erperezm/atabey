@@ -258,6 +258,14 @@
           }
 
           @if (purchase()?.lines?.[i]; as saved) {
+            @if (saved.suggested_price !== null) {
+              <p class="line-total">
+                {{ 'purchases.suggestedPrice' | transloco }}: RD$ {{ saved.suggested_price }} ({{
+                  'purchases.expectedMargin' | transloco
+                }}
+                {{ saved.expected_margin }}%)
+              </p>
+            }
             @if (expenses.length > 0) {
               <p class="line-total">
                 {{ 'purchases.costPerUnit' | transloco }}: RD$ {{ saved.original_unit_cost_dop }} →
@@ -438,6 +446,18 @@
           [loading]="busy()"
           [disabled]="busy()"
         />
+      }
+      @if (purchaseId !== null && !readOnly()) {
+        <p-button
+          type="button"
+          severity="secondary"
+          [label]="'purchases.confirm' | transloco"
+          [disabled]="busy() || form.dirty"
+          (onClick)="confirm()"
+        />
+        @if (form.dirty) {
+          <span class="hint">{{ 'purchases.saveFirst' | transloco }}</span>
+        }
       }
       <a [routerLink]="listLink">{{
         (readOnly() ? 'purchases.backToList' : 'purchases.cancel') | transloco

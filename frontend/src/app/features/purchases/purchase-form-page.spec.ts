@@ -99,6 +99,9 @@ const existing: Purchase = {
       allocated_dop: '12500.00',
       original_unit_cost_dop: '881.2500',
       final_unit_cost_dop: '943.7500',
+      suggested_price: null,
+      expected_margin: null,
+      batch_id: null,
     },
   ],
   expenses: [
@@ -308,6 +311,49 @@ describe('PurchaseFormPage', () => {
     expect(request.request.body.proration_method).toBe('manual');
     expect(request.request.body.lines[0].proration_percent).toBe(100);
     request.flush(existing);
+  });
+
+  it('confirms a saved draft and goes back to the list', () => {
+    open(existing);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const button = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Confirm purchase'),
+    )!;
+
+    expect(button.disabled).toBe(false);
+    button.click();
+
+    http.expectOne({ method: 'POST', url: 'api/projects/4/purchases/9/confirm' }).flush({
+      ...existing,
+      status: 'confirmed',
+    });
+    expect(navigate).toHaveBeenCalledWith(['/projects', 4, 'purchases']);
+  });
+
+  it('does not offer to confirm while there are unsaved changes', () => {
+    open(existing);
+    type('batch-0', 'L-2');
+    fixture.detectChanges();
+
+    const button = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Confirm purchase'),
+    )!;
+    expect(button.disabled).toBe(true);
+    expect(root().textContent).toContain('Save your changes before confirming.');
+  });
+
+  it('shows the reason when confirming is refused', () => {
+    open(existing);
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Confirm purchase'))!
+      .click();
+
+    http
+      .expectOne({ method: 'POST', url: 'api/projects/4/purchases/9/confirm' })
+      .flush({ message: 'That location is switched off.' }, { status: 422, statusText: 'x' });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('That location is switched off.');
   });
 
   it('does not send a form that is incomplete', () => {
