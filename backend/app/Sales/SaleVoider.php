@@ -2,6 +2,7 @@
 
 namespace App\Sales;
 
+use App\Accounting\SalePoster;
 use App\Models\Sale;
 use App\Stock\MovementType;
 use App\Stock\StockLedger;
@@ -17,6 +18,7 @@ final class SaleVoider
     public function __construct(
         private readonly StockLedger $ledger,
         private readonly SalePayments $payments,
+        private readonly SalePoster $books,
     ) {}
 
     public function void(Sale $sale, ?int $userId, string $reason): void
@@ -34,6 +36,7 @@ final class SaleVoider
 
             // What was taken at the till is voided with it; collected credit blocks the void.
             $this->payments->void($locked, $userId, $reason);
+            $this->books->void($locked, $userId);
             $locked->markVoided($userId, $reason);
         });
     }

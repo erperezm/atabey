@@ -13,6 +13,8 @@ use App\Models\CustomerPaymentAllocation;
 use App\Models\DailyRate;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Payable;
@@ -62,6 +64,8 @@ final class AuditedModels
         'warehouse' => Warehouse::class,
         'account' => Account::class,
         'account_mapping' => AccountMapping::class,
+        'journal_entry' => JournalEntry::class,
+        'journal_line' => JournalLine::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,
