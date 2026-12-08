@@ -6,6 +6,7 @@ use App\Http\Requests\Warehouse\WarehouseRequest;
 use App\Models\Project;
 use App\Models\Warehouse;
 use App\Rules\ExistsInProject;
+use App\Stock\StockLedger;
 use App\Warehouse\UserWarehouse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,12 +17,11 @@ use Illuminate\Http\Response;
  * them (permission `warehouses.manage`, see routes/api.php).
  *
  * The main warehouse can be renamed but never deleted or deactivated. A warehouse with locations
- * of its own is not deleted; stock stories (ATB-7.2) must also refuse to delete or deactivate
- * one that holds stock.
+ * of its own is not deleted, and one that holds stock is neither deleted nor deactivated (ATB-7.2).
  */
 class WarehouseController extends Controller
 {
-    public function __construct(private readonly UserWarehouse $mine) {}
+    public function __construct(private readonly UserWarehouse $mine, private readonly StockLedger $ledger) {}
 
     /** All warehouses: the main one first, then alphabetical. `is_mine` marks the asker's own. */
     public function index(Request $request, Project $project): JsonResponse
@@ -62,6 +62,10 @@ class WarehouseController extends Controller
         if ($warehouse->is_default) {
             $data['active'] = true;
         }
+        // A warehouse with stock cannot be switched off: nothing could be taken from it any more.
+        if (($data['active'] ?? true) === false && $this->ledger->holdsStock(warehouseId: $warehouse->id)) {
+            return response()->json(['message' => __('stock.warehouse_has_stock')], 409);
+        }
         $warehouse->update($data);
 
         return response()->json($this->present($warehouse->refresh()));
@@ -71,6 +75,9 @@ class WarehouseController extends Controller
     {
         if ($warehouse->is_default) {
             return response()->json(['message' => __('warehouses.default_protected')], 409);
+        }
+        if ($this->ledger->holdsStock(warehouseId: $warehouse->id)) {
+            return response()->json(['message' => __('stock.warehouse_has_stock')], 409);
         }
         // Only its general location may remain; that one goes with the warehouse.
         if ($warehouse->locations()->where('is_default', false)->exists()) {

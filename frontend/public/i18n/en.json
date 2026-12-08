@@ -202,7 +202,8 @@
     "locations": "Warehouse locations",
     "expenses": "Expenses",
     "expenseCategories": "Expense categories",
-    "warehouses": "Warehouses"
+    "warehouses": "Warehouses",
+    "stock": "Stock"
   },
   "members": {
     "title": "Project members",
@@ -720,5 +721,33 @@
     "loadError": "The warehouses could not be loaded.",
     "back": "Back to the project",
     "toLocations": "Manage locations"
+  },
+  "stock": {
+    "title": "Stock",
+    "hint": "What there is of each product, in which warehouse and which batch. Open a product to see its batches with their expiry dates.",
+    "search": "Search stock",
+    "searchPlaceholder": "Search by code or name",
+    "searchButton": "Search",
+    "warehouse": "Warehouse",
+    "allWarehouses": "All warehouses",
+    "product": "Product",
+    "quantity": "Quantity",
+    "warehouses": "By warehouse",
+    "nextExpiry": "Next expiry",
+    "actions": "Actions",
+    "batches": "Batches",
+    "batchesOf": "Batches of {{ name }}",
+    "batch": "Batch",
+    "expiry": "Expiry",
+    "expired": "Expired",
+    "locations": "Locations",
+    "low": "Low stock",
+    "empty": "There is nothing in stock yet.",
+    "loadError": "The stock could not be loaded.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} products)",
+    "back": "Back to the project"
   }
 }

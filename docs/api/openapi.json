@@ -81,6 +81,7 @@
                 "barcode",
                 "supplier",
                 "customer",
+                "batch",
                 "warehouse",
                 "location",
                 "expense_category",
@@ -3176,6 +3177,23 @@
               }
             }
           },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This location still holds stock. Move it out first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
           },
@@ -3222,14 +3240,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "const": "This is the project's general location. It can be renamed, but it cannot be deleted or deactivated."
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This location still holds stock. Move it out first."
+                        }
+                      },
+                      "required": ["message"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This is the project's general location. It can be renamed, but it cannot be deleted or deactivated."
+                        }
+                      },
+                      "required": ["message"]
                     }
-                  },
-                  "required": ["message"]
+                  ]
                 }
               }
             }
@@ -5393,6 +5425,261 @@
         }
       }
     },
+    "/projects/{project}/stock": {
+      "get": {
+        "operationId": "projects.stock.index",
+        "summary": "One page of products that have stock, with their total and the total per warehouse.\n`warehouse_id` narrows it to one warehouse; `q` looks in the code and name",
+        "tags": ["Stock"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": ["integer", "string"]
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name", "unit"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "min_stock": {
+                            "type": "string"
+                          },
+                          "low": {
+                            "type": "boolean",
+                            "description": "Below the minimum counts the whole project, whatever warehouse is being looked at."
+                          },
+                          "next_expiry": {
+                            "type": ["string", "null"]
+                          },
+                          "warehouses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "warehouse_id": {
+                                  "type": "integer"
+                                },
+                                "warehouse": {
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["warehouse_id", "warehouse", "quantity"]
+                            }
+                          }
+                        },
+                        "required": [
+                          "product",
+                          "quantity",
+                          "min_stock",
+                          "low",
+                          "next_expiry",
+                          "warehouses"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/products/{product}": {
+      "get": {
+        "operationId": "projects.stock.show",
+        "summary": "The batches of one product that still have stock, soonest expiry first, with where each is",
+        "tags": ["Stock"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name", "unit"]
+                    },
+                    "batches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "batch_number": {
+                            "type": ["string", "null"]
+                          },
+                          "expiry_date": {
+                            "type": ["string", "null"]
+                          },
+                          "expired": {
+                            "type": "boolean"
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "locations": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "batch_number",
+                          "expiry_date",
+                          "expired",
+                          "quantity",
+                          "locations"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["product", "batches"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/suppliers": {
       "get": {
         "operationId": "projects.suppliers.index",
@@ -6537,6 +6824,23 @@
               }
             }
           },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This warehouse still holds stock. Move it out first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
           },
@@ -6590,6 +6894,16 @@
                         "message": {
                           "type": "string",
                           "const": "This warehouse still has locations. Delete them first."
+                        }
+                      },
+                      "required": ["message"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This warehouse still holds stock. Move it out first."
                         }
                       },
                       "required": ["message"]
