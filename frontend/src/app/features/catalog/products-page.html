@@ -1,0 +1,73 @@
+<h1>{{ 'products.title' | transloco }}</h1>
+<p class="hint">{{ 'products.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p *appCan="'products.create'">
+  <a [routerLink]="['/projects', projectId, 'products', 'new']">{{ 'products.add' | transloco }}</a>
+</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'products.loadError' | transloco }}</p>
+} @else if (products(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'products.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'products.code' | transloco }}</th>
+          <th scope="col">{{ 'products.name' | transloco }}</th>
+          <th scope="col">{{ 'products.category' | transloco }}</th>
+          <th scope="col">{{ 'products.unit' | transloco }}</th>
+          <th scope="col">{{ 'products.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'products.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of list; track product.id) {
+          <tr [class.inactive]="!product.active">
+            <th scope="row">{{ product.code }}</th>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category.name }}</td>
+            <td>{{ product.unit.symbol }}</td>
+            <td>{{ (product.active ? 'products.active' : 'products.inactive') | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === product.id) {
+                <button type="button" (click)="remove(product)">
+                  {{ 'products.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'products.cancel' | transloco }}
+                </button>
+              } @else {
+                <a
+                  *appCan="'products.update'"
+                  [routerLink]="['/projects', projectId, 'products', product.id]"
+                  [attr.aria-label]="'products.editOf' | transloco: { name: product.name }"
+                  >{{ 'products.edit' | transloco }}</a
+                >
+                <button
+                  *appCan="'products.delete'"
+                  type="button"
+                  [attr.aria-label]="'products.deleteOf' | transloco: { name: product.name }"
+                  (click)="deleting.set(product.id)"
+                >
+                  {{ 'products.delete' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'products.back' | transloco }}</a>
+</p>

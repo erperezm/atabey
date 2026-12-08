@@ -1,0 +1,139 @@
+<h1>{{ (productId === null ? 'products.newTitle' : 'products.editTitle') | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'products.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  @if (categories().length === 0 || units().length === 0) {
+    <p class="warning">
+      {{ 'products.needCatalog' | transloco }}
+      <a [routerLink]="['/projects', projectId, 'categories']">{{
+        'projects.categories' | transloco
+      }}</a>
+      ·
+      <a [routerLink]="['/projects', projectId, 'units']">{{ 'projects.units' | transloco }}</a>
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="code">{{ 'products.code' | transloco }}</label>
+      <input pInputText id="code" formControlName="code" maxlength="40" autocomplete="off" />
+      @if (errors()['code']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="name">{{ 'products.name' | transloco }}</label>
+      <input pInputText id="name" formControlName="name" maxlength="160" autocomplete="off" />
+      @if (errors()['name']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="category">{{ 'products.category' | transloco }}</label>
+      <select id="category" formControlName="category_id">
+        <option [ngValue]="null">{{ 'products.choose' | transloco }}</option>
+        @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (errors()['category_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="unit">{{ 'products.unit' | transloco }}</label>
+      <select id="unit" formControlName="unit_id">
+        <option [ngValue]="null">{{ 'products.choose' | transloco }}</option>
+        @for (unit of units(); track unit.id) {
+          <option [ngValue]="unit.id">{{ unit.name }} ({{ unit.symbol }})</option>
+        }
+      </select>
+      @if (errors()['unit_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="weight">{{ 'products.weight' | transloco }}</label>
+      <input
+        pInputText
+        id="weight"
+        type="number"
+        step="0.001"
+        min="0"
+        formControlName="weight_per_unit"
+        inputmode="decimal"
+      />
+      <span class="hint">{{ 'products.weightHint' | transloco }}</span>
+      @if (errors()['weight_per_unit']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="min-stock">{{ 'products.minStock' | transloco }}</label>
+      <input
+        pInputText
+        id="min-stock"
+        type="number"
+        step="0.001"
+        min="0"
+        formControlName="min_stock"
+        inputmode="decimal"
+      />
+      @if (errors()['min_stock']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="profit">{{ 'products.profitPercent' | transloco }}</label>
+      <input
+        pInputText
+        id="profit"
+        type="number"
+        step="0.01"
+        min="0"
+        formControlName="profit_percent"
+        inputmode="decimal"
+      />
+      <span class="hint">{{ 'products.profitHint' | transloco }}</span>
+      @if (errors()['profit_percent']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="itbis_applies" />
+      {{ 'products.itbisApplies' | transloco }}
+    </label>
+    <label class="check">
+      <input type="checkbox" formControlName="tracks_expiry" />
+      {{ 'products.tracksExpiry' | transloco }}
+    </label>
+    @if (productId !== null) {
+      <label class="check">
+        <input type="checkbox" formControlName="active" />
+        {{ 'products.activeLabel' | transloco }}
+      </label>
+    }
+
+    @if (errors()['_']; as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="'products.save' | transloco"
+        [loading]="busy()"
+        [disabled]="busy()"
+      />
+      <a [routerLink]="listLink">{{ 'products.cancel' | transloco }}</a>
+    </div>
+  </form>
+}

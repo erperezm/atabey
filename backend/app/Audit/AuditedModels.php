@@ -4,6 +4,7 @@ namespace App\Audit;
 
 use App\Models\Category;
 use App\Models\DailyRate;
+use App\Models\Product;
 use App\Models\Project;
 use App\Models\Unit;
 use App\Models\User;
@@ -23,5 +24,6 @@ final class AuditedModels
         'daily_rate' => DailyRate::class,
         'category' => Category::class,
         'unit' => Unit::class,
+        'product' => Product::class,
     ];
 }
