@@ -13,6 +13,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
@@ -129,6 +130,10 @@ Route::prefix('projects/{project}')
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->name('projects.customers.show');
         Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update')->name('projects.customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('projects.customers.destroy');
+        Route::get('/locations', [LocationController::class, 'index'])->name('projects.locations.index');
+        Route::post('/locations', [LocationController::class, 'store'])->middleware('can:locations.manage')->name('projects.locations.store');
+        Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');
+        Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->middleware('can:locations.manage')->name('projects.locations.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

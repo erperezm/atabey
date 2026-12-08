@@ -198,7 +198,8 @@
     "units": "Units of measure",
     "products": "Products",
     "suppliers": "Suppliers",
-    "customers": "Customers"
+    "customers": "Customers",
+    "locations": "Warehouse locations"
   },
   "members": {
     "title": "Project members",
@@ -566,6 +567,29 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} customers)",
+    "back": "Back to the project"
+  },
+  "locations": {
+    "title": "Warehouse locations",
+    "hint": "Shelves, aisles, an annex… Each batch is kept in one of them, so you know where to find it.",
+    "name": "Name",
+    "description": "Description",
+    "add": "Add location",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activeLabel": "Active (can receive stock)",
+    "general": "Main location",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOf": "Edit {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The locations could not be loaded.",
     "back": "Back to the project"
   }
 }
