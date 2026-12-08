@@ -26,25 +26,37 @@ final class PurchaseVoider
             $locked = Purchase::query()->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === PurchaseStatus::Confirmed, 409, __('purchases.void_only_confirmed'));
 
-            $receipts = StockMovement::query()
-                ->where('source_type', $locked->getMorphClass())->where('source_id', $locked->id)
-                ->where('type', MovementType::Receipt->value)->with(['batch', 'location'])->orderBy('id')->get();
-
-            // Anything else that happened to these batches means the goods are not all there.
-            $touched = StockMovement::query()->whereIn('batch_id', $receipts->pluck('batch_id'))
-                ->whereNotIn('id', $receipts->pluck('id'))->exists();
-            abort_if($touched, 409, __('purchases.void_goods_moved'));
-
-            try {
-                foreach ($receipts as $receipt) {
-                    $this->ledger->move($receipt->batch, $receipt->location, MovementType::Reversal, (string) BigDecimal::of($receipt->quantity)->negated(), $locked, $userId, $reason);
-                }
-            } catch (InsufficientStockException) {
-                abort(409, __('purchases.void_goods_moved'));
-            }
+            $this->takeGoodsOut($locked, $userId, $reason);
 
             $locked->forceFill(['status' => PurchaseStatus::Voided])->save();
             $locked->markVoided($userId, $reason);
         });
+    }
+
+    /**
+     * Takes the goods the purchase received out of the stock again, each from the place it went
+     * to. Refused (409) when any batch of the purchase was sold, moved, written off or counted
+     * since: those goods are no longer all there. Used to void a purchase and to correct it.
+     */
+    public function takeGoodsOut(Purchase $locked, ?int $userId, string $reason): void
+    {
+        // Only the batches the lines hold now: an earlier correction already took its own out.
+        $batchIds = $locked->lines()->whereNotNull('batch_id')->pluck('batch_id');
+        $receipts = StockMovement::query()->whereIn('batch_id', $batchIds)
+            ->where('source_type', $locked->getMorphClass())->where('source_id', $locked->id)
+            ->where('type', MovementType::Receipt->value)->with(['batch', 'location'])->orderBy('id')->get();
+
+        // Anything else that happened to these batches means the goods are not all there.
+        $touched = StockMovement::query()->whereIn('batch_id', $receipts->pluck('batch_id'))
+            ->whereNotIn('id', $receipts->pluck('id'))->exists();
+        abort_if($touched, 409, __('purchases.void_goods_moved'));
+
+        try {
+            foreach ($receipts as $receipt) {
+                $this->ledger->move($receipt->batch, $receipt->location, MovementType::Reversal, (string) BigDecimal::of($receipt->quantity)->negated(), $locked, $userId, $reason);
+            }
+        } catch (InsufficientStockException) {
+            abort(409, __('purchases.void_goods_moved'));
+        }
     }
 }

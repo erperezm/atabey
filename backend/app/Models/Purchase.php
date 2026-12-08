@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Expenses\PaymentTerms;
+use App\Models\Concerns\CanBeCorrected;
 use App\Models\Concerns\CanBeVoided;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
@@ -44,7 +45,7 @@ use Illuminate\Support\Carbon;
  */
 class Purchase extends Model
 {
-    use Audited, BelongsToProject, CanBeVoided;
+    use Audited, BelongsToProject, CanBeCorrected, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -72,6 +73,7 @@ class Purchase extends Model
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
             'voided_at' => 'datetime',
+            'corrected_at' => 'datetime',
             'number' => 'integer',
         ];
     }

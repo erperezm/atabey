@@ -80,6 +80,7 @@ const existing: Purchase = {
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
   voided: null,
+  corrected: null,
   editable: true,
   lines: [
     {
@@ -474,6 +475,69 @@ describe('PurchaseFormPage', () => {
 
     expect(
       [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
+    ).toBe(false);
+  });
+
+  it('lets an admin correct a confirmed purchase: opens the form, asks why and sends it all', () => {
+    const confirmed = {
+      ...existing,
+      status: 'confirmed' as const,
+      number: 'PUR-000001',
+      editable: false,
+    };
+    open(confirmed, ['purchases.correct']);
+    expect(field('invoice').disabled).toBe(true);
+
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Correct this purchase')!
+      .click();
+    fixture.detectChanges();
+    expect(field('invoice').disabled).toBe(false);
+    expect(root().textContent).toContain('Correcting takes the goods out');
+
+    type('invoice', 'A-1001-FIXED');
+    type('correct-reason', 'Supplier invoice was wrong');
+    submit();
+
+    const request = http.expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9/correct' });
+    expect((request.request.body as { reason: string; supplier_invoice: string }).reason).toBe(
+      'Supplier invoice was wrong',
+    );
+    expect((request.request.body as { supplier_invoice: string }).supplier_invoice).toBe(
+      'A-1001-FIXED',
+    );
+    request.flush({
+      ...confirmed,
+      supplier_invoice: 'A-1001-FIXED',
+      corrected: { at: '2026-12-08T12:00:00Z', by: 'Ana', reason: 'Supplier invoice was wrong' },
+    });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Corrected: Supplier invoice was wrong');
+    expect(field('invoice').disabled).toBe(true);
+  });
+
+  it('does not send a correction without a reason', () => {
+    open({ ...existing, status: 'confirmed', number: 'PUR-000001', editable: false }, [
+      'purchases.correct',
+    ]);
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Correct this purchase')!
+      .click();
+    fixture.detectChanges();
+    submit();
+    fixture.detectChanges();
+
+    http.expectNone({ method: 'PUT', url: 'api/projects/4/purchases/9/correct' });
+    expect(root().textContent).toContain('Say why you correct it');
+  });
+
+  it('does not offer to correct without the permission', () => {
+    open({ ...existing, status: 'confirmed', number: 'PUR-000001', editable: false });
+    expect(
+      [...root().querySelectorAll('button')].some((b) =>
+        b.textContent?.includes('Correct this purchase'),
+      ),
     ).toBe(false);
   });
 });

@@ -79,6 +79,8 @@ export interface Purchase {
   created_by: { id: number; name: string } | null;
   /** Set when it was voided (ATB-9.1). */
   voided: { at: string | null; by: string | null; reason: string | null } | null;
+  /** Set when an admin corrected it (ATB-9.5): the last correction. */
+  corrected: { at: string | null; by: string | null; reason: string | null } | null;
   confirmed_at: string | null;
   /** Whether the person asking may change it. */
   editable: boolean;
@@ -174,12 +176,25 @@ export class PurchasesApi {
     return this.api.put<Purchase>(`projects/${projectId}/purchases/${id}`, purchase);
   }
 
-  /** Confirms the saved draft: the goods enter inventory. */
   /** Voids a confirmed purchase with a reason; its goods leave the stock again. */
   void(projectId: number, id: number, reason: string): Observable<Purchase> {
     return this.api.post<Purchase>(`projects/${projectId}/purchases/${id}/void`, { reason });
   }
 
+  /** Corrects a confirmed purchase as an admin: the goods are received again with the new data. */
+  correct(
+    projectId: number,
+    id: number,
+    purchase: PurchaseInput,
+    reason: string,
+  ): Observable<Purchase> {
+    return this.api.put<Purchase>(`projects/${projectId}/purchases/${id}/correct`, {
+      ...purchase,
+      reason,
+    });
+  }
+
+  /** Confirms the saved draft: the goods enter inventory. */
   confirm(projectId: number, id: number): Observable<Purchase> {
     return this.api.post<Purchase>(`projects/${projectId}/purchases/${id}/confirm`, {});
   }

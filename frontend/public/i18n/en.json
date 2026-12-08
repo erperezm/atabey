@@ -1023,7 +1023,15 @@
       "empty": "Nothing counted yet. Scan the first box.",
       "backToDraft": "Back to the draft"
     },
-    "voided": "Purchase voided. Its goods left the stock."
+    "voided": "Purchase voided. Its goods left the stock.",
+    "correct": "Correct this purchase",
+    "correctReason": "Reason for the correction",
+    "correctHint": "Correcting takes the goods out of the stock and receives them again with the data you change. It is only possible while none of them was sold or moved.",
+    "saveCorrection": "Save correction",
+    "cancelCorrection": "Cancel correction",
+    "correctedDone": "Purchase corrected. The goods were received again at the new costs.",
+    "correctedBy": "Corrected: {{ reason }}",
+    "correctReasonRequired": "Say why you correct it (at least 3 characters)."
   },
   "shrinkage": {
     "title": "Write off goods",

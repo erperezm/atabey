@@ -16,4 +16,5 @@ return [
     'line_without_quantity' => 'Every line needs more than zero received. Remove the lines that did not arrive.',
     'void_only_confirmed' => 'Only a confirmed purchase can be voided. A draft is deleted instead.',
     'void_goods_moved' => 'Part of these goods was already sold, moved or written off. Void those first, or ask an admin to correct the purchase.',
+    'correct_only_confirmed' => 'Only a confirmed purchase can be corrected. A draft is edited instead.',
 ];

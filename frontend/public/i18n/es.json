@@ -1023,7 +1023,15 @@
       "empty": "Nada contado todavía. Escanea la primera caja.",
       "backToDraft": "Volver al borrador"
     },
-    "voided": "Compra anulada. Su mercancía salió del stock."
+    "voided": "Compra anulada. Su mercancía salió del stock.",
+    "correct": "Corregir esta compra",
+    "correctReason": "Motivo de la corrección",
+    "correctHint": "Corregir saca la mercancía del stock y la recibe de nuevo con los datos que cambies. Solo es posible mientras nada se haya vendido ni movido.",
+    "saveCorrection": "Guardar corrección",
+    "cancelCorrection": "Cancelar corrección",
+    "correctedDone": "Compra corregida. La mercancía se recibió de nuevo con los costos nuevos.",
+    "correctedBy": "Corregida: {{ reason }}",
+    "correctReasonRequired": "Di por qué la corriges (al menos 3 caracteres)."
   },
   "shrinkage": {
     "title": "Dar de baja mercancía",

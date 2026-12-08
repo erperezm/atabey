@@ -189,6 +189,7 @@ Route::prefix('projects/{project}')
         Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->middleware('can:purchases.view')->name('projects.purchases.show');
         Route::put('/purchases/{purchase}', [PurchaseController::class, 'update'])->middleware('can:purchases.update')->name('projects.purchases.update');
         Route::post('/purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->middleware('can:purchases.update')->name('projects.purchases.confirm');
+        Route::put('/purchases/{purchase}/correct', [PurchaseController::class, 'correct'])->middleware('can:purchases.correct')->name('projects.purchases.correct');
         Route::post('/purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('can:purchases.void')->name('projects.purchases.void');
         Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
         Route::get('/expenses', [ExpenseController::class, 'index'])->middleware('can:expenses.view')->name('projects.expenses.index');
