@@ -62,6 +62,7 @@ class Members
 
         $project->members()->attach($user, ['role' => $role->value]);
         $this->permissions->member($project, $user, $role);
+        $this->audit($project, $user, 'member_added', ['role' => $role->value]);
     }
 
     /**
@@ -76,8 +77,11 @@ class Members
             throw ValidationException::withMessages(['role' => [__('members.last_admin')]]);
         }
 
+        $oldRole = $project->roleOf($user)?->value;
+
         $project->members()->updateExistingPivot($user->getKey(), ['role' => $role->value]);
         $this->permissions->member($project, $user, $role);
+        $this->audit($project, $user, 'member_role_changed', ['role' => $role->value, 'old_role' => $oldRole]);
     }
 
     /**
@@ -91,13 +95,31 @@ class Members
             throw ValidationException::withMessages(['user' => [__('members.last_admin_remove')]]);
         }
 
+        $oldRole = $project->roleOf($user)?->value;
+
         $project->members()->detach($user->getKey());
         $this->permissions->revoke($project, $user);
+        $this->audit($project, $user, 'member_removed', ['old_role' => $oldRole]);
 
         // Do not reopen, on the next sign-in, a project they can no longer enter.
         if ($user->last_project_id === $project->getKey()) {
             $user->forceFill(['last_project_id' => null])->save();
         }
+    }
+
+    /**
+     * Writes who was given, changed or lost a role to the audit log (ATB-9.3). Membership lives in
+     * a pivot table, which the automatic logging does not see, so it is recorded here.
+     *
+     * @param  array<string, string|null>  $details
+     */
+    private function audit(Project $project, User $user, string $event, array $details): void
+    {
+        activity('members')
+            ->performedOn($project)
+            ->event($event)
+            ->withProperties(['user_id' => $user->getKey(), 'user' => $user->name, ...$details])
+            ->log(str_replace('_', ' ', $event));
     }
 
     private function adminCount(Project $project): int

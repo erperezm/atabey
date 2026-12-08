@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Audit\Audited;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -18,12 +19,17 @@ use Illuminate\Support\Carbon;
  */
 class DailyRate extends Model
 {
-    use BelongsToProject;
+    use Audited, BelongsToProject;
 
     protected $table = 'exchange_rates';
 
     /** @var list<string> */
     protected $guarded = [];
+
+    protected function auditLogName(): string
+    {
+        return 'exchange_rates';
+    }
 
     /**
      * @return array<string, string>
