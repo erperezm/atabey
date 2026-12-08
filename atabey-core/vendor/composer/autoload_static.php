@@ -572,6 +572,7 @@ class ComposerStaticInite83f6c475882510e1d93d8cecb8f4332
         'App\\Http\\Controllers\\StockController' => __DIR__ . '/../..' . '/app/Http/Controllers/StockController.php',
         'App\\Http\\Controllers\\StockCountController' => __DIR__ . '/../..' . '/app/Http/Controllers/StockCountController.php',
         'App\\Http\\Controllers\\StockExpiryController' => __DIR__ . '/../..' . '/app/Http/Controllers/StockExpiryController.php',
+        'App\\Http\\Controllers\\StockKardexController' => __DIR__ . '/../..' . '/app/Http/Controllers/StockKardexController.php',
         'App\\Http\\Controllers\\StockTransferController' => __DIR__ . '/../..' . '/app/Http/Controllers/StockTransferController.php',
         'App\\Http\\Controllers\\SupplierController' => __DIR__ . '/../..' . '/app/Http/Controllers/SupplierController.php',
         'App\\Http\\Controllers\\UnitController' => __DIR__ . '/../..' . '/app/Http/Controllers/UnitController.php',

@@ -3,7 +3,7 @@
         'name' => 'atabey/backend',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '80d8ca70cfb52d613ca8f7d16cf423fc392fdf7e',
+        'reference' => '224a2ecf73505d17b4f534250ec740a01151267b',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'atabey/backend' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '80d8ca70cfb52d613ca8f7d16cf423fc392fdf7e',
+            'reference' => '224a2ecf73505d17b4f534250ec740a01151267b',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

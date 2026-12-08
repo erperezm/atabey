@@ -837,7 +837,35 @@
       "noHistory": "Todavía no se ha hecho ningún conteo.",
       "back": "Volver al stock"
     },
-    "countLink": "Conteo físico"
+    "countLink": "Conteo físico",
+    "kardex": {
+      "title": "Kardex de {{ name }}",
+      "hint": "Cada entrada y salida del producto, de la más reciente a la más antigua, con el balance después de cada una.",
+      "warehouse": "Almacén",
+      "allWarehouses": "Todos los almacenes",
+      "empty": "Este producto todavía no tiene movimientos.",
+      "when": "Fecha",
+      "type": "Movimiento",
+      "batch": "Lote",
+      "where": "Dónde",
+      "quantity": "Cantidad",
+      "balance": "Balance",
+      "by": "Por",
+      "note": "Nota",
+      "pageOf": "Página {{ page }} de {{ pages }}",
+      "back": "Volver al stock",
+      "loadError": "No se pudo cargar el kardex.",
+      "types": {
+        "receipt": "Entrada",
+        "issue": "Salida",
+        "transfer_in": "Traslado entrante",
+        "transfer_out": "Traslado saliente",
+        "shrinkage": "Merma",
+        "adjustment": "Ajuste"
+      }
+    },
+    "kardexLink": "Kardex",
+    "kardexOf": "Kardex de {{ name }}"
   },
   "purchases": {
     "title": "Compras",

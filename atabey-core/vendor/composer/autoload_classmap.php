@@ -51,6 +51,7 @@ return array(
     'App\\Http\\Controllers\\StockController' => $baseDir . '/app/Http/Controllers/StockController.php',
     'App\\Http\\Controllers\\StockCountController' => $baseDir . '/app/Http/Controllers/StockCountController.php',
     'App\\Http\\Controllers\\StockExpiryController' => $baseDir . '/app/Http/Controllers/StockExpiryController.php',
+    'App\\Http\\Controllers\\StockKardexController' => $baseDir . '/app/Http/Controllers/StockKardexController.php',
     'App\\Http\\Controllers\\StockTransferController' => $baseDir . '/app/Http/Controllers/StockTransferController.php',
     'App\\Http\\Controllers\\SupplierController' => $baseDir . '/app/Http/Controllers/SupplierController.php',
     'App\\Http\\Controllers\\UnitController' => $baseDir . '/app/Http/Controllers/UnitController.php',

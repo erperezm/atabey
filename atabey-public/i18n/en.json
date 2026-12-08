@@ -837,7 +837,35 @@
       "noHistory": "No count has been made yet.",
       "back": "Back to stock"
     },
-    "countLink": "Physical count"
+    "countLink": "Physical count",
+    "kardex": {
+      "title": "Kardex of {{ name }}",
+      "hint": "Every receipt and issue of the product, newest first, with the balance after each.",
+      "warehouse": "Warehouse",
+      "allWarehouses": "All warehouses",
+      "empty": "This product has no movements yet.",
+      "when": "Date",
+      "type": "Movement",
+      "batch": "Batch",
+      "where": "Where",
+      "quantity": "Quantity",
+      "balance": "Balance",
+      "by": "By",
+      "note": "Note",
+      "pageOf": "Page {{ page }} of {{ pages }}",
+      "back": "Back to stock",
+      "loadError": "The kardex could not be loaded.",
+      "types": {
+        "receipt": "Receipt",
+        "issue": "Issue",
+        "transfer_in": "Transfer in",
+        "transfer_out": "Transfer out",
+        "shrinkage": "Shrinkage",
+        "adjustment": "Adjustment"
+      }
+    },
+    "kardexLink": "Kardex",
+    "kardexOf": "Kardex of {{ name }}"
   },
   "purchases": {
     "title": "Purchases",
