@@ -3,9 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Accounting\PurchasePoster;
-use App\Expenses\ExpenseAmounts;
 use App\Expenses\ExpenseStatus;
-use App\Expenses\PaymentTerms;
+use App\Expenses\ExpenseWriter;
 use App\Http\Requests\Expenses\ExpenseListRequest;
 use App\Http\Requests\Expenses\ExpenseRequest;
 use App\Http\Requests\VoidRequest;
@@ -13,15 +12,11 @@ use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Supplier;
 use App\Models\User;
-use App\Money\Currency;
-use App\Numbering\DocumentNumbering;
-use App\Numbering\DocumentType;
 use App\Payables\PayableLedger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,8 +28,7 @@ use Illuminate\Support\Facades\DB;
 class ExpenseController extends Controller
 {
     public function __construct(
-        private readonly ExpenseAmounts $amounts,
-        private readonly DocumentNumbering $numbering,
+        private readonly ExpenseWriter $writer,
         private readonly PayableLedger $payables,
         private readonly PurchasePoster $books,
     ) {}
@@ -81,7 +75,7 @@ class ExpenseController extends Controller
 
     public function store(ExpenseRequest $request, Project $project): JsonResponse
     {
-        $expense = new Expense($this->values($request));
+        $expense = new Expense($this->writer->values($request->validated()));
         $expense->created_by = $request->user()?->id;
         $expense->save();
 
@@ -92,7 +86,7 @@ class ExpenseController extends Controller
     {
         $this->assertEditable($expense, $request->user());
 
-        $expense->update($this->values($request));
+        $expense->update($this->writer->values($request->validated()));
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
     }
@@ -107,16 +101,7 @@ class ExpenseController extends Controller
             $locked = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === ExpenseStatus::Draft, 409, __('expenses.already_confirmed'));
 
-            // A dollar expense needs today's rate, and takes it, at the moment it is confirmed.
-            $amounts = $this->amounts->for(Currency::from($locked->currency), $locked->amount);
-            $locked->forceFill($amounts + [
-                'status' => ExpenseStatus::Confirmed,
-                'number' => $this->numbering->next($project, DocumentType::Expense),
-                'confirmed_at' => Carbon::now(),
-            ])->save();
-            // On credit it is owed to the supplier until it is paid (ATB-10.1).
-            $this->payables->sync($locked);
-            $this->books->postExpense($locked->refresh(), $request->user()?->id);
+            $this->writer->confirm($locked, $project, $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
@@ -169,26 +154,6 @@ class ExpenseController extends Controller
     private function mayEdit(Expense $expense, ?User $user): bool
     {
         return $user !== null && ($expense->created_by === $user->id || $user->can('expenses.correct'));
-    }
-
-    /**
-     * What is saved: the typed data plus what depends on it (rate, pesos, due date).
-     *
-     * @return array<string, mixed>
-     */
-    private function values(ExpenseRequest $request): array
-    {
-        $data = $request->validated();
-        $currency = Currency::from($data['currency']);
-        $credit = $data['payment_terms'] === PaymentTerms::Credit->value;
-        $supplier = $credit ? Supplier::query()->find($data['supplier_id']) : null;
-
-        return $data + $this->amounts->for($currency, (string) $data['amount']) + [
-            // What is owed falls due the supplier's credit days after the expense date.
-            'due_date' => $supplier === null
-                ? null
-                : Carbon::parse($data['expense_date'])->addDays($supplier->credit_days)->toDateString(),
-        ];
     }
 
     private function fresh(Expense $expense): Expense

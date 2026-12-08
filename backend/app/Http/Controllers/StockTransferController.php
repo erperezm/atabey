@@ -15,13 +15,13 @@ use App\Stock\InsufficientStockException;
 use App\Stock\MovementType;
 use App\Stock\StockLedger;
 use App\Stock\TransferStatus;
+use App\Stock\TransferWriter;
 use App\Warehouse\DefaultLocation;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -33,7 +33,7 @@ use InvalidArgumentException;
  */
 class StockTransferController extends Controller
 {
-    public function __construct(private readonly StockLedger $ledger, private readonly DefaultLocation $defaults) {}
+    public function __construct(private readonly StockLedger $ledger, private readonly DefaultLocation $defaults, private readonly TransferWriter $transfers) {}
 
     /** The moves made, newest first; `status=in_transit` lists only what is on its way. */
     public function index(Request $request, Project $project): JsonResponse
@@ -66,21 +66,7 @@ class StockTransferController extends Controller
         $userId = $request->user()?->id;
 
         try {
-            $transfer = DB::transaction(function () use ($batch, $from, $to, $quantity, $data, $userId): StockTransfer {
-                $transfer = new StockTransfer([
-                    'batch_id' => $batch->id, 'from_location_id' => $from->id, 'to_location_id' => $to->id,
-                    'quantity' => $quantity, 'note' => $data['note'] ?? null,
-                    'status' => TransferStatus::Completed, 'to_warehouse_id' => $to->warehouse_id,
-                ]);
-                $transfer->created_by = $userId;
-                $transfer->save();
-
-                // Out first: it fails when the origin does not hold that much.
-                $this->ledger->move($batch, $from, MovementType::TransferOut, (string) BigDecimal::of($quantity)->negated(), $transfer, $userId, $data['note'] ?? null);
-                $this->ledger->move($batch, $to, MovementType::TransferIn, $quantity, $transfer, $userId, $data['note'] ?? null);
-
-                return $transfer;
-            });
+            $transfer = DB::transaction(fn (): StockTransfer => $this->transfers->move($batch, $from, $to, $quantity, $data['note'] ?? null, $userId));
         } catch (InsufficientStockException $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         } catch (InvalidArgumentException $e) {
@@ -103,17 +89,7 @@ class StockTransferController extends Controller
         $userId = $request->user()?->id;
 
         try {
-            $transfer = DB::transaction(function () use ($batch, $from, $quantity, $data, $userId): StockTransfer {
-                $transfer = new StockTransfer([
-                    'batch_id' => $batch->id, 'from_location_id' => $from->id, 'to_warehouse_id' => $data['to_warehouse_id'],
-                    'quantity' => $quantity, 'note' => $data['note'] ?? null, 'status' => TransferStatus::InTransit,
-                ]);
-                $transfer->created_by = $userId;
-                $transfer->save();
-                $this->ledger->move($batch, $from, MovementType::TransferOut, (string) BigDecimal::of($quantity)->negated(), $transfer, $userId, $data['note'] ?? null);
-
-                return $transfer;
-            });
+            $transfer = DB::transaction(fn (): StockTransfer => $this->transfers->ship($batch, $from, (int) $data['to_warehouse_id'], $quantity, $data['note'] ?? null, $userId));
         } catch (InsufficientStockException $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         }
@@ -152,15 +128,7 @@ class StockTransferController extends Controller
                     throw ValidationException::withMessages(['location_id' => __('stock.location_of_other_warehouse')]);
                 }
 
-                $batch = Batch::query()->findOrFail($locked->batch_id);
-                $this->ledger->move($batch, $location, MovementType::TransferIn, $locked->quantity, $locked, $userId, $locked->note);
-                // A cancelled transfer keeps the place it was meant for empty: the goods never got there.
-                $locked->forceFill([
-                    'status' => $final,
-                    'to_location_id' => $final === TransferStatus::Received ? $location->id : null,
-                    'received_at' => Carbon::now(),
-                    'received_by' => $userId,
-                ])->save();
+                $this->transfers->land($locked, $final, $location, $userId);
             });
         } catch (InvalidArgumentException $e) {
             throw ValidationException::withMessages(['location_id' => $e->getMessage()]);
