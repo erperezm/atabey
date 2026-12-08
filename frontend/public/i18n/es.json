@@ -769,7 +769,28 @@
       "empty": "Todavía no se ha movido nada.",
       "when": "Fecha",
       "by": "Por",
-      "back": "Volver a existencias"
+      "back": "Volver a existencias",
+      "destination": "Mover",
+      "inWarehouse": "A otra localización de este almacén",
+      "toWarehouse": "A otro almacén",
+      "warehouse": "Almacén",
+      "transitHint": "La mercancía sale ahora y queda en tránsito hasta que el otro almacén la reciba.",
+      "send": "Enviar",
+      "inTransit": "En tránsito",
+      "actions": "Acciones",
+      "landAt": "Dónde ponerla",
+      "generalLocation": "Localización general",
+      "receive": "Recibir",
+      "callBack": "Devolver",
+      "received": "La mercancía fue recibida.",
+      "cancelled": "La mercancía fue devuelta.",
+      "status": "Estado",
+      "statuses": {
+        "completed": "Movido",
+        "in_transit": "En tránsito",
+        "received": "Recibido",
+        "cancelled": "Devuelto"
+      }
     },
     "moveStock": "Mover existencias"
   },

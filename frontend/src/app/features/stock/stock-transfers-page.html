@@ -53,17 +53,41 @@
   </div>
 
   <div class="field">
-    <label for="to">{{ 'stock.transfers.to' | transloco }}</label>
-    <select id="to" formControlName="to_location_id">
-      <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
-      @for (place of destinations(); track place.id) {
-        <option [ngValue]="place.id">{{ label(warehouseOf(place), place.name) }}</option>
-      }
+    <label for="destination">{{ 'stock.transfers.destination' | transloco }}</label>
+    <select id="destination" formControlName="destination" (change)="destinationChanged()">
+      <option value="location">{{ 'stock.transfers.inWarehouse' | transloco }}</option>
+      <option value="warehouse">{{ 'stock.transfers.toWarehouse' | transloco }}</option>
     </select>
-    @if (errors()['to_location_id']; as message) {
-      <span class="error" role="alert">{{ message }}</span>
-    }
   </div>
+
+  @if (form.controls.destination.value === 'warehouse') {
+    <div class="field">
+      <label for="to-warehouse">{{ 'stock.transfers.warehouse' | transloco }}</label>
+      <select id="to-warehouse" formControlName="to_warehouse_id">
+        <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+        @for (warehouse of otherWarehouses(); track warehouse.id) {
+          <option [ngValue]="warehouse.id">{{ warehouse.name }}</option>
+        }
+      </select>
+      <span class="hint">{{ 'stock.transfers.transitHint' | transloco }}</span>
+      @if (errors()['to_warehouse_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+  } @else {
+    <div class="field">
+      <label for="to">{{ 'stock.transfers.to' | transloco }}</label>
+      <select id="to" formControlName="to_location_id">
+        <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+        @for (place of destinations(); track place.id) {
+          <option [ngValue]="place.id">{{ label(warehouseOf(place), place.name) }}</option>
+        }
+      </select>
+      @if (errors()['to_location_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+  }
 
   <div class="field">
     <label for="quantity">{{ 'stock.transfers.quantity' | transloco }}</label>
@@ -96,11 +120,70 @@
 
   <p-button
     type="submit"
-    [label]="'stock.transfers.move' | transloco"
+    [label]="
+      (form.controls.destination.value === 'warehouse'
+        ? 'stock.transfers.send'
+        : 'stock.transfers.move'
+      ) | transloco
+    "
     [loading]="busy()"
     [disabled]="busy()"
   />
 </form>
+
+@if (transit().length > 0) {
+  <h2>{{ 'stock.transfers.inTransit' | transloco }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'stock.transfers.product' | transloco }}</th>
+        <th scope="col">{{ 'stock.transfers.batch' | transloco }}</th>
+        <th scope="col">{{ 'stock.transfers.from' | transloco }}</th>
+        <th scope="col">{{ 'stock.transfers.warehouse' | transloco }}</th>
+        <th scope="col">{{ 'stock.transfers.quantity' | transloco }}</th>
+        <th scope="col">{{ 'stock.transfers.actions' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (move of transit(); track move.id) {
+        <tr>
+          <td>{{ move.product.code }} · {{ move.product.name }}</td>
+          <td>{{ move.batch.batch_number ?? '—' }}</td>
+          <td>{{ label(move.from.warehouse, move.from.name) }}</td>
+          <td>{{ move.to_warehouse?.name }}</td>
+          <td>{{ move.quantity }}</td>
+          <td>
+            <ng-container *appCan="'stock.transfer'">
+              <label class="visually-hidden" [for]="'land-' + move.id">{{
+                'stock.transfers.landAt' | transloco
+              }}</label>
+              <select
+                [id]="'land-' + move.id"
+                (change)="
+                  chooseLanding(
+                    move.id,
+                    $any($event.target).value ? +$any($event.target).value : null
+                  )
+                "
+              >
+                <option value="">{{ 'stock.transfers.generalLocation' | transloco }}</option>
+                @for (place of placesFor(move); track place.id) {
+                  <option [value]="place.id">{{ place.name }}</option>
+                }
+              </select>
+              <button type="button" [disabled]="busy()" (click)="receive(move)">
+                {{ 'stock.transfers.receive' | transloco }}
+              </button>
+              <button type="button" [disabled]="busy()" (click)="callBack(move)">
+                {{ 'stock.transfers.callBack' | transloco }}
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
 
 <h2>{{ 'stock.transfers.history' | transloco }}</h2>
 @if (history(); as page) {
@@ -116,6 +199,7 @@
           <th scope="col">{{ 'stock.transfers.from' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.to' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.quantity' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.status' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.by' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.note' | transloco }}</th>
         </tr>
@@ -127,8 +211,15 @@
             <td>{{ move.product.code }} · {{ move.product.name }}</td>
             <td>{{ move.batch.batch_number ?? '—' }}</td>
             <td>{{ label(move.from.warehouse, move.from.name) }}</td>
-            <td>{{ label(move.to.warehouse, move.to.name) }}</td>
+            <td>
+              @if (move.to) {
+                {{ label(move.to.warehouse, move.to.name) }}
+              } @else {
+                {{ move.to_warehouse?.name }}
+              }
+            </td>
             <td>{{ move.quantity }}</td>
+            <td>{{ 'stock.transfers.statuses.' + move.status | transloco }}</td>
             <td>{{ move.created_by?.name ?? '—' }}</td>
             <td>{{ move.note ?? '' }}</td>
           </tr>

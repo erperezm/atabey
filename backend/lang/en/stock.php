@@ -6,4 +6,8 @@ return [
     'location_has_stock' => 'This location still holds stock. Move it out first.',
     'warehouse_has_stock' => 'This warehouse still holds stock. Move it out first.',
     'same_warehouse' => 'Both locations must be in the same warehouse. Moving between warehouses is a transfer with goods in transit.',
+    'other_warehouse' => 'Choose another warehouse. Inside one warehouse, move the goods between its locations.',
+    'warehouse_inactive' => 'That warehouse is switched off and cannot receive goods.',
+    'not_in_transit' => 'These goods are not in transit.',
+    'location_of_other_warehouse' => 'That location belongs to another warehouse.',
 ];

@@ -8,6 +8,7 @@ use App\Models\Location;
 use App\Models\Project;
 use App\Models\StockTransfer;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
@@ -174,6 +175,145 @@ class StockTransferTest extends TestCase
     {
         $this->assertProjectIsolated('GET', '/api/projects/{project}/stock/transfers');
         $this->assertProjectIsolated('POST', '/api/projects/{project}/stock/transfers', $this->data());
+    }
+
+    /** @return array{Location, int} A place in a second warehouse, and the id of that warehouse. */
+    private function annex(): array
+    {
+        $annex = $this->warehouseNamed($this->project, 'Annex');
+        $place = app(CurrentProject::class)->runAs($this->project, fn () => Location::query()->where('warehouse_id', $annex->id)->firstOrFail());
+
+        return [$place, $annex->id];
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function shipment(int $warehouseId, array $overrides = []): array
+    {
+        return array_merge([
+            'batch_id' => $this->batch->id, 'from_location_id' => $this->general->id,
+            'to_warehouse_id' => $warehouseId, 'quantity' => '20', 'note' => 'To the annex',
+        ], $overrides);
+    }
+
+    private function shipUrl(): string
+    {
+        return "/api/projects/{$this->project->id}/stock/shipments";
+    }
+
+    public function test_goods_leave_the_origin_at_once_and_wait_in_transit(): void
+    {
+        [, $annexId] = $this->annex();
+
+        $response = $this->as(ProjectRole::Operator)->postJson($this->shipUrl(), $this->shipment($annexId))->assertCreated();
+
+        $response->assertJsonPath('status', 'in_transit')->assertJsonPath('to', null)->assertJsonPath('to_warehouse.name', 'Annex')
+            ->assertJsonPath('quantity', '20.000')->assertJsonPath('received_at', null);
+        $this->assertSame('30.000', $this->balance($this->general));
+        // Not in any location, but the summary says how much is on its way.
+        $this->getJson("/api/projects/{$this->project->id}/stock")->assertJsonPath('data.0.in_transit', '20.000')->assertJsonPath('data.0.quantity', '30.000');
+    }
+
+    public function test_the_destination_receives_them_into_its_general_location_or_a_chosen_one(): void
+    {
+        [$annexGeneral, $annexId] = $this->annex();
+        $shelf = app(CurrentProject::class)->runAs($this->project, fn () => Location::query()->create(['warehouse_id' => $annexId, 'name' => 'Shelf']));
+        $this->as(ProjectRole::Operator);
+        $first = $this->postJson($this->shipUrl(), $this->shipment($annexId))->json('id');
+        $second = $this->postJson($this->shipUrl(), $this->shipment($annexId, ['quantity' => '5']))->json('id');
+
+        $this->postJson("{$this->url()}/{$first}/receive")->assertOk()->assertJsonPath('status', 'received')
+            ->assertJsonPath('to.name', 'General')->assertJsonPath('to.warehouse', 'Annex')->assertJsonPath('received_by.id', auth()->id());
+        $this->postJson("{$this->url()}/{$second}/receive", ['location_id' => $shelf->id])->assertOk()->assertJsonPath('to.name', 'Shelf');
+
+        $this->assertSame('20.000', $this->balance($annexGeneral));
+        $this->assertSame('5.000', $this->balance($shelf));
+        $this->assertSame('25.000', $this->balance($this->general));
+        // The whole is still there: 25 here, 25 there.
+        $this->assertSame('0', (string) StockTransfer::query()->where('status', 'in_transit')->count());
+    }
+
+    public function test_goods_are_received_once_only_and_into_the_right_warehouse(): void
+    {
+        [, $annexId] = $this->annex();
+        $this->as(ProjectRole::Operator);
+        $id = $this->postJson($this->shipUrl(), $this->shipment($annexId))->json('id');
+
+        // A place of the origin warehouse is not where they were sent.
+        $this->postJson("{$this->url()}/{$id}/receive", ['location_id' => $this->aisle->id])->assertUnprocessable()->assertJsonValidationErrors('location_id');
+        $this->assertSame('in_transit', StockTransfer::query()->find($id)->status->value);
+
+        $this->postJson("{$this->url()}/{$id}/receive")->assertOk();
+        $this->postJson("{$this->url()}/{$id}/receive")->assertStatus(409);
+        $this->assertSame(1, StockMovement::query()->where('type', 'transfer_in')->where('source_id', $id)->count());
+    }
+
+    public function test_goods_in_transit_can_be_called_back(): void
+    {
+        [$annexGeneral, $annexId] = $this->annex();
+        $this->as(ProjectRole::Operator);
+        $id = $this->postJson($this->shipUrl(), $this->shipment($annexId))->json('id');
+
+        $this->postJson("{$this->url()}/{$id}/cancel", ['location_id' => $this->aisle->id])->assertOk()
+            ->assertJsonPath('status', 'cancelled')->assertJsonPath('to', null);
+
+        $this->assertSame('30.000', $this->balance($this->general));
+        $this->assertSame('20.000', $this->balance($this->aisle));
+        $this->assertSame('0.000', $this->balance($annexGeneral));
+        $this->postJson("{$this->url()}/{$id}/receive")->assertStatus(409);
+    }
+
+    public function test_a_shipment_is_checked(): void
+    {
+        [, $annexId] = $this->annex();
+        $this->as(ProjectRole::Operator);
+        $home = $this->general->warehouse_id;
+
+        $this->postJson($this->shipUrl(), $this->shipment($home))->assertJsonValidationErrors('to_warehouse_id');
+        $this->postJson($this->shipUrl(), $this->shipment($annexId, ['quantity' => '51']))->assertUnprocessable()->assertJsonValidationErrors('quantity');
+        $this->postJson($this->shipUrl(), [])->assertJsonValidationErrors(['batch_id', 'from_location_id', 'to_warehouse_id', 'quantity']);
+        app(CurrentProject::class)->runAs($this->project, fn () => Warehouse::query()->whereKey($annexId)->update(['active' => false]));
+        $this->postJson($this->shipUrl(), $this->shipment($annexId))->assertJsonValidationErrors('to_warehouse_id');
+        $this->assertSame(0, StockTransfer::query()->count());
+        $this->assertSame('50.000', $this->balance($this->general));
+    }
+
+    public function test_a_warehouse_with_goods_on_the_way_cannot_be_switched_off_or_deleted(): void
+    {
+        [, $annexId] = $this->annex();
+        $this->as(ProjectRole::Operator)->postJson($this->shipUrl(), $this->shipment($annexId))->assertCreated();
+        $base = "/api/projects/{$this->project->id}/warehouses/{$annexId}";
+
+        $this->as(ProjectRole::Admin);
+        $this->patchJson($base, ['name' => 'Annex', 'active' => false])->assertStatus(409);
+        $this->deleteJson($base)->assertStatus(409);
+    }
+
+    public function test_the_history_can_show_only_what_is_in_transit(): void
+    {
+        [, $annexId] = $this->annex();
+        $this->as(ProjectRole::Operator);
+        $this->postJson($this->url(), $this->data(['quantity' => '1']))->assertCreated();
+        $this->postJson($this->shipUrl(), $this->shipment($annexId))->assertCreated();
+
+        $this->getJson($this->url())->assertJsonPath('meta.total', 2);
+        $this->getJson($this->url().'?status=in_transit')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.status', 'in_transit');
+    }
+
+    public function test_viewers_cannot_ship_receive_or_cancel_and_outsiders_cannot_reach_them(): void
+    {
+        [, $annexId] = $this->annex();
+        $id = $this->as(ProjectRole::Operator)->postJson($this->shipUrl(), $this->shipment($annexId))->json('id');
+
+        $this->as(ProjectRole::Viewer);
+        $this->postJson($this->shipUrl(), $this->shipment($annexId))->assertForbidden();
+        $this->postJson("{$this->url()}/{$id}/receive")->assertForbidden();
+        $this->postJson("{$this->url()}/{$id}/cancel")->assertForbidden();
+
+        $this->assertProjectIsolated('POST', '/api/projects/{project}/stock/shipments', $this->shipment($annexId));
+        $this->assertProjectIsolated('POST', "/api/projects/{project}/stock/transfers/{$id}/receive");
     }
 
     public function test_a_move_goes_to_the_audit_log(): void

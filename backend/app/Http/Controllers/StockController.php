@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Batch;
 use App\Models\Product;
 use App\Models\Project;
+use App\Models\StockTransfer;
 use App\Projects\CurrentProject;
 use App\Stock\StockBalance;
+use App\Stock\TransferStatus;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +60,7 @@ class StockController extends Controller
 
         $ids = $page->getCollection()->pluck('id')->all();
         $perWarehouse = $this->perWarehouse($ids);
+        $inTransit = $this->inTransit($ids);
 
         return response()->json([
             'data' => $page->getCollection()->map(fn (Product $product): array => [
@@ -66,6 +69,8 @@ class StockController extends Controller
                 'min_stock' => $this->quantity($product->min_stock),
                 // Below the minimum counts the whole project, whatever warehouse is being looked at.
                 'low' => BigDecimal::of($this->totalOf($perWarehouse[$product->id] ?? []))->isLessThan(BigDecimal::of($product->min_stock)),
+                // On its way between warehouses: not in any location, but still the project's.
+                'in_transit' => $inTransit[$product->id] ?? '0.000',
                 'next_expiry' => $product->getAttribute('next_expiry') === null ? null : Carbon::parse($product->getAttribute('next_expiry'))->toDateString(),
                 'warehouses' => $perWarehouse[$product->id] ?? [],
             ])->values(),
@@ -114,6 +119,30 @@ class StockController extends Controller
                 ];
             })->values(),
         ]);
+    }
+
+    /**
+     * What is on its way between warehouses, by product (ATB-7.8).
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, string>
+     */
+    private function inTransit(array $productIds): array
+    {
+        $rows = StockTransfer::query()
+            ->join('batches', 'batches.id', '=', 'stock_transfers.batch_id')
+            ->where('stock_transfers.status', TransferStatus::InTransit->value)
+            ->whereIn('batches.product_id', $productIds)
+            ->groupBy('batches.product_id')
+            ->selectRaw('batches.product_id, SUM(stock_transfers.quantity) as quantity')
+            ->get();
+
+        $result = [];
+        foreach ($rows as $row) {
+            $result[(int) $row->getAttribute('product_id')] = $this->quantity((string) $row->getAttribute('quantity'));
+        }
+
+        return $result;
     }
 
     /**
