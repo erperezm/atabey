@@ -39,3 +39,28 @@ select {
   gap: 1rem;
   align-items: center;
 }
+
+.photo {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  max-width: 32rem;
+  margin-bottom: 1.5rem;
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  font-size: 2rem;
+  color: var(--p-text-muted-color);
+  background: var(--p-content-hover-background, #f3f4f6);
+  border-radius: 6px;
+}

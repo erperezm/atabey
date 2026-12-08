@@ -1296,6 +1296,10 @@
                           },
                           "active": {
                             "type": "boolean"
+                          },
+                          "photo": {
+                            "description": "The picture changes with each upload; the name works as a version for the cache.",
+                            "type": ["null", "array", "string"]
                           }
                         },
                         "required": [
@@ -1309,7 +1313,8 @@
                           "tracks_expiry",
                           "min_stock",
                           "profit_percent",
-                          "active"
+                          "active",
+                          "photo"
                         ]
                       }
                     },
@@ -1436,6 +1441,10 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "photo": {
+                      "description": "The picture changes with each upload; the name works as a version for the cache.",
+                      "type": ["null", "array", "string"]
                     }
                   },
                   "required": [
@@ -1449,7 +1458,8 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
-                    "active"
+                    "active",
+                    "photo"
                   ]
                 }
               }
@@ -1555,6 +1565,10 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "photo": {
+                      "description": "The picture changes with each upload; the name works as a version for the cache.",
+                      "type": ["null", "array", "string"]
                     }
                   },
                   "required": [
@@ -1568,7 +1582,8 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
-                    "active"
+                    "active",
+                    "photo"
                   ]
                 }
               }
@@ -1679,6 +1694,10 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "photo": {
+                      "description": "The picture changes with each upload; the name works as a version for the cache.",
+                      "type": ["null", "array", "string"]
                     }
                   },
                   "required": [
@@ -1692,7 +1711,8 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
-                    "active"
+                    "active",
+                    "photo"
                   ]
                 }
               }
@@ -1715,6 +1735,232 @@
       "delete": {
         "operationId": "projects.products.destroy",
         "summary": "Soft delete: the product disappears from every list but its code stays taken",
+        "tags": ["Product"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/products/{product}/photo": {
+      "get": {
+        "operationId": "projects.products.photo",
+        "summary": "The photo, scaled down to 400 px and served from the core with cache headers (ATB-3.5)",
+        "tags": ["Product"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": ["string", "null"]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, max-age=31536000, immutable"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.products.photo.store",
+        "tags": ["Product"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductPhotoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "unit": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "symbol": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "symbol"]
+                    },
+                    "weight_per_unit": {
+                      "type": ["string", "null"]
+                    },
+                    "itbis_applies": {
+                      "type": "boolean"
+                    },
+                    "tracks_expiry": {
+                      "type": "boolean"
+                    },
+                    "min_stock": {
+                      "type": "string"
+                    },
+                    "profit_percent": {
+                      "type": ["string", "null"]
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "photo": {
+                      "description": "The picture changes with each upload; the name works as a version for the cache.",
+                      "type": ["null", "array", "string"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "category",
+                    "unit",
+                    "weight_per_unit",
+                    "itbis_applies",
+                    "tracks_expiry",
+                    "min_stock",
+                    "profit_percent",
+                    "active",
+                    "photo"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.products.photo.destroy",
         "tags": ["Product"],
         "parameters": [
           {
@@ -3171,6 +3417,20 @@
         },
         "required": ["email", "password"],
         "title": "LoginRequest"
+      },
+      "ProductPhotoRequest": {
+        "type": "object",
+        "description": "The photo of a product (ATB-3.5): a real picture of a sensible size.",
+        "properties": {
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "description": "`image` also checks the content, not only the extension. The pixel limit keeps\nGD from running out of memory on a huge picture."
+          }
+        },
+        "required": ["photo"],
+        "title": "ProductPhotoRequest"
       },
       "ProductRequest": {
         "type": "object",

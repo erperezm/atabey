@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Catalog\ProductListRequest;
+use App\Http\Requests\Catalog\ProductPhotoRequest;
 use App\Http\Requests\Catalog\ProductRequest;
+use App\Media\ImageStore;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -17,6 +20,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  */
 class ProductController extends Controller
 {
+    public function __construct(private readonly ImageStore $images) {}
+
     /**
      * The products of the project, one page at a time. `q` looks in the code and the name,
      * `category_id` and `status` narrow the list, `sort` and `direction` order it.
@@ -77,6 +82,43 @@ class ProductController extends Controller
         return response()->json($this->present($product->load(['category', 'unit'])));
     }
 
+    /** The photo, scaled down to 400 px and served from the core with cache headers (ATB-3.5). */
+    public function photo(Project $project, Product $product): Response
+    {
+        $bytes = $product->photo_path === null ? null : $this->images->read($product->photo_path);
+        abort_if($bytes === null, 404);
+
+        return response($bytes, 200, [
+            'Content-Type' => 'image/jpeg',
+            // Private: the picture is behind the sign-in. Each upload has a new version in the
+            // address, so it can be kept for a long time.
+            'Cache-Control' => 'private, max-age=31536000, immutable',
+        ]);
+    }
+
+    public function storePhoto(ProductPhotoRequest $request, Project $project, Product $product): JsonResponse
+    {
+        $file = $request->file('photo');
+        assert($file instanceof UploadedFile);
+
+        $previous = $product->photo_path;
+        $path = $this->images->store($file, "projects/{$project->id}/products");
+
+        $product->forceFill(['photo_path' => $path])->save();
+        $this->images->delete($previous);
+
+        return response()->json($this->present($product->load(['category', 'unit'])));
+    }
+
+    public function destroyPhoto(Project $project, Product $product): Response
+    {
+        $previous = $product->photo_path;
+        $product->forceFill(['photo_path' => null])->save();
+        $this->images->delete($previous);
+
+        return response()->noContent();
+    }
+
     /** Soft delete: the product disappears from every list but its code stays taken. */
     public function destroy(Project $project, Product $product): Response
     {
@@ -102,6 +144,8 @@ class ProductController extends Controller
             'min_stock' => $product->min_stock,
             'profit_percent' => $product->profit_percent,
             'active' => $product->active,
+            // The picture changes with each upload; the name works as a version for the cache.
+            'photo' => $product->photo_path === null ? null : pathinfo($product->photo_path, PATHINFO_FILENAME),
         ];
     }
 }

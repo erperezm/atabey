@@ -101,6 +101,10 @@ export class ProductsPage implements OnInit {
     this.load(pageNumber);
   }
 
+  protected photoUrl(product: Product): string | null {
+    return this.api.photoUrl(this.projectId, product);
+  }
+
   protected remove(product: Product): void {
     this.error.set(null);
     this.api

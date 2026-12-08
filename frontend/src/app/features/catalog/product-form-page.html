@@ -14,6 +14,37 @@
     </p>
   }
 
+  @if (productId !== null) {
+    <section class="photo" aria-labelledby="photo-title">
+      <h2 id="photo-title">{{ 'products.photo' | transloco }}</h2>
+      @if (photoSrc(); as src) {
+        <img [src]="src" [alt]="'products.photoAlt' | transloco" width="200" />
+      } @else {
+        <i class="pi pi-image placeholder" aria-hidden="true"></i>
+        <p class="hint">{{ 'products.noPhoto' | transloco }}</p>
+      }
+      <ng-container *appCan="'products.update'">
+        <label class="file" for="photo-file">{{ 'products.choosePhoto' | transloco }}</label>
+        <input
+          id="photo-file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          [disabled]="photoBusy()"
+          (change)="uploadPhoto($event)"
+        />
+        @if (photoSrc()) {
+          <button type="button" [disabled]="photoBusy()" (click)="removePhoto()">
+            {{ 'products.removePhoto' | transloco }}
+          </button>
+        }
+        <p class="hint">{{ 'products.photoHint' | transloco }}</p>
+      </ng-container>
+      @if (photoError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </section>
+  }
+
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label for="code">{{ 'products.code' | transloco }}</label>

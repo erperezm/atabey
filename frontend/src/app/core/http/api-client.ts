@@ -38,8 +38,11 @@ export class ApiClient {
     return this.http.delete<T>(this.url(path));
   }
 
-  /** Joins the API prefix and a path, tolerating a missing or duplicated slash. */
-  private url(path: string): string {
+  /**
+   * Joins the API prefix and a path, tolerating a missing or duplicated slash. Public so that
+   * an `<img src>` can point at an endpoint that answers with a picture.
+   */
+  url(path: string): string {
     return `${environment.apiBaseUrl}/${path.replace(/^\/+/, '')}`;
   }
 

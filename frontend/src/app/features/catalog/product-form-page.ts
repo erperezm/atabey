@@ -15,6 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { forkJoin, of } from 'rxjs';
 
+import { CanDirective } from '../../core/projects/can.directive';
 import { Notifier } from '../../core/notifications/notifier';
 import { CategoriesApi, Category } from './categories-api';
 import { Product, ProductInput, ProductsApi } from './products-api';
@@ -26,7 +27,14 @@ import { Unit, UnitsApi } from './units-api';
  */
 @Component({
   selector: 'app-product-form-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    CanDirective,
+  ],
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +62,10 @@ export class ProductFormPage implements OnInit {
   /** Messages of the server by field, plus `_` for a failure without a field. */
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly listLink = ['/projects', this.projectId, 'products'];
+  /** The photo of the product being edited, as an address, or null without one. */
+  protected readonly photoSrc = signal<string | null>(null);
+  protected readonly photoBusy = signal(false);
+  protected readonly photoError = signal<string | null>(null);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(40), Validators.pattern(/^\S+$/)]],
@@ -128,7 +140,58 @@ export class ProductFormPage implements OnInit {
     });
   }
 
+  /** Sends the chosen picture; the server scales it down and answers with the new version. */
+  protected uploadPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || this.productId === null || this.photoBusy()) return;
+
+    this.photoBusy.set(true);
+    this.photoError.set(null);
+    this.products
+      .uploadPhoto(this.projectId, this.productId, file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (product) => {
+          this.photoBusy.set(false);
+          input.value = '';
+          this.photoSrc.set(this.products.photoUrl(this.projectId, product));
+        },
+        error: (err: HttpErrorResponse) => {
+          this.photoBusy.set(false);
+          input.value = '';
+          const reason = (err.error as { errors?: Record<string, string[]> } | null)?.errors?.[
+            'photo'
+          ]?.[0];
+          this.photoError.set(
+            (err.status === 422 ? reason : undefined) ??
+              this.transloco.translate('products.photoError'),
+          );
+        },
+      });
+  }
+
+  protected removePhoto(): void {
+    if (this.productId === null || this.photoBusy()) return;
+    this.photoBusy.set(true);
+    this.photoError.set(null);
+    this.products
+      .removePhoto(this.projectId, this.productId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.photoBusy.set(false);
+          this.photoSrc.set(null);
+        },
+        error: () => {
+          this.photoBusy.set(false);
+          this.photoError.set(this.transloco.translate('products.photoError'));
+        },
+      });
+  }
+
   private fill(product: Product): void {
+    this.photoSrc.set(this.products.photoUrl(this.projectId, product));
     this.form.setValue({
       code: product.code,
       name: product.name,

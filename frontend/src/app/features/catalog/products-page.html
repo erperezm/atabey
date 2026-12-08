@@ -46,6 +46,9 @@
     <table>
       <thead>
         <tr>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'products.photo' | transloco }}</span>
+          </th>
           <th scope="col" [attr.aria-sort]="ariaSort('code')">
             <button type="button" class="sort" (click)="sortBy('code')">
               {{ 'products.code' | transloco }}
@@ -80,6 +83,13 @@
       <tbody>
         @for (product of current.data; track product.id) {
           <tr [class.inactive]="!product.active">
+            <td class="thumb">
+              @if (photoUrl(product); as src) {
+                <img [src]="src" alt="" width="40" height="40" loading="lazy" />
+              } @else {
+                <i class="pi pi-image placeholder" aria-hidden="true"></i>
+              }
+            </td>
             <th scope="row">{{ product.code }}</th>
             <td>{{ product.name }}</td>
             <td>{{ product.category.name }}</td>
