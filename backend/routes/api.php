@@ -15,6 +15,7 @@ use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
@@ -131,6 +132,10 @@ Route::prefix('projects/{project}')
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->name('projects.customers.show');
         Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update')->name('projects.customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('projects.customers.destroy');
+        Route::get('/locations', [LocationController::class, 'index'])->name('projects.locations.index');
+        Route::post('/locations', [LocationController::class, 'store'])->middleware('can:locations.manage')->name('projects.locations.store');
+        Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');
+        Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->middleware('can:locations.manage')->name('projects.locations.destroy');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');
         Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->middleware('can:expense_categories.create')->name('projects.expense-categories.store');
         Route::patch('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])->middleware('can:expense_categories.update')->name('projects.expense-categories.update');

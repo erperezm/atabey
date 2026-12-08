@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\DailyRate;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
@@ -35,6 +36,7 @@ final class AuditedModels
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
         'customer' => Customer::class,
+        'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,
     ];

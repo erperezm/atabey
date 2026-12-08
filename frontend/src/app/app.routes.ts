@@ -117,6 +117,12 @@ export const routes: Routes = [
       import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
   },
   {
+    // Locations of the warehouse (ATB-7.1). Members read; the project admin defines them.
+    path: 'projects/:id/locations',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/warehouse/locations-page').then((m) => m.LocationsPage),
+  },
+  {
     // General expenses (ATB-5.8). `new` is listed before the id so it is not taken for one.
     path: 'projects/:id/expenses',
     canActivate: [authGuard],
