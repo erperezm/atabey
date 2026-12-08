@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Projects\BelongsToProject;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -29,6 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $photo_path Where the photo is kept, empty without one
  * @property-read Category $category
  * @property-read Unit $unit
+ * @property-read Collection<int, Packaging> $packagings
  */
 class Product extends Model
 {
@@ -59,6 +62,14 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return HasMany<Packaging, $this>
+     */
+    public function packagings(): HasMany
+    {
+        return $this->hasMany(Packaging::class)->orderBy('factor');
     }
 
     /**

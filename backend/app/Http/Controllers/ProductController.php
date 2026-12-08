@@ -7,6 +7,7 @@ use App\Http\Requests\Catalog\ProductPhotoRequest;
 use App\Http\Requests\Catalog\ProductRequest;
 use App\Media\ImageStore;
 use App\Models\Category;
+use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
@@ -63,7 +64,7 @@ class ProductController extends Controller
 
     public function show(Project $project, Product $product): JsonResponse
     {
-        return response()->json($this->present($product->load(['category', 'unit'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
     }
 
     public function store(ProductRequest $request, Project $project): JsonResponse
@@ -71,7 +72,7 @@ class ProductController extends Controller
         // Refreshed so the answer shows the values as the database keeps them (decimals, defaults).
         $product = Product::query()->create($request->validated())->refresh();
 
-        return response()->json($this->present($product->load(['category', 'unit'])), 201);
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])), 201);
     }
 
     public function update(ProductRequest $request, Project $project, Product $product): JsonResponse
@@ -79,7 +80,7 @@ class ProductController extends Controller
         $product->update($request->validated());
         $product->refresh();
 
-        return response()->json($this->present($product->load(['category', 'unit'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
     }
 
     /** The photo, scaled down to 400 px and served from the core with cache headers (ATB-3.5). */
@@ -107,7 +108,7 @@ class ProductController extends Controller
         $product->forceFill(['photo_path' => $path])->save();
         $this->images->delete($previous);
 
-        return response()->json($this->present($product->load(['category', 'unit'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
     }
 
     public function destroyPhoto(Project $project, Product $product): Response
@@ -132,7 +133,7 @@ class ProductController extends Controller
      */
     private function present(Product $product): array
     {
-        return [
+        $data = [
             'id' => $product->id,
             'code' => $product->code,
             'name' => $product->name,
@@ -147,5 +148,12 @@ class ProductController extends Controller
             // The picture changes with each upload; the name works as a version for the cache.
             'photo' => $product->photo_path === null ? null : pathinfo($product->photo_path, PATHINFO_FILENAME),
         ];
+
+        // Only when loaded: the list does not need them, the form does.
+        if ($product->relationLoaded('packagings')) {
+            $data['packagings'] = $product->packagings->map(fn (Packaging $p): array => PackagingController::present($p))->all();
+        }
+
+        return $data;
     }
 }

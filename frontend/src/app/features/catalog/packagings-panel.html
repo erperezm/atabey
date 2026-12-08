@@ -1,0 +1,98 @@
+<section class="packagings" aria-labelledby="packagings-title">
+  <h2 id="packagings-title">{{ 'packagings.title' | transloco }}</h2>
+  <p class="hint">{{ 'packagings.hint' | transloco: { unit: unit().name } }}</p>
+
+  @if (packagings().length === 0) {
+    <p class="hint">{{ 'packagings.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'packagings.name' | transloco }}</th>
+          <th scope="col">{{ 'packagings.holds' | transloco }}</th>
+          <th scope="col">{{ 'packagings.price' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'packagings.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (packaging of packagings(); track packaging.id) {
+          <tr>
+            <th scope="row">{{ packaging.name }}</th>
+            <td>
+              {{
+                'packagings.holdsValue'
+                  | transloco: { factor: packaging.factor, symbol: unit().symbol }
+              }}
+            </td>
+            <td>
+              {{ packaging.sale_price ?? ('packagings.priceAuto' | transloco) }}
+            </td>
+            <td class="actions">
+              <button
+                *appCan="'products.update'"
+                type="button"
+                [attr.aria-label]="'packagings.editOf' | transloco: { name: packaging.name }"
+                (click)="edit(packaging)"
+              >
+                {{ 'packagings.edit' | transloco }}
+              </button>
+              <button
+                *appCan="'products.update'"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'packagings.removeOf' | transloco: { name: packaging.name }"
+                (click)="remove(packaging)"
+              >
+                {{ 'packagings.remove' | transloco }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <form *appCan="'products.update'" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ (editing() === null ? 'packagings.add' : 'packagings.editing') | transloco }}</h3>
+    <label for="pk-name">{{ 'packagings.name' | transloco }}</label>
+    <input pInputText id="pk-name" formControlName="name" maxlength="60" autocomplete="off" />
+    <label for="pk-factor">{{ 'packagings.factor' | transloco: { unit: unit().name } }}</label>
+    <input
+      pInputText
+      id="pk-factor"
+      type="number"
+      step="0.001"
+      min="1"
+      formControlName="factor"
+      inputmode="decimal"
+    />
+    <label for="pk-price">{{ 'packagings.priceLabel' | transloco }}</label>
+    <input
+      pInputText
+      id="pk-price"
+      type="number"
+      step="0.01"
+      min="0"
+      formControlName="sale_price"
+      inputmode="decimal"
+    />
+    <span class="hint">{{ 'packagings.priceHint' | transloco }}</span>
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="'packagings.save' | transloco"
+        [loading]="busy()"
+        [disabled]="busy()"
+      />
+      @if (editing() !== null) {
+        <button type="button" (click)="cancel()">{{ 'packagings.cancel' | transloco }}</button>
+      }
+    </div>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

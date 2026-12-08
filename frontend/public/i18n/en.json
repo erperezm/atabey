@@ -413,5 +413,28 @@
     "removePhoto": "Remove photo",
     "photoHint": "JPG, PNG, WebP or GIF up to 5 MB. It is scaled down to 400 px.",
     "photoError": "The photo could not be saved."
+  },
+  "packagings": {
+    "title": "Packagings",
+    "hint": "How this product is packed. Stock is always counted in {{ unit }}; a packaging only says how many it holds.",
+    "empty": "No packagings yet. The product is sold by the unit.",
+    "name": "Name",
+    "holds": "Holds",
+    "holdsValue": "{{ factor }} {{ symbol }}",
+    "price": "Sale price",
+    "priceAuto": "Unit price × quantity",
+    "priceLabel": "Own sale price (optional)",
+    "priceHint": "Leave empty to use the unit price times the quantity it holds.",
+    "factor": "How many {{ unit }} it holds",
+    "add": "Add packaging",
+    "editing": "Edit packaging",
+    "save": "Save packaging",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editOf": "Edit {{ name }}",
+    "remove": "Remove",
+    "removeOf": "Remove {{ name }}",
+    "actions": "Actions",
+    "error": "The packaging could not be saved."
   }
 }
