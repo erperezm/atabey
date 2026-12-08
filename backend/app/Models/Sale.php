@@ -6,6 +6,7 @@ use App\Audit\Audited;
 use App\Models\Concerns\CanBeCorrected;
 use App\Models\Concerns\CanBeVoided;
 use App\Projects\BelongsToProject;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property int $warehouse_id
  * @property Carbon $sold_on
  * @property string $payment_type
+ * @property Carbon|null $due_date Credit sales: when the rest falls due
+ * @property numeric-string $amount_paid
  * @property string|null $note
  * @property numeric-string $subtotal Without ITBIS, after discounts
  * @property numeric-string $discount_total
@@ -42,9 +45,12 @@ class Sale extends Model
 {
     use Audited, BelongsToProject, CanBeCorrected, CanBeVoided;
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['amount_paid' => '0.00'];
+
     /** @var list<string> */
     protected $fillable = [
-        'number', 'idempotency_key', 'customer_id', 'seller_id', 'warehouse_id', 'sold_on', 'payment_type', 'note',
+        'number', 'idempotency_key', 'customer_id', 'seller_id', 'warehouse_id', 'sold_on', 'payment_type', 'due_date', 'note',
         'subtotal', 'discount_total', 'itbis_total', 'total', 'cost_total', 'profit_total',
     ];
 
@@ -58,7 +64,7 @@ class Sale extends Model
      */
     protected function casts(): array
     {
-        return ['sold_on' => 'date', 'voided_at' => 'datetime', 'corrected_at' => 'datetime'];
+        return ['sold_on' => 'date', 'due_date' => 'date', 'voided_at' => 'datetime', 'corrected_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Customer, $this> */
@@ -83,5 +89,11 @@ class Sale extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(SaleLine::class)->orderBy('position');
+    }
+
+    /** What the customer still owes on the sale. */
+    public function balance(): BigDecimal
+    {
+        return BigDecimal::of($this->total)->minus($this->amount_paid)->toScale(2);
     }
 }

@@ -24,6 +24,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReceivableController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShrinkageController;
 use App\Http\Controllers\ShrinkageReasonController;
@@ -195,6 +196,9 @@ Route::prefix('projects/{project}')
         Route::put('/purchases/{purchase}/correct', [PurchaseController::class, 'correct'])->middleware('can:purchases.correct')->name('projects.purchases.correct');
         Route::post('/purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('can:purchases.void')->name('projects.purchases.void');
         Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
+        Route::get('/receivables', [ReceivableController::class, 'index'])->middleware('can:receivables.view')->name('projects.receivables.index');
+        Route::get('/receivables/{sale}', [ReceivableController::class, 'show'])->middleware('can:receivables.view')->name('projects.receivables.show');
+        Route::patch('/receivables/{sale}', [ReceivableController::class, 'update'])->middleware('can:receivables.correct')->name('projects.receivables.update');
         Route::get('/payables', [PayableController::class, 'index'])->middleware('can:payables.view')->name('projects.payables.index');
         Route::get('/payables/aging', [PayableController::class, 'aging'])->middleware('can:payables.view')->name('projects.payables.aging');
         Route::get('/suppliers/{supplier}/statement', SupplierStatementController::class)->middleware('can:payables.view')->name('projects.suppliers.statement');

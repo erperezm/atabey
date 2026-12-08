@@ -208,7 +208,8 @@
     "shrinkageReasons": "Shrinkage reasons",
     "shrinkage": "Write off goods",
     "payables": "Accounts payable",
-    "supplierPayments": "Payments to suppliers"
+    "supplierPayments": "Payments to suppliers",
+    "receivables": "Accounts receivable"
   },
   "members": {
     "title": "Project members",
@@ -1230,5 +1231,42 @@
     "noMovements": "No movements in this range.",
     "loadError": "The statement could not be loaded.",
     "back": "Back to accounts payable"
+  },
+  "receivables": {
+    "title": "Accounts receivable",
+    "hint": "What customers owe for invoices sold on credit. A credit invoice falls due after the customer's credit days.",
+    "search": "Search invoices",
+    "searchPlaceholder": "Customer name or tax id",
+    "searchButton": "Search",
+    "clear": "Clear",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "statuses": {
+      "open": "Owed",
+      "paid": "Paid",
+      "voided": "Voided"
+    },
+    "onlyOverdue": "Only overdue",
+    "customer": "Customer",
+    "document": "Invoice",
+    "issued": "Issued",
+    "due": "Due date",
+    "amount": "Total",
+    "balance": "Balance",
+    "daysOverdue": "{{ days }} days overdue",
+    "actions": "Actions",
+    "changeDue": "Change due date",
+    "changeDueOf": "Change the due date of {{ name }}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The due date could not be changed. Try again.",
+    "loadError": "The invoices could not be loaded.",
+    "empty": "Nobody owes anything yet. Credit invoices appear here when they are sold.",
+    "noMatches": "No invoice matches the search.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} invoices)",
+    "back": "Back to the project"
   }
 }

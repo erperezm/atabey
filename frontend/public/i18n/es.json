@@ -208,7 +208,8 @@
     "shrinkageReasons": "Motivos de merma",
     "shrinkage": "Dar de baja mercancía",
     "payables": "Cuentas por pagar",
-    "supplierPayments": "Pagos a suplidores"
+    "supplierPayments": "Pagos a suplidores",
+    "receivables": "Cuentas por cobrar"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1230,5 +1231,42 @@
     "noMovements": "No hay movimientos en este rango.",
     "loadError": "No se pudo cargar el estado de cuenta.",
     "back": "Volver a cuentas por pagar"
+  },
+  "receivables": {
+    "title": "Cuentas por cobrar",
+    "hint": "Lo que los clientes deben por facturas vendidas a crédito. Una factura a crédito vence a los días de crédito del cliente.",
+    "search": "Buscar facturas",
+    "searchPlaceholder": "Nombre o RNC del cliente",
+    "searchButton": "Buscar",
+    "clear": "Limpiar",
+    "status": "Estado",
+    "anyStatus": "Cualquier estado",
+    "statuses": {
+      "open": "Pendiente",
+      "paid": "Pagada",
+      "voided": "Anulada"
+    },
+    "onlyOverdue": "Solo vencidas",
+    "customer": "Cliente",
+    "document": "Factura",
+    "issued": "Emitida",
+    "due": "Vencimiento",
+    "amount": "Total",
+    "balance": "Saldo",
+    "daysOverdue": "{{ days }} días vencida",
+    "actions": "Acciones",
+    "changeDue": "Cambiar vencimiento",
+    "changeDueOf": "Cambiar el vencimiento de {{ name }}",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo cambiar el vencimiento. Intenta de nuevo.",
+    "loadError": "No se pudieron cargar las facturas.",
+    "empty": "Nadie debe nada todavía. Las facturas a crédito aparecen aquí al venderse.",
+    "noMatches": "Ninguna factura coincide con la búsqueda.",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} facturas)",
+    "back": "Volver al proyecto"
   }
 }

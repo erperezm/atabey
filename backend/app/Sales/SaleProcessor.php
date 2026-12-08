@@ -15,6 +15,7 @@ use App\Models\Warehouse;
 use App\Money\Scale;
 use App\Numbering\DocumentNumbering;
 use App\Numbering\DocumentType;
+use App\Payments\PaymentMethod;
 use App\Stock\ExpiredBatchException;
 use App\Stock\InsufficientStockException;
 use App\Stock\MovementType;
@@ -39,6 +40,7 @@ final class SaleProcessor
         private readonly StockLedger $ledger,
         private readonly DocumentNumbering $numbering,
         private readonly LineAmounts $amounts,
+        private readonly SalePayments $payments,
     ) {}
 
     /**
@@ -82,6 +84,7 @@ final class SaleProcessor
         $sale->save();
 
         $this->fill($sale, $project, $seller, $warehouse, $data);
+        $this->payments->sync($project, $sale, $this->method($data), $seller->id);
 
         return $sale;
     }
@@ -111,10 +114,21 @@ final class SaleProcessor
 
             $locked->forceFill($this->header($data, $warehouse))->save();
             $this->fill($locked, $project, $admin, $warehouse, $data);
+            $this->payments->sync($project, $locked, $this->method($data), $admin->id);
             $locked->markCorrected($admin->id, $reason);
 
             return $locked;
         });
+    }
+
+    /**
+     * How a cash sale was paid; unset keeps what the sale had, or cash for a new one.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function method(array $data): ?PaymentMethod
+    {
+        return isset($data['payment_method']) ? PaymentMethod::from((string) $data['payment_method']) : null;
     }
 
     /**

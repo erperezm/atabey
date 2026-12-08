@@ -1,0 +1,145 @@
+<h1>{{ 'receivables.title' | transloco }}</h1>
+<p class="hint">{{ 'receivables.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'receivables.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'receivables.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-status">{{ 'receivables.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'receivables.anyStatus' | transloco }}</option>
+    <option value="open">{{ 'receivables.statuses.open' | transloco }}</option>
+    <option value="paid">{{ 'receivables.statuses.paid' | transloco }}</option>
+    <option value="voided">{{ 'receivables.statuses.voided' | transloco }}</option>
+  </select>
+  <label>
+    <input type="checkbox" formControlName="overdue" (change)="search()" />
+    {{ 'receivables.onlyOverdue' | transloco }}
+  </label>
+  <button type="submit">{{ 'receivables.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'receivables.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'receivables.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">
+      {{ (filtered() ? 'receivables.noMatches' : 'receivables.empty') | transloco }}
+    </p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'receivables.customer' | transloco }}</th>
+          <th scope="col">{{ 'receivables.document' | transloco }}</th>
+          <th scope="col">{{ 'receivables.issued' | transloco }}</th>
+          <th scope="col">{{ 'receivables.due' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'receivables.amount' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'receivables.balance' | transloco }}</th>
+          <th scope="col">{{ 'receivables.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'receivables.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (receivable of current.data; track receivable.id) {
+          <tr [class.inactive]="receivable.status === 'voided'" [class.late]="receivable.overdue">
+            <th scope="row">{{ receivable.customer?.name ?? '—' }}</th>
+            <td>
+              {{ receivable.invoice }}
+            </td>
+            <td>{{ receivable.issued_on }}</td>
+            <td>
+              @if (editing() === receivable.id) {
+                <label class="visually-hidden" [for]="'due-' + receivable.id">{{
+                  'receivables.due' | transloco
+                }}</label>
+                <input
+                  pInputText
+                  [id]="'due-' + receivable.id"
+                  type="date"
+                  [formControl]="newDate"
+                />
+              } @else {
+                {{ receivable.due_date }}
+                @if (receivable.overdue) {
+                  <br /><small>{{
+                    'receivables.daysOverdue' | transloco: { days: receivable.days_overdue }
+                  }}</small>
+                }
+              }
+            </td>
+            <td class="amount">RD$ {{ receivable.total }}</td>
+            <td class="amount">RD$ {{ receivable.balance }}</td>
+            <td>{{ 'receivables.statuses.' + receivable.status | transloco }}</td>
+            <td class="actions">
+              @if (editing() === receivable.id) {
+                <button type="button" [disabled]="busy()" (click)="saveDate(receivable)">
+                  {{ 'receivables.save' | transloco }}
+                </button>
+                <button type="button" (click)="editing.set(null)">
+                  {{ 'receivables.cancel' | transloco }}
+                </button>
+              } @else if (receivable.status === 'open') {
+                <button
+                  *appCan="'receivables.correct'"
+                  type="button"
+                  [attr.aria-label]="
+                    'receivables.changeDueOf'
+                      | transloco: { name: receivable.customer?.name ?? '—' }
+                  "
+                  (click)="startEdit(receivable)"
+                >
+                  {{ 'receivables.changeDue' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'receivables.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'receivables.previous' | transloco }}
+      </button>
+      <span>{{
+        'receivables.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'receivables.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'receivables.back' | transloco }}</a>
+</p>
