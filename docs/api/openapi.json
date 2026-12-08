@@ -12,6 +12,260 @@
     }
   ],
   "paths": {
+    "/projects/{project}/audit-log": {
+      "get": {
+        "operationId": "projects.audit-log.index",
+        "tags": ["AuditLog"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "subject_type",
+            "in": "query",
+            "description": "The history of one record: its type (a short name) and id go together.",
+            "schema": {
+              "type": "string",
+              "enum": ["project", "user", "daily_rate"]
+            }
+          },
+          {
+            "name": "subject_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "date": {
+                            "type": ["string", "null"]
+                          },
+                          "user": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "module": {
+                            "type": ["string", "null"]
+                          },
+                          "action": {
+                            "type": ["string", "null"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "subject": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "type": {
+                                "type": ["string", "null"]
+                              },
+                              "id": {
+                                "type": ["integer", "null"]
+                              }
+                            },
+                            "required": ["type", "id"]
+                          },
+                          "old": {
+                            "type": "string"
+                          },
+                          "new": {
+                            "type": "string"
+                          },
+                          "properties": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "date",
+                          "user",
+                          "module",
+                          "action",
+                          "description",
+                          "subject",
+                          "old",
+                          "new",
+                          "properties"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/audit-log/options": {
+      "get": {
+        "operationId": "projects.audit-log.options",
+        "summary": "What the filters can offer: the people who appear in the log, and the modules and actions\nit holds",
+        "tags": ["AuditLog"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"]
+                      }
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": ["users", "modules", "actions"]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/admin/error-log": {
       "get": {
         "operationId": "admin.error-log",
@@ -2115,6 +2369,23 @@
                 }
               },
               "required": ["message", "errors"]
+            }
+          }
+        }
+      },
+      "AuthorizationException": {
+        "description": "Authorization error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "Error overview."
+                }
+              },
+              "required": ["message"]
             }
           }
         }

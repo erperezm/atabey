@@ -15,6 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { environment } from '../../../environments/environment';
+import { RecordHistory } from '../audit/record-history';
 import { Notifier } from '../../core/notifications/notifier';
 import { PROFIT_METHODS, PRORATION_METHODS, SettingsApi } from './settings-api';
 
@@ -25,7 +26,14 @@ import { PROFIT_METHODS, PRORATION_METHODS, SettingsApi } from './settings-api';
  */
 @Component({
   selector: 'app-settings-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    RecordHistory,
+  ],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +43,7 @@ export class SettingsPage implements OnInit {
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  protected readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly profitMethods = PROFIT_METHODS;
   protected readonly prorationMethods = PRORATION_METHODS;

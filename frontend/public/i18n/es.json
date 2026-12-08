@@ -192,7 +192,8 @@
     "saveError": "No pudimos guardar el proyecto. Inténtalo de nuevo.",
     "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo.",
     "settings": "Ajustes",
-    "exchangeRates": "Tasa del dólar"
+    "exchangeRates": "Tasa del dólar",
+    "auditLog": "Bitácora"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -291,5 +292,30 @@
     "back": "Volver al proyecto",
     "banner": "Falta la tasa del dólar de hoy. No se pueden guardar ni confirmar documentos en USD hasta que se fije.",
     "bannerAction": "Fijarla ahora"
+  },
+  "audit": {
+    "title": "Bitácora",
+    "hint": "Cada alta, cambio y borrado, con quién lo hizo y los valores antes y después. No se puede editar.",
+    "user": "Usuario",
+    "from": "Desde",
+    "to": "Hasta",
+    "module": "Módulo",
+    "action": "Acción",
+    "all": "Todos",
+    "apply": "Filtrar",
+    "clear": "Limpiar",
+    "empty": "Nada coincide con estos filtros.",
+    "loadError": "No se pudo cargar la bitácora.",
+    "system": "Sistema",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Después",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pages": "Páginas",
+    "pageOf": "Página {{ page }} de {{ pages }}",
+    "back": "Volver al proyecto",
+    "historyTitle": "Historial de cambios",
+    "noHistory": "Aún no hay cambios registrados."
   }
 }
