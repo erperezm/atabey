@@ -10518,6 +10518,24 @@
                           "profit_total": {
                             "type": "string"
                           },
+                          "issuer": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "tax_id": {
+                                "type": ["string", "null"]
+                              },
+                              "address": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["name", "tax_id", "address"]
+                          },
+                          "customer_document": {
+                            "type": ["string", "null"]
+                          },
                           "lines": {
                             "type": "array",
                             "items": {
@@ -10635,6 +10653,8 @@
                           "created_at",
                           "cost_total",
                           "profit_total",
+                          "issuer",
+                          "customer_document",
                           "lines"
                         ]
                       }
@@ -10952,6 +10972,24 @@
                     "profit_total": {
                       "type": "string"
                     },
+                    "issuer": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "type": ["string", "null"]
+                        },
+                        "address": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["name", "tax_id", "address"]
+                    },
+                    "customer_document": {
+                      "type": ["string", "null"]
+                    },
                     "lines": {
                       "type": "array",
                       "items": {
@@ -11069,6 +11107,8 @@
                     "created_at",
                     "cost_total",
                     "profit_total",
+                    "issuer",
+                    "customer_document",
                     "lines"
                   ]
                 }
@@ -11244,6 +11284,24 @@
                     "profit_total": {
                       "type": "string"
                     },
+                    "issuer": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "type": ["string", "null"]
+                        },
+                        "address": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["name", "tax_id", "address"]
+                    },
+                    "customer_document": {
+                      "type": ["string", "null"]
+                    },
                     "lines": {
                       "type": "array",
                       "items": {
@@ -11361,6 +11419,8 @@
                     "created_at",
                     "cost_total",
                     "profit_total",
+                    "issuer",
+                    "customer_document",
                     "lines"
                   ]
                 }
@@ -11582,6 +11642,24 @@
                     "profit_total": {
                       "type": "string"
                     },
+                    "issuer": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "tax_id": {
+                          "type": ["string", "null"]
+                        },
+                        "address": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["name", "tax_id", "address"]
+                    },
+                    "customer_document": {
+                      "type": ["string", "null"]
+                    },
                     "lines": {
                       "type": "array",
                       "items": {
@@ -11699,6 +11777,8 @@
                     "created_at",
                     "cost_total",
                     "profit_total",
+                    "issuer",
+                    "customer_document",
                     "lines"
                   ]
                 }

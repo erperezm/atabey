@@ -1,0 +1,105 @@
+@if (failed()) {
+  <p class="error" role="alert">{{ 'invoice.loadError' | transloco }}</p>
+} @else if (sale(); as current) {
+  <p class="no-print formats" role="group" [attr.aria-label]="'invoice.format' | transloco">
+    <button type="button" [class.active]="format() === 'ticket'" (click)="format.set('ticket')">
+      {{ 'invoice.ticket' | transloco }}
+    </button>
+    <button type="button" [class.active]="format() === 'letter'" (click)="format.set('letter')">
+      {{ 'invoice.letter' | transloco }}
+    </button>
+  </p>
+
+  <article
+    class="invoice"
+    [class.ticket]="format() === 'ticket'"
+    [class.letter]="format() === 'letter'"
+  >
+    <header>
+      <h1>{{ current.issuer.name }}</h1>
+      @if (current.issuer.tax_id) {
+        <p>RNC {{ current.issuer.tax_id }}</p>
+      }
+      @if (current.issuer.address) {
+        <p>{{ current.issuer.address }}</p>
+      }
+    </header>
+
+    <h2>{{ 'invoice.title' | transloco: { reference: current.reference } }}</h2>
+    @if (current.voided; as v) {
+      <p class="error">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</p>
+    }
+    <dl>
+      <dt>{{ 'invoice.date' | transloco }}</dt>
+      <dd>{{ current.sold_on }}</dd>
+      <dt>{{ 'invoice.customer' | transloco }}</dt>
+      <dd>
+        {{ current.customer?.name ?? ('invoice.walkIn' | transloco) }}
+        @if (current.customer_document) {
+          <small>RNC/ID {{ current.customer_document }}</small>
+        }
+      </dd>
+      <dt>{{ 'invoice.payment' | transloco }}</dt>
+      <dd>
+        {{ 'invoice.' + current.payment_type | transloco }}
+        @if (current.due_date) {
+          · {{ 'invoice.due' | transloco }} {{ current.due_date }}
+        }
+      </dd>
+      <dt>{{ 'invoice.seller' | transloco }}</dt>
+      <dd>{{ current.seller.name }}</dd>
+    </dl>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'invoice.item' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'invoice.quantity' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'invoice.price' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'invoice.total' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of current.lines; track line.id) {
+          <tr>
+            <th scope="row">
+              {{ line.product.name }}
+              @if (line.packaging) {
+                <small>({{ line.packaging.name }})</small>
+              }
+              @if (line.discount_percent !== '0.00') {
+                <small>-{{ line.discount_percent }}%</small>
+              }
+            </th>
+            <td class="amount">{{ line.quantity }}</td>
+            <td class="amount">{{ line.unit_price }}</td>
+            <td class="amount">{{ line.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <dl class="totals">
+      <dt>{{ 'invoice.subtotal' | transloco }}</dt>
+      <dd>{{ current.subtotal }}</dd>
+      @if (current.discount_total !== '0.00') {
+        <dt>{{ 'invoice.discount' | transloco }}</dt>
+        <dd>-{{ current.discount_total }}</dd>
+      }
+      <dt>{{ 'invoice.itbis' | transloco }}</dt>
+      <dd>{{ current.itbis_total }}</dd>
+      <dt>
+        <strong>{{ 'invoice.total' | transloco }}</strong>
+      </dt>
+      <dd>
+        <strong>RD$ {{ current.total }}</strong>
+      </dd>
+    </dl>
+    <p class="thanks">{{ 'invoice.thanks' | transloco }}</p>
+  </article>
+
+  <p class="no-print">
+    <button type="button" (click)="print()">{{ 'invoice.print' | transloco }}</button>
+    <a [routerLink]="newSaleLink">{{ 'invoice.newSale' | transloco }}</a>
+  </p>
+}

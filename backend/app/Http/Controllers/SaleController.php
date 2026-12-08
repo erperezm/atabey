@@ -210,7 +210,7 @@ class SaleController extends Controller
     private function loaded(Sale $sale): Sale
     {
         return Sale::query()
-            ->with(['customer', 'seller', 'warehouse', 'voider', 'corrector', 'lines.product', 'lines.packaging', 'lines.batches'])
+            ->with(['project', 'customer', 'seller', 'warehouse', 'voider', 'corrector', 'lines.product', 'lines.packaging', 'lines.batches'])
             ->findOrFail($sale->id);
     }
 
@@ -247,6 +247,9 @@ class SaleController extends Controller
         }
 
         if ($withLines) {
+            // What a printed invoice shows about who sells and who buys (ATB-13.7).
+            $row['issuer'] = ['name' => $sale->project->name, 'tax_id' => $sale->project->tax_id, 'address' => $sale->project->address];
+            $row['customer_document'] = $sale->customer?->document_number;
             $row['lines'] = $sale->lines->map(fn (SaleLine $line): array => $this->presentLine($line, $showCost))->values();
         }
 

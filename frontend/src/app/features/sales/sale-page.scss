@@ -161,3 +161,9 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.last {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--p-primary-color);
+  border-radius: 0.5rem;
+}

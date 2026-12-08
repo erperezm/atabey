@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { InputTextModule } from 'primeng/inputtext';
 import { EMPTY, Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
@@ -21,7 +21,7 @@ import { Notifier } from '../../core/notifications/notifier';
 import { Product, ProductsApi } from '../catalog/products-api';
 import { PAYMENT_METHODS, PaymentMethod } from '../receivables/customer-payments-api';
 import { Customer, CustomersApi } from '../parties/customers-api';
-import { SaleLineInput, SalePreview, SalesApi } from './sales-api';
+import { Sale, SaleLineInput, SalePreview, SalesApi } from './sales-api';
 
 /** A line of the invoice being built: the product, maybe a packaging, and the typed quantity. */
 interface Line {
@@ -40,7 +40,7 @@ interface Line {
  */
 @Component({
   selector: 'app-sale-page',
-  imports: [FormsModule, TranslocoPipe, InputTextModule],
+  imports: [FormsModule, RouterLink, TranslocoPipe, InputTextModule],
   templateUrl: './sale-page.html',
   styleUrl: './sale-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +69,8 @@ export class SalePage implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly loadFailed = signal(false);
+  /** The invoice just processed, so it can be printed. */
+  protected readonly lastSale = signal<Sale | null>(null);
   /** The product just tapped after a search, so its card can be highlighted in the full grid. */
   protected readonly highlighted = signal<number | null>(null);
 
@@ -270,6 +272,7 @@ export class SalePage implements OnInit {
           for (const warning of sale.warnings ?? []) {
             this.notifier.error(warning);
           }
+          this.lastSale.set(sale);
           this.reset();
         },
         // The key stays: if the answer was lost, pressing Process again cannot invoice twice.
