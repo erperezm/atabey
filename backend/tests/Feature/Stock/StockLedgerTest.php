@@ -128,6 +128,7 @@ class StockLedgerTest extends TestCase
         $this->assertThrowsInvalid(fn () => $this->ledger->move($batch, $location, MovementType::Shrinkage, '0'));
     }
 
+    /** @param  Closure(): mixed  $callback */
     private function assertThrowsInvalid(Closure $callback): void
     {
         try {
