@@ -202,11 +202,14 @@
           <th scope="col">{{ 'stock.transfers.status' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.by' | transloco }}</th>
           <th scope="col">{{ 'stock.transfers.note' | transloco }}</th>
+          <th scope="col" *appCan="'stock.transfer'">
+            <span class="visually-hidden">{{ 'stock.transfers.actions' | transloco }}</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         @for (move of page.data; track move.id) {
-          <tr>
+          <tr [class.voided]="move.voided">
             <td>{{ move.created_at.slice(0, 10) }}</td>
             <td>{{ move.product.code }} · {{ move.product.name }}</td>
             <td>{{ move.batch.batch_number ?? '—' }}</td>
@@ -222,6 +225,17 @@
             <td>{{ 'stock.transfers.statuses.' + move.status | transloco }}</td>
             <td>{{ move.created_by?.name ?? '—' }}</td>
             <td>{{ move.note ?? '' }}</td>
+            <td *appCan="'stock.transfer'">
+              @if (move.voided; as v) {
+                <span class="hint">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</span>
+              } @else if (move.status === 'completed' || move.status === 'received') {
+                <app-void-panel
+                  [busy]="busy()"
+                  [error]="voidError()"
+                  (confirmed)="voidMove(move, $event)"
+                />
+              }
+            </td>
           </tr>
         }
       </tbody>

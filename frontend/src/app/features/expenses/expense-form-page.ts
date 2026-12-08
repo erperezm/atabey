@@ -16,6 +16,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { Observable, forkJoin, of } from 'rxjs';
 
 import { Notifier } from '../../core/notifications/notifier';
+import { CanDirective } from '../../core/projects/can.directive';
+import { VoidPanel } from '../../core/ui/void-panel';
 import { Supplier, SuppliersApi } from '../parties/suppliers-api';
 import { ExpenseCategoriesApi, ExpenseCategory } from './expense-categories-api';
 import { Expense, ExpenseInput, ExpensesApi, PaymentTerms, TYPES_606 } from './expenses-api';
@@ -35,7 +37,15 @@ const today = (): string => {
  */
 @Component({
   selector: 'app-expense-form-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    CanDirective,
+    VoidPanel,
+  ],
   templateUrl: './expense-form-page.html',
   styleUrl: './expense-form-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,6 +114,28 @@ export class ExpenseFormPage implements OnInit {
   protected readOnly(): boolean {
     const current = this.expense();
     return current !== null && !current.editable;
+  }
+
+  /** Voids the confirmed expense: it stays on record but stops counting. */
+  protected voidIt(reason: string): void {
+    if (this.expenseId === null || this.busy()) return;
+    this.busy.set(true);
+    this.errors.set({});
+    this.expenses
+      .void(this.projectId, this.expenseId, reason)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (expense) => {
+          this.busy.set(false);
+          this.expense.set(expense);
+          this.notifier.success(this.transloco.translate('expenses.voided'));
+        },
+        error: (err: HttpErrorResponse) => {
+          this.busy.set(false);
+          const body = err.error as { message?: string } | null;
+          this.errors.set({ void: body?.message ?? this.transloco.translate('expenses.error') });
+        },
+      });
   }
 
   protected save(): void {

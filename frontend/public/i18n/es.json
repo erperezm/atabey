@@ -697,7 +697,8 @@
     "next": "Siguiente",
     "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} gastos)",
     "back": "Volver al proyecto",
-    "backToList": "Volver a los gastos"
+    "backToList": "Volver a los gastos",
+    "voided": "Gasto anulado."
   },
   "expenseCategories": {
     "title": "Categorías de gasto",
@@ -826,8 +827,10 @@
         "completed": "Movido",
         "in_transit": "En tránsito",
         "received": "Recibido",
-        "cancelled": "Devuelto"
-      }
+        "cancelled": "Devuelto",
+        "voided": "Anulado"
+      },
+      "voided": "El traslado fue anulado. La mercancía volvió a donde estaba."
     },
     "moveStock": "Mover existencias",
     "writeOff": "Dar de baja mercancía",
@@ -1018,7 +1021,8 @@
       "difference": "Diferencia: {{n}}",
       "empty": "Nada contado todavía. Escanea la primera caja.",
       "backToDraft": "Volver al borrador"
-    }
+    },
+    "voided": "Compra anulada. Su mercancía salió del stock."
   },
   "shrinkage": {
     "title": "Dar de baja mercancía",
@@ -1045,11 +1049,6 @@
     "manageReasons": "Motivos",
     "back": "Volver al stock",
     "actions": "Acciones",
-    "void": "Anular",
-    "voidReason": "Motivo de la anulación",
-    "voidReasonRequired": "Di por qué la anulas (al menos 3 caracteres).",
-    "voidConfirm": "Anular merma",
-    "voidCancel": "Cancelar",
     "voided": "Merma anulada. Los productos volvieron al stock.",
     "voidedBy": "Anulada: {{ reason }}"
   },
@@ -1070,5 +1069,13 @@
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar los motivos.",
     "back": "Volver al proyecto"
+  },
+  "voiding": {
+    "void": "Anular",
+    "reason": "Motivo de la anulación",
+    "reasonRequired": "Di por qué la anulas (al menos 3 caracteres).",
+    "confirm": "Confirmar anulación",
+    "cancel": "Cancelar",
+    "voidedBy": "Anulado: {{ reason }}"
   }
 }

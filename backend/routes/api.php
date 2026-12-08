@@ -148,6 +148,7 @@ Route::prefix('projects/{project}')
         Route::post('/stock/transfers', [StockTransferController::class, 'store'])->middleware('can:stock.transfer')->name('projects.stock.transfers.store');
         Route::post('/stock/shipments', [StockTransferController::class, 'ship'])->middleware('can:stock.transfer')->name('projects.stock.shipments.store');
         Route::post('/stock/transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->middleware('can:stock.transfer')->name('projects.stock.transfers.receive');
+        Route::post('/stock/transfers/{transfer}/void', [StockTransferController::class, 'void'])->middleware('can:stock.transfer')->name('projects.stock.transfers.void');
         Route::post('/stock/transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->middleware('can:stock.transfer')->name('projects.stock.transfers.cancel');
         Route::get('/stock/counts/sheet', [StockCountController::class, 'sheet'])->middleware('can:stock.count')->name('projects.stock.counts.sheet');
         Route::get('/stock/counts', [StockCountController::class, 'index'])->middleware('can:stock.count')->name('projects.stock.counts.index');
@@ -184,12 +185,14 @@ Route::prefix('projects/{project}')
         Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->middleware('can:purchases.view')->name('projects.purchases.show');
         Route::put('/purchases/{purchase}', [PurchaseController::class, 'update'])->middleware('can:purchases.update')->name('projects.purchases.update');
         Route::post('/purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->middleware('can:purchases.update')->name('projects.purchases.confirm');
+        Route::post('/purchases/{purchase}/void', [PurchaseController::class, 'void'])->middleware('can:purchases.void')->name('projects.purchases.void');
         Route::delete('/purchases/{purchase}', [PurchaseController::class, 'destroy'])->middleware('can:purchases.delete')->name('projects.purchases.destroy');
         Route::get('/expenses', [ExpenseController::class, 'index'])->middleware('can:expenses.view')->name('projects.expenses.index');
         Route::post('/expenses', [ExpenseController::class, 'store'])->middleware('can:expenses.create')->name('projects.expenses.store');
         Route::get('/expenses/{expense}', [ExpenseController::class, 'show'])->middleware('can:expenses.view')->name('projects.expenses.show');
         Route::patch('/expenses/{expense}', [ExpenseController::class, 'update'])->middleware('can:expenses.update')->name('projects.expenses.update');
         Route::post('/expenses/{expense}/confirm', [ExpenseController::class, 'confirm'])->middleware('can:expenses.update')->name('projects.expenses.confirm');
+        Route::post('/expenses/{expense}/void', [ExpenseController::class, 'void'])->middleware('can:expenses.void')->name('projects.expenses.void');
         Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('can:expenses.delete')->name('projects.expenses.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');

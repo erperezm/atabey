@@ -13,4 +13,6 @@ enum TransferStatus: string
     case Received = 'received';
     /** Called back while in transit and returned to its origin. */
     case Cancelled = 'cancelled';
+    /** Voided afterwards with a reason: the goods went back to where they came from (ATB-9.1). */
+    case Voided = 'voided';
 }

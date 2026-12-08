@@ -77,6 +77,8 @@ export interface Purchase {
   total: string;
   total_dop: string;
   created_by: { id: number; name: string } | null;
+  /** Set when it was voided (ATB-9.1). */
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
   confirmed_at: string | null;
   /** Whether the person asking may change it. */
   editable: boolean;
@@ -173,6 +175,11 @@ export class PurchasesApi {
   }
 
   /** Confirms the saved draft: the goods enter inventory. */
+  /** Voids a confirmed purchase with a reason; its goods leave the stock again. */
+  void(projectId: number, id: number, reason: string): Observable<Purchase> {
+    return this.api.post<Purchase>(`projects/${projectId}/purchases/${id}/void`, { reason });
+  }
+
   confirm(projectId: number, id: number): Observable<Purchase> {
     return this.api.post<Purchase>(`projects/${projectId}/purchases/${id}/confirm`, {});
   }

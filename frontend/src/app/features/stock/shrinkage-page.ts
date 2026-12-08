@@ -17,6 +17,7 @@ import { InputTextModule } from 'primeng/inputtext';
 
 import { Notifier } from '../../core/notifications/notifier';
 import { CanDirective } from '../../core/projects/can.directive';
+import { VoidPanel } from '../../core/ui/void-panel';
 import { StockApi, StockBatch, StockDetail, StockSummary } from './stock-api';
 import { Shrinkage, ShrinkageApi, ShrinkageList } from './shrinkage-api';
 import { ShrinkageReason, ShrinkageReasonsApi } from './shrinkage-reasons-api';
@@ -35,6 +36,7 @@ import { ShrinkageReason, ShrinkageReasonsApi } from './shrinkage-reasons-api';
     ButtonModule,
     InputTextModule,
     CanDirective,
+    VoidPanel,
   ],
   templateUrl: './shrinkage-page.html',
   styleUrl: './shrinkage-page.scss',
@@ -58,9 +60,6 @@ export class ShrinkagePage implements OnInit {
   protected readonly busy = signal(false);
   /** Messages of the server by field, plus `_` for a failure without one. */
   protected readonly errors = signal<Record<string, string>>({});
-  /** The write-off being voided, with the reason typed so far. */
-  protected readonly voiding = signal<number | null>(null);
-  protected readonly voidReason = signal('');
   protected readonly voidError = signal<string | null>(null);
   protected readonly stockLink = ['/projects', this.projectId, 'stock'];
   protected readonly reasonsLink = ['/projects', this.projectId, 'shrinkage-reasons'];
@@ -180,27 +179,10 @@ export class ShrinkagePage implements OnInit {
       });
   }
 
-  protected startVoid(row: Shrinkage): void {
-    this.voiding.set(row.id);
-    this.voidReason.set('');
-    this.voidError.set(null);
-  }
-
-  protected cancelVoid(): void {
-    this.voiding.set(null);
-  }
-
-  protected reasonTyped(event: Event): void {
-    this.voidReason.set((event.target as HTMLInputElement).value);
-  }
-
   /** Voids the write-off with the reason typed; the goods return to the stock. */
-  protected confirmVoid(row: Shrinkage, page: number): void {
-    const reason = this.voidReason().trim();
-    if (reason.length < 3 || this.busy()) {
-      this.voidError.set(this.transloco.translate('shrinkage.voidReasonRequired'));
-      return;
-    }
+  protected voidRow(row: Shrinkage, reason: string, page: number): void {
+    if (this.busy()) return;
+    this.voidError.set(null);
     this.busy.set(true);
     this.api
       .void(this.projectId, row.id, reason)
@@ -208,7 +190,6 @@ export class ShrinkagePage implements OnInit {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.voiding.set(null);
           this.notifier.success(this.transloco.translate('shrinkage.voided'));
           this.reloadBatches();
           this.loadHistory(page);

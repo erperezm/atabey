@@ -79,6 +79,7 @@ const existing: Purchase = {
   expenses_total_dop: '12500.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
+  voided: null,
   editable: true,
   lines: [
     {
@@ -438,5 +439,41 @@ describe('PurchaseFormPage', () => {
     expect(root().querySelector('button[type="submit"]')).toBeNull();
     expect(field('invoice').disabled).toBe(true);
     expect(root().querySelector('button[aria-label="Remove line 1"]')).toBeNull();
+  });
+
+  it('voids a confirmed purchase with a reason when allowed', () => {
+    open({ ...existing, status: 'confirmed', number: 'PUR-000001', editable: false }, [
+      'purchases.void',
+    ]);
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Void')!.click();
+    fixture.detectChanges();
+    const input = root().querySelector(
+      'input[placeholder="Reason for voiding"]',
+    ) as HTMLInputElement;
+    input.value = 'Wrong supplier';
+    input.dispatchEvent(new Event('input'));
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Confirm void')!
+      .click();
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/purchases/9/void' });
+    expect(request.request.body).toEqual({ reason: 'Wrong supplier' });
+    request.flush({
+      ...existing,
+      status: 'voided',
+      editable: false,
+      voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Wrong supplier' },
+    });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Voided: Wrong supplier');
+  });
+
+  it('does not offer to void without the permission', () => {
+    open({ ...existing, status: 'confirmed', number: 'PUR-000001', editable: false });
+
+    expect(
+      [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
+    ).toBe(false);
   });
 });

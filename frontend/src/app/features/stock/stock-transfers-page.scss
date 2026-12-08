@@ -47,3 +47,18 @@ td {
     overflow-x: auto;
   }
 }
+
+tr.voided td:not(:last-child),
+tr.voided th {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

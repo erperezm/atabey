@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Expenses\PaymentTerms;
+use App\Models\Concerns\CanBeVoided;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
 use App\Projects\ProrationMethod;
@@ -43,7 +44,7 @@ use Illuminate\Support\Carbon;
  */
 class Purchase extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -70,6 +71,7 @@ class Purchase extends Model
             'rate_overridden' => 'boolean',
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
+            'voided_at' => 'datetime',
             'number' => 'integer',
         ];
     }

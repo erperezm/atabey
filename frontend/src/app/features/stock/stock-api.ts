@@ -58,7 +58,7 @@ export interface StockQuery {
   page?: number;
 }
 
-export type TransferStatus = 'completed' | 'in_transit' | 'received' | 'cancelled';
+export type TransferStatus = 'completed' | 'in_transit' | 'received' | 'cancelled' | 'voided';
 
 /** A batch moved between two locations (ATB-7.3) or between warehouses with a stop in transit (ATB-7.8). */
 export interface StockTransfer {
@@ -75,6 +75,8 @@ export interface StockTransfer {
   received_by: { id: number; name: string } | null;
   quantity: string;
   note: string | null;
+  /** Set when it was voided (ATB-9.1): the goods went back where they came from. */
+  voided: { at: string | null; by: string | null; reason: string | null } | null;
   created_by: { id: number; name: string } | null;
 }
 
@@ -251,6 +253,13 @@ export class StockApi {
   receive(projectId: number, id: number, locationId: number | null): Observable<StockTransfer> {
     return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers/${id}/receive`, {
       location_id: locationId,
+    });
+  }
+
+  /** Voids a transfer that was made or received: the goods return to where they left. */
+  voidTransfer(projectId: number, id: number, reason: string): Observable<StockTransfer> {
+    return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers/${id}/void`, {
+      reason,
     });
   }
 

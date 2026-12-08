@@ -14,4 +14,6 @@ return [
     'nothing_to_prorate_by_value' => 'Every line costs nothing, so the expenses cannot be shared by value.',
     'percent_must_be_100' => 'The percentages of the lines must add up to 100.',
     'line_without_quantity' => 'Every line needs more than zero received. Remove the lines that did not arrive.',
+    'void_only_confirmed' => 'Only a confirmed purchase can be voided. A draft is deleted instead.',
+    'void_goods_moved' => 'Part of these goods was already sold, moved or written off. Void those first, or ask an admin to correct the purchase.',
 ];

@@ -725,4 +725,46 @@ class PurchaseTest extends TestCase
         $this->assertSame(['created', 'updated'], $events);
         $this->assertGreaterThan(0, Activity::query()->where('log_name', 'purchase_lines')->count());
     }
+
+    public function test_voiding_a_confirmed_purchase_takes_its_goods_out_and_keeps_the_record(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $batch = Batch::query()->firstOrFail();
+        $this->assertSame('200.000', app(StockLedger::class)->balance($batch, $this->location));
+
+        $this->postJson($this->url("/{$id}/void"), [])->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Wrong supplier'])
+            ->assertOk()->assertJsonPath('status', 'voided')->assertJsonPath('voided.reason', 'Wrong supplier')
+            ->assertJsonPath('number', 'PUR-000001');
+
+        $this->assertSame('0.000', app(StockLedger::class)->balance($batch, $this->location));
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Again'])->assertStatus(409);
+        $this->getJson($this->url('?status=voided'))->assertJsonPath('meta.total', 1);
+    }
+
+    public function test_a_purchase_whose_goods_were_already_touched_cannot_be_voided(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $batch = Batch::query()->firstOrFail();
+        app(StockLedger::class)->issue($batch, $this->location, '1');
+
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Mistake'])->assertStatus(409);
+
+        $this->assertSame('199.000', app(StockLedger::class)->balance($batch, $this->location));
+        $this->assertSame('confirmed', Purchase::query()->find($id)->status->value);
+    }
+
+    public function test_a_draft_cannot_be_voided_and_a_viewer_cannot_void(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Mistake'])->assertStatus(409);
+
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
+    }
 }

@@ -22,6 +22,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { Observable, forkJoin, of, switchMap } from 'rxjs';
 
 import { Notifier } from '../../core/notifications/notifier';
+import { CanDirective } from '../../core/projects/can.directive';
+import { VoidPanel } from '../../core/ui/void-panel';
 import { ExchangeRateStatus } from '../../core/projects/exchange-rate-status';
 import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Product, ProductsApi } from '../catalog/products-api';
@@ -82,7 +84,15 @@ type ExpenseGroup = FormGroup<{
  */
 @Component({
   selector: 'app-purchase-form-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    CanDirective,
+    VoidPanel,
+  ],
   templateUrl: './purchase-form-page.html',
   styleUrl: './purchase-form-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -281,6 +291,28 @@ export class PurchaseFormPage implements OnInit {
 
   protected total(): number {
     return this.lines.controls.reduce((sum, line) => sum + this.lineTotal(line), 0);
+  }
+
+  /** Voids the confirmed purchase: its goods leave the stock, the record stays. */
+  protected voidIt(reason: string): void {
+    if (this.purchaseId === null || this.busy()) return;
+    this.busy.set(true);
+    this.errors.set({});
+    this.purchases
+      .void(this.projectId, this.purchaseId, reason)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (purchase) => {
+          this.busy.set(false);
+          this.purchase.set(purchase);
+          this.notifier.success(this.transloco.translate('purchases.voided'));
+        },
+        error: (err: HttpErrorResponse) => {
+          this.busy.set(false);
+          const body = err.error as { message?: string } | null;
+          this.errors.set({ void: body?.message ?? this.transloco.translate('purchases.error') });
+        },
+      });
   }
 
   /** Confirms the draft as saved: the goods enter inventory at their final cost. */

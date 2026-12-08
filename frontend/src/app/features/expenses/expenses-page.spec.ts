@@ -26,6 +26,7 @@ const expense = (id: number, overrides: Partial<Expense> = {}): Expense => ({
   amount_dop: '15000.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
+  voided: null,
   editable: true,
   ...overrides,
 });

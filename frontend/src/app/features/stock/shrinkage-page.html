@@ -139,32 +139,12 @@
                 <span class="hint">{{
                   'shrinkage.voidedBy' | transloco: { reason: v.reason }
                 }}</span>
-              } @else if (voiding() === row.id) {
-                <input
-                  pInputText
-                  [attr.aria-label]="'shrinkage.voidReason' | transloco"
-                  [placeholder]="'shrinkage.voidReason' | transloco"
-                  maxlength="255"
-                  [value]="voidReason()"
-                  (input)="reasonTyped($event)"
-                />
-                <button
-                  type="button"
-                  [disabled]="busy()"
-                  (click)="confirmVoid(row, page.meta.current_page)"
-                >
-                  {{ 'shrinkage.voidConfirm' | transloco }}
-                </button>
-                <button type="button" (click)="cancelVoid()">
-                  {{ 'shrinkage.voidCancel' | transloco }}
-                </button>
-                @if (voidError(); as message) {
-                  <span class="error" role="alert">{{ message }}</span>
-                }
               } @else {
-                <button type="button" (click)="startVoid(row)">
-                  {{ 'shrinkage.void' | transloco }}
-                </button>
+                <app-void-panel
+                  [busy]="busy()"
+                  [error]="voidError()"
+                  (confirmed)="voidRow(row, $event, page.meta.current_page)"
+                />
               }
             </td>
           </tr>

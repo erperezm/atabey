@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { MessageService } from 'primeng/api';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { ExpenseFormPage } from './expense-form-page';
 import { Expense } from './expenses-api';
 
@@ -32,6 +33,7 @@ const existing: Expense = {
   amount_dop: '5850.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
+  voided: null,
   editable: true,
 };
 
@@ -214,5 +216,57 @@ describe('ExpenseFormPage', () => {
     fixture.detectChanges();
 
     expect(root().querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+  });
+
+  it('voids a confirmed expense with a reason when allowed', () => {
+    TestBed.configureTestingModule({
+      imports: [ExpenseFormPage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        { provide: ProjectPermissions, useValue: { can: (p: string) => p === 'expenses.void' } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4', expenseId: '9' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ExpenseFormPage);
+    fixture.detectChanges();
+    http.expectOne('api/projects/4/expense-categories').flush(categories);
+    http.expectOne('api/projects/4/suppliers?status=active&per_page=100').flush(suppliers);
+    const confirmed: Expense = {
+      ...existing,
+      status: 'confirmed',
+      number: 'EXP-000001',
+      editable: false,
+    };
+    http.expectOne('api/projects/4/expenses/9').flush(confirmed);
+    fixture.detectChanges();
+
+    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Void')!.click();
+    fixture.detectChanges();
+    const input = root().querySelector(
+      'input[placeholder="Reason for voiding"]',
+    ) as HTMLInputElement;
+    input.value = 'Paid twice';
+    input.dispatchEvent(new Event('input'));
+    [...root().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Confirm void')!
+      .click();
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/expenses/9/void' });
+    expect(request.request.body).toEqual({ reason: 'Paid twice' });
+    request.flush({
+      ...confirmed,
+      status: 'voided',
+      voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Paid twice' },
+    });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('Voided: Paid twice');
   });
 });

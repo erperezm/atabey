@@ -61,6 +61,7 @@ const draft = {
   expenses_total_dop: '0.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
+  voided: null,
   editable: true,
   lines: [
     {
