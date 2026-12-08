@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property numeric-string $min_stock
  * @property numeric-string|null $profit_percent Null: the project's default applies
  * @property bool $active
+ * @property string|null $photo_path Where the photo is kept, empty without one
  * @property-read Category $category
  * @property-read Unit $unit
  */

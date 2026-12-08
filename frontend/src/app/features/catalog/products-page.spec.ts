@@ -20,6 +20,7 @@ const product = (id: number, code: string, active = true): Product => ({
   min_stock: '0.000',
   profit_percent: null,
   active,
+  photo: null,
 });
 
 describe('ProductsPage', () => {
@@ -73,6 +74,17 @@ describe('ProductsPage', () => {
     expect(rows[1].textContent).toContain('Inactive');
   });
 
+  it('shows the photo as a thumbnail and a placeholder when there is none', () => {
+    open(['products.view'], [{ ...product(1, 'A1'), photo: 'v1' }, product(2, 'B2')]);
+
+    const rows = root().querySelectorAll('tbody tr');
+    expect(rows[0].querySelector('img')?.getAttribute('src')).toBe(
+      'api/projects/4/products/1/photo?v=v1',
+    );
+    expect(rows[1].querySelector('img')).toBeNull();
+    expect(rows[1].querySelector('.placeholder')).not.toBeNull();
+  });
+
   it('offers no add, edit or delete to someone who can only read', () => {
     open(['products.view']);
 
@@ -121,7 +133,7 @@ describe('ProductsPage', () => {
     (root().querySelectorAll('th button')[1] as HTMLButtonElement).click();
     http.expectOne(listUrl('sort=name&direction=asc&page=1')).flush(page([product(1, 'A1')]));
     fixture.detectChanges();
-    expect(root().querySelectorAll('th')[1].getAttribute('aria-sort')).toBe('ascending');
+    expect(root().querySelectorAll('th')[2].getAttribute('aria-sort')).toBe('ascending');
 
     (root().querySelectorAll('th button')[1] as HTMLButtonElement).click();
     http.expectOne(listUrl('sort=name&direction=desc&page=1')).flush(page([]));

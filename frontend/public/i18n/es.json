@@ -405,6 +405,13 @@
     "pages": "Páginas",
     "previous": "Anterior",
     "next": "Siguiente",
-    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} productos)"
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} productos)",
+    "photo": "Foto",
+    "photoAlt": "Foto del producto",
+    "noPhoto": "Este producto todavía no tiene foto.",
+    "choosePhoto": "Elegir una foto",
+    "removePhoto": "Quitar la foto",
+    "photoHint": "JPG, PNG, WebP o GIF de hasta 5 MB. Se reduce a 400 px.",
+    "photoError": "No se pudo guardar la foto."
   }
 }

@@ -19,6 +19,8 @@ export interface Product {
   /** Empty: the project's default percentage applies. */
   profit_percent: string | null;
   active: boolean;
+  /** Version of the photo (changes with each upload), or null when there is none. */
+  photo: string | null;
 }
 
 /** What the list can be searched, filtered and sorted by (ATB-3.4). */
@@ -76,6 +78,23 @@ export class ProductsApi {
 
   update(projectId: number, id: number, product: ProductInput): Observable<Product> {
     return this.api.patch<Product>(`projects/${projectId}/products/${id}`, product);
+  }
+
+  /** Address of the photo; the version in it makes the browser fetch a new one after a change. */
+  photoUrl(projectId: number, product: Pick<Product, 'id' | 'photo'>): string | null {
+    return product.photo === null
+      ? null
+      : `${this.api.url(`projects/${projectId}/products/${product.id}/photo`)}?v=${product.photo}`;
+  }
+
+  uploadPhoto(projectId: number, id: number, file: File): Observable<Product> {
+    const body = new FormData();
+    body.append('photo', file);
+    return this.api.post<Product>(`projects/${projectId}/products/${id}/photo`, body);
+  }
+
+  removePhoto(projectId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/products/${id}/photo`);
   }
 
   remove(projectId: number, id: number): Observable<void> {

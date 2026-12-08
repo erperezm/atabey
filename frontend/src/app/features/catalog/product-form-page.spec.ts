@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { ProductFormPage } from './product-form-page';
 import { Product } from './products-api';
@@ -23,6 +24,7 @@ const existing: Product = {
   min_stock: '10.000',
   profit_percent: '45.00',
   active: true,
+  photo: null,
 };
 
 describe('ProductFormPage', () => {
@@ -48,6 +50,7 @@ describe('ProductFormPage', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         MessageService,
+        { provide: ProjectPermissions, useValue: { can: () => true } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -143,6 +146,67 @@ describe('ProductFormPage', () => {
       active: true,
     });
     req.flush(existing);
+  });
+
+  it('shows the photo of the product and uploads a new one', () => {
+    open('9', { ...existing, photo: 'v1' });
+
+    expect(root().querySelector('.photo img')?.getAttribute('src')).toBe(
+      'api/projects/4/products/9/photo?v=v1',
+    );
+
+    const input = root().querySelector('#photo-file') as HTMLInputElement;
+    const file = new File(['x'], 'corn.png', { type: 'image/png' });
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.dispatchEvent(new Event('change'));
+
+    const req = http.expectOne({ method: 'POST', url: 'api/projects/4/products/9/photo' });
+    expect((req.request.body as FormData).get('photo')).toBe(file);
+    req.flush({ ...existing, photo: 'v2' });
+    fixture.detectChanges();
+
+    expect(root().querySelector('.photo img')?.getAttribute('src')).toBe(
+      'api/projects/4/products/9/photo?v=v2',
+    );
+  });
+
+  it('shows why the server refused a photo', () => {
+    open('9', existing);
+
+    const input = root().querySelector('#photo-file') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.png')] });
+    input.dispatchEvent(new Event('change'));
+    http
+      .expectOne({ method: 'POST', url: 'api/projects/4/products/9/photo' })
+      .flush(
+        { errors: { photo: ['The photo must be an image.'] } },
+        { status: 422, statusText: 'x' },
+      );
+    fixture.detectChanges();
+
+    expect(root().querySelector('.photo [role="alert"]')?.textContent).toContain(
+      'must be an image',
+    );
+  });
+
+  it('removes the photo', () => {
+    open('9', { ...existing, photo: 'v1' });
+
+    const remove = [...root().querySelectorAll('.photo button')].find((b) =>
+      b.textContent?.includes('Remove photo'),
+    ) as HTMLButtonElement;
+    remove.click();
+    http.expectOne({ method: 'DELETE', url: 'api/projects/4/products/9/photo' }).flush(null);
+    fixture.detectChanges();
+
+    expect(root().querySelector('.photo img')).toBeNull();
+    expect(root().textContent).toContain('This product has no photo yet.');
+  });
+
+  it('offers no photo upload when creating a product', () => {
+    open(null);
+
+    expect(root().querySelector('#photo-file')).toBeNull();
   });
 
   it('tells the user to create categories and units first when there are none', () => {
