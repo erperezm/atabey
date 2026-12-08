@@ -208,7 +208,8 @@ final class PlanillaImporter
     private function purchasePayload(XlsxRow $row, ?Supplier $supplier, array $lineRows, array $expenseRows, ImportReport $report): ?array
     {
         $ok = true;
-        if ($supplier === null) {
+        $supplierId = $supplier?->id;
+        if ($supplierId === null) {
             $report->problem(self::PURCHASES, $row->number, __('import.unknown_supplier', ['name' => $row->get('Proveedor') ?? '']));
             $ok = false;
         }
@@ -235,7 +236,7 @@ final class PlanillaImporter
                 $payloadExpenses[] = $built;
             }
         }
-        if (! $ok || $supplier === null) {
+        if (! $ok) {
             return null;
         }
 
@@ -243,7 +244,7 @@ final class PlanillaImporter
 
         return array_filter([
             'purchase_date' => $row->get('Fecha de la factura'),
-            'supplier_id' => $supplier->id,
+            'supplier_id' => $supplierId,
             'supplier_invoice' => $row->get('No. factura proveedor'),
             'kind' => Str::lower(Str::ascii($row->get('Tipo (lote o contenedor)') ?? '')) === 'contenedor' ? 'container' : 'batch',
             'payment_terms' => Str::lower(Str::ascii($row->get('Contado o crédito') ?? '')) === 'credito' ? 'credit' : 'cash',
