@@ -70,7 +70,16 @@
             "description": "The history of one record: its type (a short name) and id go together.",
             "schema": {
               "type": "string",
-              "enum": ["project", "user", "daily_rate", "category", "unit", "product", "packaging"]
+              "enum": [
+                "project",
+                "user",
+                "daily_rate",
+                "category",
+                "unit",
+                "product",
+                "packaging",
+                "barcode"
+              ]
             }
           },
           {
@@ -256,6 +265,218 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/products/{product}/barcodes": {
+      "post": {
+        "operationId": "projects.products.barcodes.store",
+        "tags": ["Barcode"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarcodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "packaging_id": {
+                      "type": ["integer", "null"]
+                    }
+                  },
+                  "required": ["id", "code", "packaging_id"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/products/{product}/barcodes/{barcode}": {
+      "delete": {
+        "operationId": "projects.products.barcodes.destroy",
+        "tags": ["Barcode"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "barcode",
+            "in": "path",
+            "required": true,
+            "description": "The barcode ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/barcode-lookup": {
+      "get": {
+        "operationId": "projects.barcodes.lookup",
+        "summary": "What a reading identifies: the product and whether it is a packaging or the single unit.\nA barcode of a deleted product finds nothing",
+        "tags": ["Barcode"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "symbol": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "name", "symbol"]
+                        }
+                      },
+                      "required": ["id", "code", "name", "unit"]
+                    },
+                    "packaging": {
+                      "type": ["object", "null"],
+                      "description": "Null: the code is the barcode of one base unit.",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "factor": {
+                          "type": "string"
+                        },
+                        "sale_price": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "name", "factor", "sale_price"]
+                    }
+                  },
+                  "required": ["product", "packaging"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
           },
           "403": {
             "$ref": "#/components/responses/AuthorizationException"
@@ -1527,6 +1748,24 @@
                               },
                               "required": ["id", "name", "factor", "sale_price"]
                             }
+                          },
+                          "barcodes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "code": {
+                                  "type": "string"
+                                },
+                                "packaging_id": {
+                                  "type": ["integer", "null"]
+                                }
+                              },
+                              "required": ["id", "code", "packaging_id"]
+                            }
                           }
                         },
                         "required": [
@@ -1542,7 +1781,8 @@
                           "profit_percent",
                           "active",
                           "photo",
-                          "packagings"
+                          "packagings",
+                          "barcodes"
                         ]
                       }
                     },
@@ -1694,6 +1934,24 @@
                         },
                         "required": ["id", "name", "factor", "sale_price"]
                       }
+                    },
+                    "barcodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "packaging_id": {
+                            "type": ["integer", "null"]
+                          }
+                        },
+                        "required": ["id", "code", "packaging_id"]
+                      }
                     }
                   },
                   "required": [
@@ -1709,7 +1967,8 @@
                     "profit_percent",
                     "active",
                     "photo",
-                    "packagings"
+                    "packagings",
+                    "barcodes"
                   ]
                 }
               }
@@ -1840,6 +2099,24 @@
                         },
                         "required": ["id", "name", "factor", "sale_price"]
                       }
+                    },
+                    "barcodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "packaging_id": {
+                            "type": ["integer", "null"]
+                          }
+                        },
+                        "required": ["id", "code", "packaging_id"]
+                      }
                     }
                   },
                   "required": [
@@ -1855,7 +2132,8 @@
                     "profit_percent",
                     "active",
                     "photo",
-                    "packagings"
+                    "packagings",
+                    "barcodes"
                   ]
                 }
               }
@@ -1991,6 +2269,24 @@
                         },
                         "required": ["id", "name", "factor", "sale_price"]
                       }
+                    },
+                    "barcodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "packaging_id": {
+                            "type": ["integer", "null"]
+                          }
+                        },
+                        "required": ["id", "code", "packaging_id"]
+                      }
                     }
                   },
                   "required": [
@@ -2006,7 +2302,8 @@
                     "profit_percent",
                     "active",
                     "photo",
-                    "packagings"
+                    "packagings",
+                    "barcodes"
                   ]
                 }
               }
@@ -2240,6 +2537,24 @@
                         },
                         "required": ["id", "name", "factor", "sale_price"]
                       }
+                    },
+                    "barcodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "packaging_id": {
+                            "type": ["integer", "null"]
+                          }
+                        },
+                        "required": ["id", "code", "packaging_id"]
+                      }
                     }
                   },
                   "required": [
@@ -2255,7 +2570,8 @@
                     "profit_percent",
                     "active",
                     "photo",
-                    "packagings"
+                    "packagings",
+                    "barcodes"
                   ]
                 }
               }
@@ -3556,6 +3872,22 @@
         },
         "required": ["email", "role"],
         "title": "AddMemberRequest"
+      },
+      "BarcodeRequest": {
+        "type": "object",
+        "description": "A barcode to assign to a product (ATB-3.7), typed or sent by a scanner as text.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Unique in the whole project: a reading must never point to two things."
+          },
+          "packaging_id": {
+            "type": ["integer", "null"],
+            "description": "Empty means the base unit; otherwise a packaging of this same product."
+          }
+        },
+        "required": ["code"],
+        "title": "BarcodeRequest"
       },
       "CategoryRequest": {
         "type": "object",

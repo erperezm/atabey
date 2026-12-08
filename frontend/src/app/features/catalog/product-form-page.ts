@@ -18,6 +18,7 @@ import { forkJoin, of } from 'rxjs';
 import { CanDirective } from '../../core/projects/can.directive';
 import { Notifier } from '../../core/notifications/notifier';
 import { CategoriesApi, Category } from './categories-api';
+import { BarcodesPanel } from './barcodes-panel';
 import { PackagingsPanel } from './packagings-panel';
 import { Product, ProductInput, ProductsApi } from './products-api';
 import { Unit, UnitsApi } from './units-api';
@@ -36,6 +37,7 @@ import { Unit, UnitsApi } from './units-api';
     InputTextModule,
     CanDirective,
     PackagingsPanel,
+    BarcodesPanel,
   ],
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.scss',
@@ -142,6 +144,18 @@ export class ProductFormPage implements OnInit {
         );
       },
     });
+  }
+
+  /**
+   * Reads the product again after its packagings changed: the barcodes of a removed packaging
+   * are gone on the server, and the barcode panel offers the current packagings.
+   */
+  protected refreshProduct(): void {
+    if (this.productId === null) return;
+    this.products
+      .get(this.projectId, this.productId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((product) => this.product.set(product));
   }
 
   /** Sends the chosen picture; the server scales it down and answers with the new version. */

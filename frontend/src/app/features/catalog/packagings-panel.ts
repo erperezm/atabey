@@ -6,6 +6,7 @@ import {
   OnInit,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,6 +38,9 @@ export class PackagingsPanel implements OnInit {
   readonly unit = input.required<Pick<Unit, 'name' | 'symbol'>>();
   /** The packagings the product came with; the panel keeps its own copy after that. */
   readonly initial = input<Packaging[]>([]);
+
+  /** Fires after a packaging is added, edited or removed, so what depends on them can refresh. */
+  readonly changed = output<void>();
 
   private readonly api = inject(ProductsApi);
   private readonly transloco = inject(TranslocoService);
@@ -93,6 +97,7 @@ export class PackagingsPanel implements OnInit {
       const kept = this.packagings().filter((p) => p.id !== saved.id);
       this.packagings.set([...kept, saved].sort((a, b) => Number(a.factor) - Number(b.factor)));
       this.cancel();
+      this.changed.emit();
     });
   }
 
@@ -100,6 +105,7 @@ export class PackagingsPanel implements OnInit {
     this.run(this.api.removePackaging(this.projectId(), this.productId(), packaging.id), () => {
       this.packagings.set(this.packagings().filter((p) => p.id !== packaging.id));
       if (this.editing() === packaging.id) this.cancel();
+      this.changed.emit();
     });
   }
 

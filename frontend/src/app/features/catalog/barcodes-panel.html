@@ -1,0 +1,69 @@
+<section class="barcodes" aria-labelledby="barcodes-title">
+  <h2 id="barcodes-title">{{ 'barcodes.title' | transloco }}</h2>
+  <p class="hint">{{ 'barcodes.hint' | transloco }}</p>
+
+  @if (barcodes().length === 0) {
+    <p class="hint">{{ 'barcodes.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'barcodes.code' | transloco }}</th>
+          <th scope="col">{{ 'barcodes.identifies' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'barcodes.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (barcode of barcodes(); track barcode.id) {
+          <tr>
+            <th scope="row">{{ barcode.code }}</th>
+            <td>{{ targetOf(barcode) }}</td>
+            <td class="actions">
+              <button
+                *appCan="'products.update'"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'barcodes.removeOf' | transloco: { code: barcode.code }"
+                (click)="remove(barcode)"
+              >
+                {{ 'barcodes.remove' | transloco }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <form *appCan="'products.update'" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <h3>{{ 'barcodes.add' | transloco }}</h3>
+    <label for="bc-code">{{ 'barcodes.code' | transloco }}</label>
+    <input
+      pInputText
+      id="bc-code"
+      formControlName="code"
+      maxlength="48"
+      autocomplete="off"
+      inputmode="text"
+    />
+    <label for="bc-target">{{ 'barcodes.identifies' | transloco }}</label>
+    <select id="bc-target" formControlName="packaging_id">
+      <option [ngValue]="null">{{ unit().name }} ({{ unit().symbol }})</option>
+      @for (packaging of packagings(); track packaging.id) {
+        <option [ngValue]="packaging.id">{{ packaging.name }}</option>
+      }
+    </select>
+    <p-button
+      type="submit"
+      [label]="'barcodes.save' | transloco"
+      [loading]="busy()"
+      [disabled]="busy()"
+    />
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

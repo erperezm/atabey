@@ -51,6 +51,14 @@
       [productId]="current.id"
       [unit]="current.unit"
       [initial]="current.packagings ?? []"
+      (changed)="refreshProduct()"
+    />
+    <app-barcodes-panel
+      [projectId]="projectId"
+      [productId]="current.id"
+      [unit]="current.unit"
+      [packagings]="current.packagings ?? []"
+      [initial]="current.barcodes ?? []"
     />
   }
 

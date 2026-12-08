@@ -73,6 +73,14 @@ class Product extends Model
     }
 
     /**
+     * @return HasMany<Barcode, $this>
+     */
+    public function barcodes(): HasMany
+    {
+        return $this->hasMany(Barcode::class)->orderBy('id');
+    }
+
+    /**
      * @return BelongsTo<Unit, $this>
      */
     public function unit(): BelongsTo

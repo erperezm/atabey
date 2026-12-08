@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\ExchangeRateController;
@@ -109,6 +110,9 @@ Route::prefix('projects/{project}')
         Route::get('/products/{product}/photo', [ProductController::class, 'photo'])->middleware('can:products.view')->name('projects.products.photo');
         Route::post('/products/{product}/photo', [ProductController::class, 'storePhoto'])->middleware('can:products.update')->name('projects.products.photo.store');
         Route::delete('/products/{product}/photo', [ProductController::class, 'destroyPhoto'])->middleware('can:products.update')->name('projects.products.photo.destroy');
+        Route::post('/products/{product}/barcodes', [BarcodeController::class, 'store'])->middleware('can:products.update')->name('projects.products.barcodes.store');
+        Route::delete('/products/{product}/barcodes/{barcode}', [BarcodeController::class, 'destroy'])->middleware('can:products.update')->name('projects.products.barcodes.destroy');
+        Route::get('/barcode-lookup', [BarcodeController::class, 'lookup'])->middleware('can:products.view')->name('projects.barcodes.lookup');
         Route::post('/products/{product}/packagings', [PackagingController::class, 'store'])->middleware('can:products.update')->name('projects.products.packagings.store');
         Route::patch('/products/{product}/packagings/{packaging}', [PackagingController::class, 'update'])->middleware('can:products.update')->name('projects.products.packagings.update');
         Route::delete('/products/{product}/packagings/{packaging}', [PackagingController::class, 'destroy'])->middleware('can:products.update')->name('projects.products.packagings.destroy');
