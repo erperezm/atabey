@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
 use App\Projects\PermissionSync;
 use App\Projects\ProfitMethod;
@@ -43,7 +44,11 @@ class Project extends Model
     protected static function booted(): void
     {
         // A new project gets its three roles with their permissions (ATB-2.4).
-        static::created(fn (Project $project) => app(PermissionSync::class)->project($project));
+        static::created(function (Project $project): void {
+            app(PermissionSync::class)->project($project);
+            // ...and the usual expense categories (ATB-5.8).
+            app(DefaultExpenseCategories::class)->ensureFor($project);
+        });
     }
 
     /**

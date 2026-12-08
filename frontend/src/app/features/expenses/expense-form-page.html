@@ -1,0 +1,174 @@
+<h1>{{ (expenseId === null ? 'expenses.newTitle' : 'expenses.editTitle') | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'expenses.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  @if (categories().length === 0) {
+    <p class="warning">
+      {{ 'expenses.needCategory' | transloco }}
+      <a [routerLink]="['/projects', projectId, 'expense-categories']">{{
+        'projects.expenseCategories' | transloco
+      }}</a>
+    </p>
+  }
+
+  @if (expense(); as current) {
+    <p class="hint">
+      {{ 'expenses.statuses.' + current.status | transloco }}
+      @if (current.number) {
+        · {{ current.number }}
+      }
+      @if (current.currency !== 'DOP') {
+        ·
+        {{
+          'expenses.inPesos'
+            | transloco: { rate: current.exchange_rate, amount: current.amount_dop }
+        }}
+      }
+      @if (current.due_date) {
+        · {{ 'expenses.dueOn' | transloco: { date: current.due_date } }}
+      }
+    </p>
+    @if (readOnly()) {
+      <p class="hint">{{ 'expenses.readOnly' | transloco }}</p>
+    }
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="date">{{ 'expenses.date' | transloco }}</label>
+      <input pInputText id="date" type="date" formControlName="expense_date" />
+      @if (errors()['expense_date']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="category">{{ 'expenses.category' | transloco }}</label>
+      <select id="category" formControlName="expense_category_id">
+        <option [ngValue]="null">{{ 'expenses.choose' | transloco }}</option>
+        @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (errors()['expense_category_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="description">{{ 'expenses.description' | transloco }}</label>
+      <input
+        pInputText
+        id="description"
+        formControlName="description"
+        maxlength="255"
+        autocomplete="off"
+      />
+      @if (errors()['description']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="amount">{{ 'expenses.amount' | transloco }}</label>
+      <input
+        pInputText
+        id="amount"
+        type="number"
+        step="0.01"
+        min="0.01"
+        formControlName="amount"
+        inputmode="decimal"
+      />
+      @if (errors()['amount']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="currency">{{ 'expenses.currency' | transloco }}</label>
+      <select id="currency" formControlName="currency">
+        <option value="DOP">DOP</option>
+        <option value="USD">USD</option>
+      </select>
+      <span class="hint">{{ 'expenses.currencyHint' | transloco }}</span>
+      @if (errors()['currency']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+      @if (errors()['exchange_rate']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="terms">{{ 'expenses.paymentTerms' | transloco }}</label>
+      <select id="terms" formControlName="payment_terms">
+        <option value="cash">{{ 'expenses.cash' | transloco }}</option>
+        <option value="credit">{{ 'expenses.credit' | transloco }}</option>
+      </select>
+      @if (errors()['payment_terms']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="supplier">{{ 'expenses.supplier' | transloco }}</label>
+      <select id="supplier" formControlName="supplier_id">
+        <option [ngValue]="null">{{ 'expenses.noSupplier' | transloco }}</option>
+        @for (supplier of suppliers(); track supplier.id) {
+          <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+        }
+      </select>
+      <span class="hint">{{ 'expenses.supplierHint' | transloco }}</span>
+      @if (errors()['supplier_id']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="receipt">{{ 'expenses.receiptNumber' | transloco }}</label>
+      <input
+        pInputText
+        id="receipt"
+        formControlName="receipt_number"
+        maxlength="40"
+        autocomplete="off"
+      />
+      @if (errors()['receipt_number']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="type606">{{ 'expenses.type606' | transloco }}</label>
+      <select id="type606" formControlName="type_606">
+        <option value="">{{ 'expenses.noType606' | transloco }}</option>
+        @for (code of types606; track code) {
+          <option [value]="code">{{ code }} · {{ 'expenses.types606.' + code | transloco }}</option>
+        }
+      </select>
+      @if (errors()['type_606']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    @if (errors()['_']; as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      @if (!readOnly()) {
+        <p-button
+          type="submit"
+          [label]="'expenses.save' | transloco"
+          [loading]="busy()"
+          [disabled]="busy()"
+        />
+      }
+      <a [routerLink]="listLink">{{
+        (readOnly() ? 'expenses.backToList' : 'expenses.cancel') | transloco
+      }}</a>
+    </div>
+  </form>
+}

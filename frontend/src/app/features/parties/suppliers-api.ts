@@ -30,6 +30,7 @@ export interface SupplierQuery {
   q?: string;
   status?: 'active' | 'inactive' | '';
   page?: number;
+  per_page?: number;
 }
 
 /** One page of suppliers with the totals the pager needs. */
