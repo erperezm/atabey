@@ -725,7 +725,9 @@
     "cancel": "Cancelar",
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las categorías.",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "account": "Cuenta",
+    "generalAccount": "Gastos generales"
   },
   "warehouses": {
     "title": "Almacenes",

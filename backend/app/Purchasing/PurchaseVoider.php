@@ -2,6 +2,7 @@
 
 namespace App\Purchasing;
 
+use App\Accounting\PurchasePoster;
 use App\Models\Purchase;
 use App\Payables\PayableLedger;
 use App\Stock\InsufficientStockException;
@@ -22,6 +23,7 @@ final class PurchaseVoider
     public function __construct(
         private readonly StockLedger $ledger,
         private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
 
     public function void(Purchase $purchase, ?int $userId, string $reason): void
@@ -36,6 +38,7 @@ final class PurchaseVoider
             $locked->markVoided($userId, $reason);
             // What was owed for it is cancelled, unless a payment was already applied (ATB-10.1).
             $this->payables->void($locked);
+            $this->books->void($locked, $userId);
         });
     }
 

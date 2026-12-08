@@ -132,7 +132,7 @@ class ChartOfAccountsTest extends TestCase
 
     public function test_an_account_can_be_renamed_and_switched_off_but_never_change_code(): void
     {
-        $rent = $this->account('6101');
+        $rent = $this->account('6110');
         $this->as(ProjectRole::Admin);
 
         $this->patchJson($this->url("/{$rent->id}"), ['name' => 'Alquiler del local', 'name_en' => '', 'active' => false])

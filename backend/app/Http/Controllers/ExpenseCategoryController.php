@@ -52,10 +52,10 @@ class ExpenseCategoryController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string}
+     * @return array{id: int, name: string, account_id: int|null}
      */
     private function present(ExpenseCategory $category): array
     {
-        return ['id' => $category->id, 'name' => $category->name];
+        return ['id' => $category->id, 'name' => $category->name, 'account_id' => $category->account_id];
     }
 }

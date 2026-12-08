@@ -4,7 +4,7 @@ return [
     'code_under_parent' => 'The code of a sub-account starts with the code of its parent (:code) and is longer.',
     'system_protected' => 'This account is part of the standard chart. You can rename it or switch it off, but not delete it.',
     'has_children' => 'This account has sub-accounts. Delete or move them first.',
-    'mapped' => 'This account does a job in the books (see the mapping). Point that job at another account first.',
+    'mapped' => 'This account does a job in the books (see the mapping or the expense categories). Point that job at another account first.',
     'mapping_inactive' => 'A switched-off account cannot be used. Switch it on first.',
     'mapping_type' => 'This job needs an account of type :type.',
 ];
