@@ -55,8 +55,13 @@ class ChartOfAccountsTest extends TestCase
         $this->assertSame('1101', $accounts[0]['code']);
         $this->assertSame('Efectivo en caja', $accounts[0]['name']);
         $this->assertSame('Cash on hand', $accounts[0]['name_en']);
-        $this->assertSame(array_column($accounts, 'code'), collect($accounts)->pluck('code')->sort()->values()->all());
-        $this->assertTrue(collect($accounts)->every(fn (array $a): bool => $a['is_system'] && $a['active']));
+        $codes = array_column($accounts, 'code');
+        $sorted = $codes;
+        sort($sorted);
+        $this->assertSame($sorted, $codes);
+        foreach ($accounts as $account) {
+            $this->assertTrue($account['is_system'] && $account['active'], $account['code']);
+        }
     }
 
     public function test_the_type_of_each_account_follows_the_first_digit_of_its_code(): void
