@@ -130,6 +130,19 @@ describe('SuppliersPage', () => {
     expect(root().querySelectorAll('tbody tr').length).toBe(1);
   });
 
+  it('shows why a supplier cannot be deleted when the server refuses', () => {
+    open(['suppliers.view', 'suppliers.delete']);
+    (root().querySelector('button[aria-label="Delete Agro Sur"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    button('Confirm delete')!.click();
+
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/suppliers/1' })
+      .flush({ message: 'This supplier has expenses.' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(root().querySelector('[role="alert"]')?.textContent).toContain('has expenses');
+  });
+
   it('says so when the list cannot be loaded', () => {
     TestBed.configureTestingModule({
       imports: [SuppliersPage, translocoTesting],

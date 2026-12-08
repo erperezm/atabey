@@ -1,0 +1,169 @@
+<h1>{{ 'expenses.title' | transloco }}</h1>
+<p class="hint">{{ 'expenses.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p>
+  <a *appCan="'expenses.create'" [routerLink]="['/projects', projectId, 'expenses', 'new']">{{
+    'expenses.add' | transloco
+  }}</a>
+  <a
+    *appCan="'expense_categories.view'"
+    [routerLink]="['/projects', projectId, 'expense-categories']"
+    >{{ 'projects.expenseCategories' | transloco }}</a
+  >
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'expenses.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'expenses.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-category">{{ 'expenses.category' | transloco }}</label>
+  <select id="filter-category" formControlName="category_id" (change)="search()">
+    <option [ngValue]="null">{{ 'expenses.allCategories' | transloco }}</option>
+    @for (category of categories(); track category.id) {
+      <option [ngValue]="category.id">{{ category.name }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="filter-status">{{ 'expenses.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'expenses.anyStatus' | transloco }}</option>
+    <option value="draft">{{ 'expenses.statuses.draft' | transloco }}</option>
+    <option value="confirmed">{{ 'expenses.statuses.confirmed' | transloco }}</option>
+    <option value="voided">{{ 'expenses.statuses.voided' | transloco }}</option>
+  </select>
+  <label for="from">{{ 'expenses.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'expenses.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  <button type="submit">{{ 'expenses.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'expenses.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'expenses.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'expenses.noMatches' : 'expenses.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'expenses.date' | transloco }}</th>
+          <th scope="col">{{ 'expenses.description' | transloco }}</th>
+          <th scope="col">{{ 'expenses.category' | transloco }}</th>
+          <th scope="col">{{ 'expenses.supplier' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'expenses.amount' | transloco }}</th>
+          <th scope="col">{{ 'expenses.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'expenses.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (expense of current.data; track expense.id) {
+          <tr [class.inactive]="expense.status === 'voided'">
+            <td>{{ expense.expense_date }}</td>
+            <th scope="row">
+              {{ expense.description }}
+              @if (expense.number) {
+                <span class="badge">{{ expense.number }}</span>
+              }
+            </th>
+            <td>{{ expense.category.name }}</td>
+            <td>{{ expense.supplier?.name || '—' }}</td>
+            <td class="amount">
+              {{ expense.currency }} {{ expense.amount }}
+              @if (expense.currency !== 'DOP') {
+                <br /><small>RD$ {{ expense.amount_dop }}</small>
+              }
+              @if (expense.payment_terms === 'credit') {
+                <br /><small>{{ 'expenses.credit' | transloco }}</small>
+              }
+            </td>
+            <td>{{ 'expenses.statuses.' + expense.status | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === expense.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(expense)">
+                  {{ 'expenses.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'expenses.cancel' | transloco }}
+                </button>
+              } @else if (expense.editable) {
+                <a
+                  [routerLink]="['/projects', projectId, 'expenses', expense.id]"
+                  [attr.aria-label]="'expenses.editOf' | transloco: { name: expense.description }"
+                  >{{ 'expenses.edit' | transloco }}</a
+                >
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="
+                    'expenses.confirmOf' | transloco: { name: expense.description }
+                  "
+                  (click)="confirm(expense)"
+                >
+                  {{ 'expenses.confirm' | transloco }}
+                </button>
+                <button
+                  *appCan="'expenses.delete'"
+                  type="button"
+                  [attr.aria-label]="'expenses.deleteOf' | transloco: { name: expense.description }"
+                  (click)="deleting.set(expense.id)"
+                >
+                  {{ 'expenses.delete' | transloco }}
+                </button>
+              } @else {
+                <a
+                  [routerLink]="['/projects', projectId, 'expenses', expense.id]"
+                  [attr.aria-label]="'expenses.viewOf' | transloco: { name: expense.description }"
+                  >{{ 'expenses.view' | transloco }}</a
+                >
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'expenses.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'expenses.previous' | transloco }}
+      </button>
+      <span>{{
+        'expenses.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'expenses.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'expenses.back' | transloco }}</a>
+</p>

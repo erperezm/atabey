@@ -123,6 +123,30 @@ export const routes: Routes = [
     loadComponent: () => import('./features/warehouse/locations-page').then((m) => m.LocationsPage),
   },
   {
+    // General expenses (ATB-5.8). `new` is listed before the id so it is not taken for one.
+    path: 'projects/:id/expenses',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/expenses/expenses-page').then((m) => m.ExpensesPage),
+  },
+  {
+    path: 'projects/:id/expenses/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/expenses/expense-form-page').then((m) => m.ExpenseFormPage),
+  },
+  {
+    path: 'projects/:id/expenses/:expenseId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/expenses/expense-form-page').then((m) => m.ExpenseFormPage),
+  },
+  {
+    path: 'projects/:id/expense-categories',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/expenses/expense-categories-page').then((m) => m.ExpenseCategoriesPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
 use App\Parties\InternalCustomer;
 use App\Projects\PermissionSync;
@@ -51,6 +52,8 @@ class Project extends Model
             app(InternalCustomer::class)->ensureFor($project);
             // ...and the general location where goods are kept (ATB-7.1).
             app(DefaultLocation::class)->ensureFor($project);
+            // ...and the usual expense categories (ATB-5.8).
+            app(DefaultExpenseCategories::class)->ensureFor($project);
         });
     }
 

@@ -1,0 +1,99 @@
+<h1>{{ 'expenseCategories.title' | transloco }}</h1>
+<p class="hint">{{ 'expenseCategories.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form *appCan="'expenseCategories.create'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-name">{{ 'expenseCategories.name' | transloco }}</label>
+  <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
+  <p-button
+    type="submit"
+    [label]="'expenseCategories.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'expenseCategories.loadError' | transloco }}</p>
+} @else if (categories(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'expenseCategories.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'expenseCategories.name' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'expenseCategories.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of list; track category.id) {
+          <tr>
+            @if (editing() === category.id) {
+              <td>
+                <form [formGroup]="renameForm" (ngSubmit)="rename(category)" novalidate>
+                  <input
+                    pInputText
+                    formControlName="name"
+                    maxlength="80"
+                    autocomplete="off"
+                    [attr.aria-label]="'expenseCategories.name' | transloco"
+                  />
+                  <button type="submit" [disabled]="busy()">
+                    {{ 'expenseCategories.save' | transloco }}
+                  </button>
+                  <button type="button" (click)="editing.set(null)">
+                    {{ 'expenseCategories.cancel' | transloco }}
+                  </button>
+                </form>
+              </td>
+              <td></td>
+            } @else {
+              <th scope="row">{{ category.name }}</th>
+              <td class="actions">
+                @if (deleting() === category.id) {
+                  <button type="button" [disabled]="busy()" (click)="remove(category)">
+                    {{ 'expenseCategories.confirmDelete' | transloco }}
+                  </button>
+                  <button type="button" (click)="deleting.set(null)">
+                    {{ 'expenseCategories.cancel' | transloco }}
+                  </button>
+                } @else {
+                  <button
+                    *appCan="'expenseCategories.update'"
+                    type="button"
+                    [attr.aria-label]="
+                      'expenseCategories.renameOf' | transloco: { name: category.name }
+                    "
+                    (click)="startRename(category)"
+                  >
+                    {{ 'expenseCategories.rename' | transloco }}
+                  </button>
+                  <button
+                    *appCan="'expenseCategories.delete'"
+                    type="button"
+                    [attr.aria-label]="
+                      'expenseCategories.deleteOf' | transloco: { name: category.name }
+                    "
+                    (click)="deleting.set(category.id)"
+                  >
+                    {{ 'expenseCategories.delete' | transloco }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'expenseCategories.back' | transloco }}</a>
+</p>

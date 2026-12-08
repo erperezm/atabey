@@ -81,7 +81,9 @@
                 "barcode",
                 "supplier",
                 "customer",
-                "location"
+                "location",
+                "expense_category",
+                "expense"
               ]
             }
           },
@@ -1504,6 +1506,1151 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expenses": {
+      "get": {
+        "operationId": "projects.expenses.index",
+        "summary": "One page of expenses, newest first; `q` looks in description, receipt number and supplier",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ExpenseStatus"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "number": {
+                            "type": ["string", "null"]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["draft", "confirmed", "voided"]
+                          },
+                          "expense_date": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "receipt_number": {
+                            "type": ["string", "null"]
+                          },
+                          "type_606": {
+                            "type": ["string", "null"]
+                          },
+                          "payment_terms": {
+                            "type": "string",
+                            "enum": ["cash", "credit"]
+                          },
+                          "due_date": {
+                            "type": ["string", "null"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          },
+                          "created_by": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "confirmed_at": {
+                            "type": ["string", "null"]
+                          },
+                          "editable": {
+                            "type": "boolean",
+                            "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "number",
+                          "status",
+                          "expense_date",
+                          "category",
+                          "description",
+                          "supplier",
+                          "receipt_number",
+                          "type_606",
+                          "payment_terms",
+                          "due_date",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop",
+                          "created_by",
+                          "confirmed_at",
+                          "editable"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.expenses.store",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "expense_date": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "receipt_number": {
+                      "type": ["string", "null"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "amount_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "expense_date",
+                    "category",
+                    "description",
+                    "supplier",
+                    "receipt_number",
+                    "type_606",
+                    "payment_terms",
+                    "due_date",
+                    "currency",
+                    "exchange_rate",
+                    "amount",
+                    "amount_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "editable"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expenses/{expense}": {
+      "get": {
+        "operationId": "projects.expenses.show",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expense",
+            "in": "path",
+            "required": true,
+            "description": "The expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "expense_date": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "receipt_number": {
+                      "type": ["string", "null"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "amount_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "expense_date",
+                    "category",
+                    "description",
+                    "supplier",
+                    "receipt_number",
+                    "type_606",
+                    "payment_terms",
+                    "due_date",
+                    "currency",
+                    "exchange_rate",
+                    "amount",
+                    "amount_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "editable"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "projects.expenses.update",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expense",
+            "in": "path",
+            "required": true,
+            "description": "The expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "expense_date": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "receipt_number": {
+                      "type": ["string", "null"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "amount_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "expense_date",
+                    "category",
+                    "description",
+                    "supplier",
+                    "receipt_number",
+                    "type_606",
+                    "payment_terms",
+                    "due_date",
+                    "currency",
+                    "exchange_rate",
+                    "amount",
+                    "amount_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "editable"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.expenses.destroy",
+        "summary": "Only a draft is deleted here; removing confirmed records is ATB-9.2",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expense",
+            "in": "path",
+            "required": true,
+            "description": "The expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "Only a draft can be changed. A confirmed expense is corrected by an admin."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expenses/{expense}/confirm": {
+      "post": {
+        "operationId": "projects.expenses.confirm",
+        "summary": "Confirms a draft: it gets its number and from now on counts in the books",
+        "tags": ["Expense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expense",
+            "in": "path",
+            "required": true,
+            "description": "The expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "expense_date": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "receipt_number": {
+                      "type": ["string", "null"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "amount_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change and confirm it, so the screen can offer it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "expense_date",
+                    "category",
+                    "description",
+                    "supplier",
+                    "receipt_number",
+                    "type_606",
+                    "payment_terms",
+                    "due_date",
+                    "currency",
+                    "exchange_rate",
+                    "amount",
+                    "amount_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "editable"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expense-categories": {
+      "get": {
+        "operationId": "projects.expense-categories.index",
+        "summary": "All categories, in alphabetical order",
+        "tags": ["ExpenseCategory"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name"]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.expense-categories.store",
+        "tags": ["ExpenseCategory"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/expense-categories/{expenseCategory}": {
+      "patch": {
+        "operationId": "projects.expense-categories.update",
+        "tags": ["ExpenseCategory"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expenseCategory",
+            "in": "path",
+            "required": true,
+            "description": "The expense category ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "name"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.expense-categories.destroy",
+        "summary": "A category with expenses is kept, so no expense ever loses its category",
+        "tags": ["ExpenseCategory"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expenseCategory",
+            "in": "path",
+            "required": true,
+            "description": "The expense category ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This category has expenses. Move or delete them first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
@@ -4662,6 +5809,7 @@
       },
       "delete": {
         "operationId": "projects.suppliers.destroy",
+        "summary": "A supplier with expenses is kept, so no expense loses who it was paid or owed to",
         "tags": ["Supplier"],
         "parameters": [
           {
@@ -4686,6 +5834,23 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "This supplier has expenses. Void or delete them first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
@@ -5305,6 +6470,70 @@
         "required": ["rate"],
         "title": "ExchangeRateRequest"
       },
+      "ExpenseCategoryRequest": {
+        "type": "object",
+        "description": "The data of an expense category (ATB-5.8): a name unique in the project.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": ["name"],
+        "title": "ExpenseCategoryRequest"
+      },
+      "ExpenseRequest": {
+        "type": "object",
+        "description": "The data of a general expense (ATB-5.8). Used to create a draft and to change it.",
+        "properties": {
+          "expense_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "expense_category_id": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "supplier_id": {
+            "type": ["integer", "null"]
+          },
+          "receipt_number": {
+            "type": ["string", "null"],
+            "maxLength": 40
+          },
+          "type_606": {
+            "type": ["string", "null"],
+            "enum": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", null]
+          },
+          "payment_terms": {
+            "$ref": "#/components/schemas/PaymentTerms"
+          }
+        },
+        "required": [
+          "expense_date",
+          "expense_category_id",
+          "description",
+          "amount",
+          "currency",
+          "payment_terms"
+        ],
+        "title": "ExpenseRequest"
+      },
+      "ExpenseStatus": {
+        "type": "string",
+        "description": "Where an expense is in its life: a draft is edited, a confirmed one counts, a voided one does not.\n| |\n|---|\n| `draft` <br/>  |\n| `confirmed` <br/>  |\n| `voided` <br/> Set by the void action (ATB-9.1), never by editing. |",
+        "enum": ["draft", "confirmed", "voided"],
+        "title": "ExpenseStatus"
+      },
       "ForgotPasswordRequest": {
         "type": "object",
         "description": "The email a person types on \"forgot your password\" (ATB-1.4).",
@@ -5435,6 +6664,12 @@
         },
         "required": ["name", "factor"],
         "title": "PackagingRequest"
+      },
+      "PaymentTerms": {
+        "type": "string",
+        "description": "Paid at once, or owed to the supplier (a credit expense creates a payable, ATB-10.1).\n",
+        "enum": ["cash", "credit"],
+        "title": "PaymentTerms"
       },
       "ProductPhotoRequest": {
         "type": "object",

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -80,7 +81,13 @@ export class SuppliersPage implements OnInit {
           this.deleting.set(null);
           this.load(this.page()?.meta.current_page ?? 1);
         },
-        error: () => this.error.set(this.transloco.translate('suppliers.deleteError')),
+        error: (err: HttpErrorResponse) =>
+          // A supplier with expenses is kept (409): the server says why in one sentence.
+          this.error.set(
+            (err.status === 409
+              ? (err.error as { message?: string } | null)?.message
+              : undefined) ?? this.transloco.translate('suppliers.deleteError'),
+          ),
       });
   }
 

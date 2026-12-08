@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Parties\SupplierListRequest;
 use App\Http\Requests\Parties\SupplierRequest;
+use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Supplier;
 use App\Parties\TaxId;
@@ -71,8 +72,13 @@ class SupplierController extends Controller
         return response()->json($this->present($supplier->refresh()));
     }
 
-    public function destroy(Project $project, Supplier $supplier): Response
+    /** A supplier with expenses is kept, so no expense loses who it was paid or owed to. */
+    public function destroy(Project $project, Supplier $supplier): Response|JsonResponse
     {
+        if (Expense::query()->where('supplier_id', $supplier->id)->exists()) {
+            return response()->json(['message' => __('parties.supplier_in_use')], 409);
+        }
+
         $supplier->delete();
 
         return response()->noContent();
