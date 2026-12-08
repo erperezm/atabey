@@ -2,9 +2,10 @@
 
 namespace App\Money;
 
+use App\Audit\Activity;
 use App\Models\DailyRate;
-use App\Models\RateChange;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -66,21 +67,14 @@ class DailyRates
 
         return DB::transaction(function () use ($date, $value, $by): DailyRate {
             $row = DailyRate::query()->whereDate('rate_date', $date)->lockForUpdate()->first();
-            $old = $row?->dop_per_usd;
 
-            if ($row !== null && $old === $value) {
+            if ($row !== null && $row->dop_per_usd === $value) {
                 return $row; // same value: nothing changed, nothing to record
             }
 
+            // The audit log records the change itself: who, when, and the value before and after.
             $row ??= new DailyRate(['rate_date' => $date]);
             $row->fill(['dop_per_usd' => $value, 'set_by' => $by?->getKey()])->save();
-
-            RateChange::query()->create([
-                'rate_date' => $date,
-                'old_rate' => $old,
-                'new_rate' => $value,
-                'changed_by' => $by?->getKey(),
-            ]);
 
             return $row;
         });
@@ -102,19 +96,34 @@ class DailyRates
     }
 
     /**
-     * The history of changes, newest first, with who made each one.
+     * The history of changes, newest first, taken from the audit log.
      *
      * @return list<array{date: string, old_rate: string|null, new_rate: string, changed_by: string|null, changed_at: string}>
      */
     public function changes(int $limit = 100): array
     {
-        return RateChange::query()->orderByDesc('id')->limit($limit)->get()
-            ->map(fn (RateChange $row): array => [
-                'date' => $row->rate_date->toDateString(),
-                'old_rate' => $row->old_rate,
-                'new_rate' => $row->new_rate,
-                'changed_by' => $row->changed_by === null ? null : User::query()->whereKey($row->changed_by)->value('name'),
-                'changed_at' => $row->created_at->toIso8601String(),
-            ])->all();
+        $entries = Activity::query()
+            ->where('subject_type', (new DailyRate)->getMorphClass())
+            ->whereIn('event', ['created', 'updated'])
+            ->with('causer')
+            ->orderByDesc('id')->limit($limit)->get();
+        $dates = DailyRate::query()->whereIn('id', $entries->pluck('subject_id'))->pluck('rate_date', 'id');
+
+        $changes = [];
+        foreach ($entries as $entry) {
+            $new = Arr::get($entry->attribute_changes, 'attributes.dop_per_usd');
+            if ($new === null) {
+                continue;
+            }
+            $changes[] = [
+                'date' => (string) $dates->get($entry->subject_id)?->toDateString(),
+                'old_rate' => Arr::get($entry->attribute_changes, 'old.dop_per_usd'),
+                'new_rate' => (string) $new,
+                'changed_by' => $entry->causer instanceof User ? $entry->causer->name : null,
+                'changed_at' => $entry->created_at?->toIso8601String() ?? '',
+            ];
+        }
+
+        return $changes;
     }
 }

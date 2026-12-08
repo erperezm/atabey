@@ -183,15 +183,23 @@
                           "date": {
                             "type": "string"
                           },
-                          "old_rate": {
-                            "type": ["string", "null"]
-                          },
+                          "old_rate": {},
                           "new_rate": {
                             "type": "string"
                           },
-                          "changed_by": {},
+                          "changed_by": {
+                            "type": ["string", "null"]
+                          },
                           "changed_at": {
-                            "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "string",
+                                "enum": [""]
+                              }
+                            ]
                           }
                         },
                         "required": ["date", "old_rate", "new_rate", "changed_by", "changed_at"]

@@ -27,6 +27,13 @@ class ProjectDump
      * explicitly, and the permission tables are rebuilt from the memberships by
      * `atabey:sync-permissions` (ATB-2.4).
      */
+    /**
+     * Tables that are never deleted, so their rows may still be there when a backup is restored
+     * into the same database. They are inserted with IGNORE to skip what already exists (the
+     * audit log, ATB-9.3).
+     */
+    private const APPEND_ONLY = ['activity_log'];
+
     private const SKIPPED = ['project_user', 'roles', 'model_has_roles', 'model_has_permissions'];
 
     /** Rows read and written at a time, to keep memory flat on large tables. */
@@ -117,8 +124,13 @@ class ProjectDump
         }
 
         if ($columns !== null) {
-            $emit("INSERT INTO {$this->identifier($table)} ({$columns}) VALUES\n".implode(",\n", $values).";\n\n");
+            $emit(($this->appendOnly($table) ? 'INSERT IGNORE INTO ' : 'INSERT INTO ')."{$this->identifier($table)} ({$columns}) VALUES\n".implode(",\n", $values).";\n\n");
         }
+    }
+
+    private function appendOnly(string $table): bool
+    {
+        return in_array($table, self::APPEND_ONLY, true);
     }
 
     private function identifier(string $name): string

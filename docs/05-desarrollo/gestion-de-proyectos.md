@@ -43,7 +43,7 @@ Who may manage members: the platform admin (even without a membership, because c
 
 Rules: nobody is added twice (422 on `email`); a project always keeps at least one admin, so the last one cannot be demoted (422 on `role`). New users get a first password from the admin and can change it from their profile (ATB-1.3). Removing a member and deactivating users is ATB-2.5.
 
-**Pending:** the audit entry for each assignment or change waits for the audit log (ATB-9.3).
+Each assignment, role change and removal goes to the audit log (see [Audit log](bitacora-de-auditoria.md)).
 
 Angular: `/projects/:id/members` (list, change role, add member), linked from the projects list for the platform admin. Project admins reach it from the project selector when ATB-2.3 lands. Tests: `ProjectMembersTest`, the specs next to each file and `e2e/members.e2e.ts`.
 
@@ -131,7 +131,7 @@ Pesos per US dollar for each day, per project. Documents in USD cannot be saved 
 
 Rules: today is in the time zone of the business (America/Santo_Domingo); a future day is refused (422), a past day can be corrected; setting the same value again records nothing. The value is stored with six decimals (`DECIMAL(15,6)`, `ExchangeRate`).
 
-**History.** Every set or change is kept in `exchange_rate_changes` (day, old and new value, who, when). It stands in for the audit log until ATB-9.3 exists; that story takes these entries over.
+**History.** `DailyRate` is audited, so every set or change is in the audit log with the value before and after, who and when; `GET .../exchange-rates` reads the history from there. (ATB-2.7 first kept its own table, dropped when ATB-9.3 arrived.)
 
 **Blocking USD.** Code that saves or confirms a USD document calls `DailyRates::requireToday()` first: it returns the `ExchangeRate` to copy into the document, or throws a validation error (`exchange_rate`, 422) while the rate is missing. `DailyRates::on($date)` reads any day.
 
