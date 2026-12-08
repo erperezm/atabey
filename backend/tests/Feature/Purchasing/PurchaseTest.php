@@ -410,7 +410,10 @@ class PurchaseTest extends TestCase
         $this->deleteJson($this->url("/{$foreign->id}"))->assertNotFound();
     }
 
-    /** @param array<string, mixed> $overrides */
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
     private function cost(array $overrides = []): array
     {
         $category = app(CurrentProject::class)->runAs($this->project, fn () => ExpenseCategory::query()->firstOrCreate(['name' => 'Freight']));
