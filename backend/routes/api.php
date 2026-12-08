@@ -172,6 +172,7 @@ Route::prefix('projects/{project}')
         Route::delete('/shrinkage-reasons/{shrinkageReason}', [ShrinkageReasonController::class, 'destroy'])->middleware('can:shrinkage_reasons.delete')->name('projects.shrinkage-reasons.destroy');
         Route::get('/sales', [SaleController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.index');
         Route::post('/sales', [SaleController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.store');
+        Route::post('/sales/preview', [SaleController::class, 'preview'])->middleware('can:sales.create')->name('projects.sales.preview');
         Route::put('/sales/{sale}/correct', [SaleController::class, 'correct'])->middleware('can:sales.correct')->name('projects.sales.correct');
         Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('can:sales.void')->name('projects.sales.void');
         Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->middleware('can:sales.delete')->name('projects.sales.destroy');

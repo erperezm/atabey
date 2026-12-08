@@ -212,7 +212,8 @@
     "receivables": "Cuentas por cobrar",
     "customerPayments": "Cobros a clientes",
     "purchaseProfitability": "Rentabilidad por compra",
-    "inventoryValuation": "Valoración del inventario"
+    "inventoryValuation": "Valoración del inventario",
+    "newSale": "Nueva venta"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1406,5 +1407,41 @@
     "total": "Total",
     "empty": "No hay inventario.",
     "loadError": "No se pudo cargar la valoración."
+  },
+  "sale": {
+    "title": "Nueva venta",
+    "products": "Productos",
+    "search": "Buscar productos",
+    "searchPlaceholder": "Busca por nombre o código, o escanea un código de barras",
+    "categories": "Categorías",
+    "allCategories": "Todas",
+    "noPrice": "Sin precio",
+    "noProducts": "Ningún producto coincide.",
+    "loadError": "No se pudieron cargar los productos.",
+    "quantityOf": "Cantidad de {{ name }}",
+    "removeLine": "Quitar {{ name }}",
+    "summary": "Resumen de la factura",
+    "items": "{{ count }} artículos",
+    "empty": "Toca un producto para agregarlo.",
+    "customer": "Cliente",
+    "noCustomer": "Sin cliente (al paso)",
+    "payment": "Pago",
+    "cash": "Contado",
+    "credit": "Crédito",
+    "method": "Pagado con",
+    "methods": {
+      "cash": "Efectivo",
+      "transfer": "Transferencia",
+      "check": "Cheque",
+      "card": "Tarjeta"
+    },
+    "creditNeedsCustomer": "Una venta a crédito necesita un cliente.",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "itbis": "ITBIS",
+    "total": "Total",
+    "process": "Procesar",
+    "processed": "Factura {{ reference }} procesada: RD$ {{ total }}",
+    "error": "No se pudo procesar la venta. Intenta de nuevo."
   }
 }

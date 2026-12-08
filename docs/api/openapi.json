@@ -10724,6 +10724,80 @@
         }
       }
     },
+    "/projects/{project}/sales/preview": {
+      "post": {
+        "operationId": "projects.sales.preview",
+        "summary": "What a sale would come to, without saving it (ATB-13.5): prices, discounts, ITBIS and\ntotals as processing would work them out. The same rules on who may change a price apply",
+        "tags": ["Sale"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalePreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    },
+                    "subtotal": {
+                      "type": "string"
+                    },
+                    "discount_total": {
+                      "type": "string"
+                    },
+                    "itbis_total": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["lines", "subtotal", "discount_total", "itbis_total", "total"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/sales/{sale}/correct": {
       "put": {
         "operationId": "projects.sales.correct",
@@ -18029,6 +18103,39 @@
         },
         "required": ["payment_type", "lines", "reason"],
         "title": "SaleCorrectionRequest"
+      },
+      "SalePreviewRequest": {
+        "type": "object",
+        "description": "The lines of a sale to price without processing it (ATB-13.5).",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product_id": {
+                  "type": "integer"
+                },
+                "packaging_id": {
+                  "type": ["integer", "null"]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unit_price": {
+                  "type": ["number", "null"]
+                },
+                "discount_percent": {
+                  "type": ["number", "null"]
+                }
+              },
+              "required": ["product_id", "quantity"]
+            },
+            "maxItems": 200
+          }
+        },
+        "required": ["lines"],
+        "title": "SalePreviewRequest"
       },
       "SaleRequest": {
         "type": "object",

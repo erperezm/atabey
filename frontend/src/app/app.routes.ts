@@ -259,6 +259,12 @@ export const routes: Routes = [
       import('./features/payables/supplier-statement-page').then((m) => m.SupplierStatementPage),
   },
   {
+    // Touch invoicing (ATB-13.1 to 13.6).
+    path: 'projects/:id/sales/new',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sales/sale-page').then((m) => m.SalePage),
+  },
+  {
     // Cost reports for admins: profitability per purchase (ATB-12.1) and stock valuation (ATB-12.2).
     path: 'projects/:id/reports/purchase-profitability',
     canActivate: [authGuard],

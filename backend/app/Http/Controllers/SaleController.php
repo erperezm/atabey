@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Sales\SaleCorrectionRequest;
+use App\Http\Requests\Sales\SalePreviewRequest;
 use App\Http\Requests\Sales\SaleRequest;
 use App\Http\Requests\VoidRequest;
 use App\Models\Customer;
@@ -90,6 +91,18 @@ class SaleController extends Controller
     }
 
     /**
+     * What a sale would come to, without saving it (ATB-13.5): prices, discounts, ITBIS and
+     * totals as processing would work them out. The same rules on who may change a price apply.
+     */
+    public function preview(SalePreviewRequest $request, Project $project): JsonResponse
+    {
+        $data = $request->validated();
+        $this->authorizeChanges($request, $data);
+
+        return response()->json($this->processor->preview($project, $data));
+    }
+
+    /**
      * Corrects a processed sale as an admin (ATB-9.5): same data as a new sale plus the reason.
      * The stock of the old lines goes back and the sale is worked out again; its number stays.
      */
@@ -142,7 +155,7 @@ class SaleController extends Controller
      *
      * @param  array<string, mixed>  $data
      */
-    private function authorizeChanges(SaleRequest $request, array $data): void
+    private function authorizeChanges(Request $request, array $data): void
     {
         if ($request->user()?->can('discount.give') === true) {
             return;
