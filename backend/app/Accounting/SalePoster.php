@@ -34,13 +34,17 @@ final class SalePoster
             $this->isTaxable($line) ? $taxable = $taxable->plus($line->net_amount) : $exempt = $exempt->plus($line->net_amount);
         }
 
+        // What the business takes for itself is no sale: its cost goes to internal consumption.
+        $sale->loadMissing('customer');
+        $cost = $sale->customer?->is_internal === true ? AccountRole::InternalUse : AccountRole::CostOfGoodsSold;
+
         $till = CustomerPayment::query()->where('sale_id', $sale->id)->first();
         $this->journal->post(self::SALE, $sale->id, $sale->sold_on, __('accounting.sale', ['number' => $sale->number]), [
             PostingLine::debit($till === null ? AccountRole::Receivable : $this->moneyRole($till->method), $sale->total),
             PostingLine::credit(AccountRole::SalesTaxable, $taxable),
             PostingLine::credit(AccountRole::SalesExempt, $exempt),
             PostingLine::credit(AccountRole::ItbisCharged, $sale->itbis_total),
-            PostingLine::debit(AccountRole::CostOfGoodsSold, $sale->cost_total),
+            PostingLine::debit($cost, $sale->cost_total),
             PostingLine::credit(AccountRole::Inventory, $sale->cost_total),
         ], $userId);
     }

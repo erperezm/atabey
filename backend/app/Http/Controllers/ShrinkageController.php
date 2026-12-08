@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounting\StockPoster;
 use App\Http\Requests\Shrinkage\ShrinkageRequest;
 use App\Http\Requests\VoidRequest;
 use App\Models\Batch;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ShrinkageController extends Controller
 {
-    public function __construct(private readonly StockLedger $ledger) {}
+    public function __construct(private readonly StockLedger $ledger, private readonly StockPoster $books) {}
 
     /** The write-offs made, newest first; filter by `reason_id` or `batch_id`. */
     public function index(Request $request, Project $project): JsonResponse
@@ -73,6 +74,7 @@ class ShrinkageController extends Controller
                 $shrinkage->save();
 
                 $this->ledger->move($batch, $location, MovementType::Shrinkage, (string) BigDecimal::of($quantity)->negated(), $shrinkage, $userId, $data['note'] ?? null);
+                $this->books->postShrinkage($shrinkage, $userId);
 
                 return $shrinkage;
             });
@@ -96,6 +98,7 @@ class ShrinkageController extends Controller
             abort_if($locked->isVoided(), 409, __('shrinkage.already_voided'));
 
             $this->ledger->move($locked->batch, $locked->location, MovementType::Reversal, $locked->quantity, $locked, $userId, $reason);
+            $this->books->voidShrinkage($locked, $userId);
             $locked->markVoided($userId, $reason);
         });
 

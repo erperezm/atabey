@@ -2,6 +2,7 @@
 
 namespace App\Payables;
 
+use App\Accounting\SupplierPoster;
 use App\Models\Payable;
 use App\Models\Project;
 use App\Models\SupplierPayment;
@@ -35,6 +36,7 @@ final class SupplierPayer
     public function __construct(
         private readonly DailyRates $rates,
         private readonly DocumentNumbering $numbering,
+        private readonly SupplierPoster $books,
     ) {}
 
     /**
@@ -91,6 +93,8 @@ final class SupplierPayer
                 $this->apply($row['payable'], $row['applied']->amount(Scale::TOTAL));
             }
 
+            $this->books->post($payment, $userId);
+
             return $payment;
         });
     }
@@ -107,6 +111,7 @@ final class SupplierPayer
                 $this->apply($payable, (string) BigDecimal::of($allocation->applied)->negated());
             }
 
+            $this->books->void($locked, $userId);
             $locked->markVoided($userId, $reason);
         });
     }

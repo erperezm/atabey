@@ -8,4 +8,5 @@ return [
     'already_confirmed' => 'This expense is already confirmed.',
     'credit_needs_supplier' => 'An expense on credit needs the supplier it is owed to.',
     'void_only_confirmed' => 'Only a confirmed expense can be voided. A draft is deleted instead.',
+    'category_account' => 'This account has to be an active expense account.',
 ];

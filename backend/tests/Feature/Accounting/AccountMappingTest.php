@@ -94,7 +94,7 @@ class AccountMappingTest extends TestCase
 
     public function test_a_job_needs_an_active_account_of_its_type(): void
     {
-        $rent = $this->account('6101');
+        $rent = $this->account('6110');
         $this->as(ProjectRole::Admin);
 
         $this->putJson($this->url('/bank'), ['account_id' => $this->account('4101')->id])->assertStatus(422);
@@ -111,7 +111,7 @@ class AccountMappingTest extends TestCase
 
         $this->patchJson("/api/projects/{$this->project->id}/accounts/{$id}", ['name' => 'X', 'active' => false])->assertStatus(409);
         $this->deleteJson("/api/projects/{$this->project->id}/accounts/{$id}")->assertStatus(409)
-            ->assertJsonPath('message', 'This account does a job in the books (see the mapping). Point that job at another account first.');
+            ->assertJsonPath('message', 'This account does a job in the books (see the mapping or the expense categories). Point that job at another account first.');
 
         $this->putJson($this->url('/general_expense'), ['account_id' => $this->account('6113')->id])->assertOk();
         $this->deleteJson("/api/projects/{$this->project->id}/accounts/{$id}")->assertNoContent();

@@ -7,6 +7,8 @@ import { ApiClient } from '../../core/http/api-client';
 export interface ExpenseCategory {
   id: number;
   name: string;
+  /** The expense account it posts to; null means general expenses (ATB-16.3). */
+  account_id?: number | null;
 }
 
 /** Expense categories of a project. */
@@ -18,13 +20,23 @@ export class ExpenseCategoriesApi {
     return this.api.get<ExpenseCategory[]>(`projects/${projectId}/expense-categories`);
   }
 
-  create(projectId: number, name: string): Observable<ExpenseCategory> {
-    return this.api.post<ExpenseCategory>(`projects/${projectId}/expense-categories`, { name });
+  /** `accountId` is sent only by those who may choose accounts (the admin); undefined leaves it out. */
+  create(projectId: number, name: string, accountId?: number | null): Observable<ExpenseCategory> {
+    return this.api.post<ExpenseCategory>(`projects/${projectId}/expense-categories`, {
+      name,
+      ...(accountId === undefined ? {} : { account_id: accountId }),
+    });
   }
 
-  rename(projectId: number, id: number, name: string): Observable<ExpenseCategory> {
+  rename(
+    projectId: number,
+    id: number,
+    name: string,
+    accountId?: number | null,
+  ): Observable<ExpenseCategory> {
     return this.api.patch<ExpenseCategory>(`projects/${projectId}/expense-categories/${id}`, {
       name,
+      ...(accountId === undefined ? {} : { account_id: accountId }),
     });
   }
 

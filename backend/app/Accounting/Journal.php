@@ -42,7 +42,7 @@ final class Journal
             ]);
             foreach ($lines as $line) {
                 $entry->lines()->create([
-                    'account_id' => $this->accounts->for($line->role)->id,
+                    'account_id' => $line->account->id ?? $this->accounts->for($line->role ?? throw new LogicException('A posting line needs a role or an account.'))->id,
                     'debit' => (string) ($line->isDebit ? $line->amount : BigDecimal::zero()->toScale(2)),
                     'credit' => (string) ($line->isDebit ? BigDecimal::zero()->toScale(2) : $line->amount),
                 ]);
