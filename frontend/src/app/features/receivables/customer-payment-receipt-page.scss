@@ -1,0 +1,46 @@
+.receipt {
+  max-width: 32rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+dt {
+  color: var(--p-text-muted-color);
+}
+
+dd {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+// Only the receipt goes on paper, without its buttons.
+@media print {
+  .no-print {
+    display: none;
+  }
+}

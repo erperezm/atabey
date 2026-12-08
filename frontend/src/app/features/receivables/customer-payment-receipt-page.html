@@ -1,0 +1,56 @@
+@if (failed()) {
+  <p class="error" role="alert">{{ 'customerPayments.loadError' | transloco }}</p>
+} @else if (payment(); as current) {
+  <article class="receipt">
+    <h1>{{ 'customerPayments.receiptTitle' | transloco: { number: current.number } }}</h1>
+    @if (current.voided; as v) {
+      <p class="error">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</p>
+    }
+    <dl>
+      <dt>{{ 'customerPayments.date' | transloco }}</dt>
+      <dd>{{ current.paid_on }}</dd>
+      <dt>{{ 'customerPayments.customer' | transloco }}</dt>
+      <dd>{{ current.customer?.name ?? '—' }}</dd>
+      <dt>{{ 'customerPayments.method' | transloco }}</dt>
+      <dd>
+        {{ 'customerPayments.methods.' + current.method | transloco }}
+        @if (current.reference) {
+          · {{ current.reference }}
+        }
+      </dd>
+    </dl>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'customerPayments.document' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'customerPayments.applied' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of current.allocations; track line.sale_id) {
+          <tr>
+            <th scope="row">{{ line.invoice }}</th>
+            <td class="amount">RD$ {{ line.applied }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'customerPayments.received' | transloco }}</th>
+          <td class="amount">
+            <strong>RD$ {{ current.amount }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+    @if (current.note) {
+      <p>{{ current.note }}</p>
+    }
+  </article>
+
+  <p class="no-print">
+    <button type="button" (click)="print()">{{ 'customerPayments.print' | transloco }}</button>
+    <a [routerLink]="listLink">{{ 'customerPayments.backToList' | transloco }}</a>
+  </p>
+}

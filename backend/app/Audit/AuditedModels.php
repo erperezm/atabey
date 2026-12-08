@@ -7,6 +7,7 @@ use App\Models\Batch;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
+use App\Models\CustomerPaymentAllocation;
 use App\Models\DailyRate;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
@@ -54,6 +55,7 @@ final class AuditedModels
         'supplier' => Supplier::class,
         'customer' => Customer::class,
         'customer_payment' => CustomerPayment::class,
+        'customer_payment_allocation' => CustomerPaymentAllocation::class,
         'batch' => Batch::class,
         'warehouse' => Warehouse::class,
         'location' => Location::class,

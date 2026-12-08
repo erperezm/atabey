@@ -1,0 +1,85 @@
+<h1>{{ 'customerPayments.newTitle' | transloco }}</h1>
+<p class="hint">{{ 'customerPayments.formHint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form class="payment" [formGroup]="form" (ngSubmit)="save()">
+  <label for="customer">{{ 'customerPayments.customer' | transloco }}</label>
+  <select id="customer" formControlName="customer_id" (change)="customerChanged()">
+    <option [ngValue]="null">{{ 'customerPayments.choose' | transloco }}</option>
+    @for (customer of customers(); track customer.id) {
+      <option [ngValue]="customer.id">{{ customer.name }}</option>
+    }
+  </select>
+
+  <label for="paid-on">{{ 'customerPayments.date' | transloco }}</label>
+  <input pInputText id="paid-on" type="date" formControlName="paid_on" />
+
+  <label for="method">{{ 'customerPayments.method' | transloco }}</label>
+  <select id="method" formControlName="method">
+    @for (method of methods; track method) {
+      <option [value]="method">{{ 'customerPayments.methods.' + method | transloco }}</option>
+    }
+  </select>
+
+  <label for="reference">{{ 'customerPayments.reference' | transloco }}</label>
+  <input pInputText id="reference" formControlName="reference" maxlength="60" />
+
+  <label for="note">{{ 'customerPayments.note' | transloco }}</label>
+  <input pInputText id="note" formControlName="note" maxlength="255" />
+
+  @if (form.controls.customer_id.value !== null) {
+    <h2>{{ 'customerPayments.debts' | transloco }}</h2>
+    @if (invoices().length === 0) {
+      <p class="hint">{{ 'customerPayments.noDebts' | transloco }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'customerPayments.document' | transloco }}</th>
+            <th scope="col">{{ 'customerPayments.due' | transloco }}</th>
+            <th scope="col" class="amount">{{ 'customerPayments.balance' | transloco }}</th>
+            <th scope="col">{{ 'customerPayments.toPay' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices(); track invoice.id) {
+            <tr [class.late]="invoice.overdue">
+              <th scope="row">{{ invoice.invoice }}</th>
+              <td>{{ invoice.due_date }}</td>
+              <td class="amount">RD$ {{ invoice.balance }}</td>
+              <td class="actions">
+                <label class="visually-hidden" [for]="'pay-' + invoice.id">{{
+                  'customerPayments.toPayOf' | transloco: { name: invoice.invoice }
+                }}</label>
+                <input
+                  pInputText
+                  [id]="'pay-' + invoice.id"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  [value]="amounts()[invoice.id] ?? ''"
+                  (input)="setAmount(invoice, $any($event.target).value)"
+                />
+                <button type="button" (click)="payInFull(invoice)">
+                  {{ 'customerPayments.full' | transloco }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p>
+        <strong>{{ 'customerPayments.applying' | transloco }}</strong> RD$ {{ total() }}
+      </p>
+    }
+  }
+
+  <p>
+    <button type="submit" [disabled]="busy()">{{ 'customerPayments.save' | transloco }}</button>
+    <a [routerLink]="listLink">{{ 'customerPayments.backToList' | transloco }}</a>
+  </p>
+</form>

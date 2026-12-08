@@ -82,6 +82,7 @@
                 "supplier",
                 "customer",
                 "customer_payment",
+                "customer_payment_allocation",
                 "batch",
                 "warehouse",
                 "location",
@@ -1263,6 +1264,703 @@
                     }
                   },
                   "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/customer-payments": {
+      "get": {
+        "operationId": "projects.customer-payments.index",
+        "summary": "One page of collections, newest first",
+        "tags": ["CustomerPayment"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customer_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "voided",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "number": {
+                            "type": "string"
+                          },
+                          "customer": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "paid_on": {
+                            "type": "string"
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": ["cash", "transfer", "check", "card"]
+                          },
+                          "reference": {
+                            "type": ["string", "null"]
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "created_by": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "voided": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "at": {
+                                "type": ["string", "null"]
+                              },
+                              "by": {
+                                "type": ["string", "null"]
+                              },
+                              "reason": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["at", "by", "reason"]
+                          },
+                          "allocations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "sale_id": {
+                                  "type": "integer"
+                                },
+                                "invoice": {
+                                  "type": "string"
+                                },
+                                "applied": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["sale_id", "invoice", "applied"]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "number",
+                          "customer",
+                          "paid_on",
+                          "method",
+                          "reference",
+                          "amount",
+                          "note",
+                          "created_by",
+                          "voided",
+                          "allocations"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.customer-payments.store",
+        "tags": ["CustomerPayment"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "paid_on": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": ["cash", "transfer", "check", "card"]
+                    },
+                    "reference": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "allocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sale_id": {
+                            "type": "integer"
+                          },
+                          "invoice": {
+                            "type": "string"
+                          },
+                          "applied": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["sale_id", "invoice", "applied"]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "customer",
+                    "paid_on",
+                    "method",
+                    "reference",
+                    "amount",
+                    "note",
+                    "created_by",
+                    "voided",
+                    "allocations"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/customer-payments/{customerPayment}/void": {
+      "post": {
+        "operationId": "projects.customer-payments.void",
+        "summary": "Voids a collection with a reason: the invoices it paid are owed again",
+        "tags": ["CustomerPayment"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customerPayment",
+            "in": "path",
+            "required": true,
+            "description": "The customer payment ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "paid_on": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": ["cash", "transfer", "check", "card"]
+                    },
+                    "reference": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "allocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sale_id": {
+                            "type": "integer"
+                          },
+                          "invoice": {
+                            "type": "string"
+                          },
+                          "applied": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["sale_id", "invoice", "applied"]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "customer",
+                    "paid_on",
+                    "method",
+                    "reference",
+                    "amount",
+                    "note",
+                    "created_by",
+                    "voided",
+                    "allocations"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/customer-payments/{customerPayment}": {
+      "delete": {
+        "operationId": "projects.customer-payments.destroy",
+        "summary": "A voided collection, once reviewed, is deleted; one that still counts is voided first",
+        "tags": ["CustomerPayment"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customerPayment",
+            "in": "path",
+            "required": true,
+            "description": "The customer payment ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "const": "Only a voided payment can be deleted. Void it first."
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "get": {
+        "operationId": "projects.customer-payments.show",
+        "tags": ["CustomerPayment"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customerPayment",
+            "in": "path",
+            "required": true,
+            "description": "The customer payment ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "paid_on": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": ["cash", "transfer", "check", "card"]
+                    },
+                    "reference": {
+                      "type": ["string", "null"]
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "voided": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "at": {
+                          "type": ["string", "null"]
+                        },
+                        "by": {
+                          "type": ["string", "null"]
+                        },
+                        "reason": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["at", "by", "reason"]
+                    },
+                    "allocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sale_id": {
+                            "type": "integer"
+                          },
+                          "invoice": {
+                            "type": "string"
+                          },
+                          "applied": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["sale_id", "invoice", "applied"]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "customer",
+                    "paid_on",
+                    "method",
+                    "reference",
+                    "amount",
+                    "note",
+                    "created_by",
+                    "voided",
+                    "allocations"
+                  ]
                 }
               }
             }
@@ -16080,6 +16778,50 @@
         "description": "Currencies Atabey works with. The code is what gets stored (a 3-letter column).\n| |\n|---|\n| `DOP` <br/> Dominican peso: the currency of the books and of every tax document. |\n| `USD` <br/>  |",
         "enum": ["DOP", "USD"],
         "title": "Currency"
+      },
+      "CustomerPaymentRequest": {
+        "type": "object",
+        "description": "A collection from a customer and the credit invoices it pays (ATB-11.2). The server works out the total.",
+        "properties": {
+          "customer_id": {
+            "type": "integer"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "reference": {
+            "type": ["string", "null"],
+            "maxLength": 60
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sale_id": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": ["sale_id", "amount"]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        },
+        "required": ["customer_id", "paid_on", "method", "allocations"],
+        "title": "CustomerPaymentRequest"
       },
       "CustomerRequest": {
         "type": "object",

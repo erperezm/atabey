@@ -216,6 +216,29 @@ export const routes: Routes = [
       ),
   },
   {
+    // Collections from customers (ATB-11.2). `new` is listed first so it is not taken for an id.
+    path: 'projects/:id/customer-payments',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/customer-payments-page').then((m) => m.CustomerPaymentsPage),
+  },
+  {
+    path: 'projects/:id/customer-payments/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/customer-payment-form-page').then(
+        (m) => m.CustomerPaymentFormPage,
+      ),
+  },
+  {
+    path: 'projects/:id/customer-payments/:paymentId/receipt',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables/customer-payment-receipt-page').then(
+        (m) => m.CustomerPaymentReceiptPage,
+      ),
+  },
+  {
     // What customers owe for credit invoices (ATB-11.1).
     path: 'projects/:id/receivables',
     canActivate: [authGuard],
