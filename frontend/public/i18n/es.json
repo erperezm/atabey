@@ -201,7 +201,8 @@
     "customers": "Clientes",
     "locations": "Localizaciones del almacén",
     "expenses": "Gastos",
-    "expenseCategories": "Categorías de gasto"
+    "expenseCategories": "Categorías de gasto",
+    "warehouses": "Almacenes"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -594,7 +595,9 @@
     "cancel": "Cancelar",
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las localizaciones.",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "warehouse": "Almacén",
+    "toWarehouses": "Administrar almacenes"
   },
   "expenses": {
     "title": "Gastos generales",
@@ -690,5 +693,32 @@
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las categorías.",
     "back": "Volver al proyecto"
+  },
+  "warehouses": {
+    "title": "Almacenes",
+    "hint": "Donde se guarda la mercancía. Cada almacén tiene sus propias localizaciones y se puede trasladar stock entre almacenes.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "add": "Agregar almacén",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activeLabel": "Activo (puede recibir stock)",
+    "general": "Almacén principal",
+    "mine": "Trabaja aquí",
+    "choose": "Trabajar aquí",
+    "chooseOf": "Trabajar en {{ name }}",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "editOf": "Editar {{ name }}",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{ name }}",
+    "confirmDelete": "Confirmar eliminación",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "error": "No se pudo guardar el cambio.",
+    "loadError": "No se pudieron cargar los almacenes.",
+    "back": "Volver al proyecto",
+    "toLocations": "Administrar localizaciones"
   }
 }

@@ -24,6 +24,7 @@ use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -132,6 +133,11 @@ Route::prefix('projects/{project}')
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->name('projects.customers.show');
         Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update')->name('projects.customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('projects.customers.destroy');
+        Route::get('/warehouses', [WarehouseController::class, 'index'])->name('projects.warehouses.index');
+        Route::post('/warehouses', [WarehouseController::class, 'store'])->middleware('can:warehouses.manage')->name('projects.warehouses.store');
+        Route::put('/warehouses/mine', [WarehouseController::class, 'choose'])->name('projects.warehouses.choose');
+        Route::patch('/warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('can:warehouses.manage')->name('projects.warehouses.update');
+        Route::delete('/warehouses/{warehouse}', [WarehouseController::class, 'destroy'])->middleware('can:warehouses.manage')->name('projects.warehouses.destroy');
         Route::get('/locations', [LocationController::class, 'index'])->name('projects.locations.index');
         Route::post('/locations', [LocationController::class, 'store'])->middleware('can:locations.manage')->name('projects.locations.store');
         Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');

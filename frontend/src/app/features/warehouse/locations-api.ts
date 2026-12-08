@@ -3,9 +3,10 @@ import { Observable } from 'rxjs';
 
 import { ApiClient } from '../../core/http/api-client';
 
-/** A place in the project's warehouse where batches are kept (ATB-7.1). */
+/** A place inside a warehouse where batches are kept (ATB-7.1). */
 export interface Location {
   id: number;
+  warehouse_id: number;
   name: string;
   description: string | null;
   /** The "General" location every project has: it can be renamed, never deleted or switched off. */
@@ -15,6 +16,8 @@ export interface Location {
 
 /** What the form sends. */
 export interface LocationInput {
+  /** Where a new location goes; a location never changes warehouse, so updates omit it. */
+  warehouse_id?: number;
   name: string;
   description: string | null;
   active?: boolean;

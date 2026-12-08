@@ -6,6 +6,12 @@
 }
 
 <form *appCan="'locations.manage'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-warehouse">{{ 'locations.warehouse' | transloco }}</label>
+  <select id="new-warehouse" formControlName="warehouse_id">
+    @for (warehouse of warehouses(); track warehouse.id) {
+      <option [ngValue]="warehouse.id">{{ warehouse.name }}</option>
+    }
+  </select>
   <label for="new-name">{{ 'locations.name' | transloco }}</label>
   <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
   <label for="new-description">{{ 'locations.description' | transloco }}</label>
@@ -30,6 +36,7 @@
   <table>
     <thead>
       <tr>
+        <th scope="col">{{ 'locations.warehouse' | transloco }}</th>
         <th scope="col">{{ 'locations.name' | transloco }}</th>
         <th scope="col">{{ 'locations.description' | transloco }}</th>
         <th scope="col">{{ 'locations.status' | transloco }}</th>
@@ -41,6 +48,7 @@
     <tbody>
       @for (location of list; track location.id) {
         <tr [class.inactive]="!location.active">
+          <td>{{ warehouseName(location.warehouse_id) }}</td>
           @if (editing() === location.id) {
             <td colspan="3">
               <form [formGroup]="editForm" (ngSubmit)="save(location)" novalidate>
@@ -120,4 +128,8 @@
 
 <p>
   <a [routerLink]="homeLink">{{ 'locations.back' | transloco }}</a>
+  ·
+  <a [routerLink]="['/projects', projectId, 'warehouses']">{{
+    'locations.toWarehouses' | transloco
+  }}</a>
 </p>

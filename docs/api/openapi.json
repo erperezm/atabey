@@ -81,6 +81,7 @@
                 "barcode",
                 "supplier",
                 "customer",
+                "warehouse",
                 "location",
                 "expense_category",
                 "expense"
@@ -2967,7 +2968,7 @@
     "/projects/{project}/locations": {
       "get": {
         "operationId": "projects.locations.index",
-        "summary": "All locations: the general one first, then alphabetical",
+        "summary": "All locations (or those of `warehouse_id`): per warehouse, the general one first, then alphabetical",
         "tags": ["Location"],
         "parameters": [
           {
@@ -2977,6 +2978,14 @@
             "description": "The project ID",
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
             }
           }
         ],
@@ -2993,6 +3002,9 @@
                       "id": {
                         "type": "integer"
                       },
+                      "warehouse_id": {
+                        "type": "integer"
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -3006,7 +3018,14 @@
                         "type": "boolean"
                       }
                     },
-                    "required": ["id", "name", "description", "is_default", "active"]
+                    "required": [
+                      "id",
+                      "warehouse_id",
+                      "name",
+                      "description",
+                      "is_default",
+                      "active"
+                    ]
                   }
                 }
               }
@@ -3055,6 +3074,9 @@
                     "id": {
                       "type": "integer"
                     },
+                    "warehouse_id": {
+                      "type": "integer"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -3068,7 +3090,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": ["id", "name", "description", "is_default", "active"]
+                  "required": ["id", "warehouse_id", "name", "description", "is_default", "active"]
                 }
               }
             }
@@ -3133,6 +3155,9 @@
                     "id": {
                       "type": "integer"
                     },
+                    "warehouse_id": {
+                      "type": "integer"
+                    },
                     "name": {
                       "type": "string"
                     },
@@ -3146,7 +3171,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": ["id", "name", "description", "is_default", "active"]
+                  "required": ["id", "warehouse_id", "name", "description", "is_default", "active"]
                 }
               }
             }
@@ -6285,6 +6310,316 @@
           }
         }
       }
+    },
+    "/projects/{project}/warehouses": {
+      "get": {
+        "operationId": "projects.warehouses.index",
+        "summary": "All warehouses: the main one first, then alphabetical. `is_mine` marks the asker's own",
+        "tags": ["Warehouse"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.warehouses.store",
+        "tags": ["Warehouse"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "is_default": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["id", "name", "description", "is_default", "active"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/warehouses/mine": {
+      "put": {
+        "operationId": "projects.warehouses.choose",
+        "summary": "Chooses the warehouse the asker works in by default in this project (any member may)",
+        "tags": ["Warehouse"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "warehouse_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["warehouse_id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/warehouses/{warehouse}": {
+      "patch": {
+        "operationId": "projects.warehouses.update",
+        "tags": ["Warehouse"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "path",
+            "required": true,
+            "description": "The warehouse ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "is_default": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["id", "name", "description", "is_default", "active"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.warehouses.destroy",
+        "tags": ["Warehouse"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse",
+            "in": "path",
+            "required": true,
+            "description": "The warehouse ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This warehouse still has locations. Delete them first."
+                        }
+                      },
+                      "required": ["message"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "const": "This is the project's main warehouse. It can be renamed, but it cannot be deleted or deactivated."
+                        }
+                      },
+                      "required": ["message"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6610,8 +6945,11 @@
       },
       "LocationRequest": {
         "type": "object",
-        "description": "The data of a warehouse location (ATB-7.1): a name unique in the project and an optional note.",
+        "description": "The data of a warehouse location (ATB-7.1): a name unique in its warehouse and an optional note.",
         "properties": {
+          "warehouse_id": {
+            "type": "integer"
+          },
           "name": {
             "type": "string",
             "maxLength": 80
@@ -6624,7 +6962,7 @@
             "type": "boolean"
           }
         },
-        "required": ["name"],
+        "required": ["warehouse_id", "name"],
         "title": "LocationRequest"
       },
       "LoginRequest": {
@@ -7017,6 +7355,25 @@
           "projects"
         ],
         "title": "UserResource"
+      },
+      "WarehouseRequest": {
+        "type": "object",
+        "description": "The data of a warehouse (ATB-7.1): a name unique in the project and an optional note.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": ["name"],
+        "title": "WarehouseRequest"
       }
     },
     "responses": {

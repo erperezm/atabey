@@ -1,9 +1,8 @@
 <?php
 
-use App\Models\Project;
-use App\Warehouse\DefaultLocation;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -28,7 +27,14 @@ return new class extends Migration
         });
 
         // Projects that already exist get theirs now; new ones get it when they are created.
-        Project::query()->each(fn (Project $project) => app(DefaultLocation::class)->ensureFor($project));
+        // Plain queries on purpose: a migration must not depend on code that changes later.
+        $now = now();
+        foreach (DB::table('projects')->pluck('id') as $projectId) {
+            DB::table('locations')->insert([
+                'project_id' => $projectId, 'name' => 'General', 'is_default' => true,
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+        }
     }
 
     public function down(): void

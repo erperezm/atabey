@@ -1,0 +1,141 @@
+<h1>{{ 'warehouses.title' | transloco }}</h1>
+<p class="hint">{{ 'warehouses.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form *appCan="'warehouses.manage'" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+  <label for="new-name">{{ 'warehouses.name' | transloco }}</label>
+  <input pInputText id="new-name" formControlName="name" maxlength="80" autocomplete="off" />
+  <label for="new-description">{{ 'warehouses.description' | transloco }}</label>
+  <input
+    pInputText
+    id="new-description"
+    formControlName="description"
+    maxlength="255"
+    autocomplete="off"
+  />
+  <p-button
+    type="submit"
+    [label]="'warehouses.add' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'warehouses.loadError' | transloco }}</p>
+} @else if (warehouses(); as list) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'warehouses.name' | transloco }}</th>
+        <th scope="col">{{ 'warehouses.description' | transloco }}</th>
+        <th scope="col">{{ 'warehouses.status' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'warehouses.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (warehouse of list; track warehouse.id) {
+        <tr [class.inactive]="!warehouse.active">
+          @if (editing() === warehouse.id) {
+            <td colspan="3">
+              <form [formGroup]="editForm" (ngSubmit)="save(warehouse)" novalidate>
+                <input
+                  pInputText
+                  formControlName="name"
+                  maxlength="80"
+                  autocomplete="off"
+                  [attr.aria-label]="'warehouses.name' | transloco"
+                />
+                <input
+                  pInputText
+                  formControlName="description"
+                  maxlength="255"
+                  autocomplete="off"
+                  [attr.aria-label]="'warehouses.description' | transloco"
+                />
+                @if (!warehouse.is_default) {
+                  <label class="check">
+                    <input type="checkbox" formControlName="active" />
+                    {{ 'warehouses.activeLabel' | transloco }}
+                  </label>
+                }
+                <button type="submit" [disabled]="busy()">
+                  {{ 'warehouses.save' | transloco }}
+                </button>
+                <button type="button" (click)="editing.set(null)">
+                  {{ 'warehouses.cancel' | transloco }}
+                </button>
+              </form>
+            </td>
+            <td></td>
+          } @else {
+            <th scope="row">
+              {{ warehouse.name }}
+              @if (warehouse.is_default) {
+                <span class="badge">{{ 'warehouses.general' | transloco }}</span>
+              }
+              @if (warehouse.is_mine) {
+                <span class="badge">{{ 'warehouses.mine' | transloco }}</span>
+              }
+            </th>
+            <td>{{ warehouse.description || '—' }}</td>
+            <td>
+              {{ (warehouse.active ? 'warehouses.active' : 'warehouses.inactive') | transloco }}
+            </td>
+            <td class="actions">
+              @if (deleting() === warehouse.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(warehouse)">
+                  {{ 'warehouses.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'warehouses.cancel' | transloco }}
+                </button>
+              } @else {
+                @if (!warehouse.is_mine && warehouse.active) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'warehouses.chooseOf' | transloco: { name: warehouse.name }"
+                    (click)="choose(warehouse)"
+                  >
+                    {{ 'warehouses.choose' | transloco }}
+                  </button>
+                }
+                <button
+                  *appCan="'warehouses.manage'"
+                  type="button"
+                  [attr.aria-label]="'warehouses.editOf' | transloco: { name: warehouse.name }"
+                  (click)="startEdit(warehouse)"
+                >
+                  {{ 'warehouses.edit' | transloco }}
+                </button>
+                @if (!warehouse.is_default) {
+                  <button
+                    *appCan="'warehouses.manage'"
+                    type="button"
+                    [attr.aria-label]="'warehouses.deleteOf' | transloco: { name: warehouse.name }"
+                    (click)="deleting.set(warehouse.id)"
+                  >
+                    {{ 'warehouses.delete' | transloco }}
+                  </button>
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'warehouses.back' | transloco }}</a>
+  ·
+  <a [routerLink]="['/projects', projectId, 'locations']">{{
+    'warehouses.toLocations' | transloco
+  }}</a>
+</p>

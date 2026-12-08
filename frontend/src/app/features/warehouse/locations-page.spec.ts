@@ -7,10 +7,29 @@ import { translocoTesting } from '../../../testing/transloco-testing';
 import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Location } from './locations-api';
 import { LocationsPage } from './locations-page';
+import { Warehouse } from './warehouses-api';
+
+const warehouses: Warehouse[] = [
+  {
+    id: 1,
+    name: 'Main warehouse',
+    description: null,
+    is_default: true,
+    active: true,
+    is_mine: true,
+  },
+];
 
 const locations: Location[] = [
-  { id: 1, name: 'General', description: null, is_default: true, active: true },
-  { id: 2, name: 'Annex', description: 'Behind the office', is_default: false, active: false },
+  { id: 1, warehouse_id: 1, name: 'General', description: null, is_default: true, active: true },
+  {
+    id: 2,
+    warehouse_id: 1,
+    name: 'Annex',
+    description: 'Behind the office',
+    is_default: false,
+    active: false,
+  },
 ];
 
 describe('LocationsPage', () => {
@@ -42,6 +61,7 @@ describe('LocationsPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(LocationsPage);
     fixture.detectChanges();
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
     http.expectOne('api/projects/4/locations').flush(locations);
     fixture.detectChanges();
   }
@@ -68,8 +88,15 @@ describe('LocationsPage', () => {
     button('Add location')!.click();
 
     const request = http.expectOne({ method: 'POST', url: 'api/projects/4/locations' });
-    expect(request.request.body).toEqual({ name: 'Aisle 3', description: null });
-    request.flush({ id: 3, name: 'Aisle 3', description: null, is_default: false, active: true });
+    expect(request.request.body).toEqual({ warehouse_id: 1, name: 'Aisle 3', description: null });
+    request.flush({
+      id: 3,
+      warehouse_id: 1,
+      name: 'Aisle 3',
+      description: null,
+      is_default: false,
+      active: true,
+    });
     http.expectOne('api/projects/4/locations').flush([...locations]);
   });
 
@@ -155,6 +182,7 @@ describe('LocationsPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(LocationsPage);
     fixture.detectChanges();
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
     http
       .expectOne('api/projects/4/locations')
       .flush(null, { status: 500, statusText: 'Server Error' });

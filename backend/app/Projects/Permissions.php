@@ -41,6 +41,7 @@ final class Permissions
         'settings.manage' => ProjectRole::Admin,
         'exchange_rate.set' => ProjectRole::Admin,
         'audit.view' => ProjectRole::Admin,
+        'warehouses.manage' => ProjectRole::Admin, // define the warehouses of the project (ATB-7.1)
         'locations.manage' => ProjectRole::Admin,  // define where in the warehouse batches are kept (ATB-7.1)
     ];
 
