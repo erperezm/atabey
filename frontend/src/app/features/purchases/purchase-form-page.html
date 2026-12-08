@@ -1,0 +1,276 @@
+<h1>{{ (purchaseId === null ? 'purchases.newTitle' : 'purchases.editTitle') | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'purchases.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  @if (purchase(); as current) {
+    <p class="hint">
+      {{ 'purchases.statuses.' + current.status | transloco }}
+      @if (current.number) {
+        · {{ current.number }}
+      }
+      @if (current.currency !== 'DOP') {
+        ·
+        {{
+          'purchases.inPesos'
+            | transloco: { rate: current.exchange_rate, amount: current.total_dop }
+        }}
+      }
+      @if (current.due_date) {
+        · {{ 'purchases.dueOn' | transloco: { date: current.due_date } }}
+      }
+    </p>
+    @if (readOnly()) {
+      <p class="hint">{{ 'purchases.readOnly' | transloco }}</p>
+    }
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <fieldset class="header">
+      <legend>{{ 'purchases.header' | transloco }}</legend>
+
+      <div class="field">
+        <label for="date">{{ 'purchases.date' | transloco }}</label>
+        <input pInputText id="date" type="date" formControlName="purchase_date" />
+        @if (errors()['purchase_date']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="supplier">{{ 'purchases.supplier' | transloco }}</label>
+        <select id="supplier" formControlName="supplier_id">
+          <option [ngValue]="null">{{ 'purchases.choose' | transloco }}</option>
+          @for (supplier of suppliers(); track supplier.id) {
+            <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+          }
+        </select>
+        @if (errors()['supplier_id']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="invoice">{{ 'purchases.supplierInvoice' | transloco }}</label>
+        <input
+          pInputText
+          id="invoice"
+          formControlName="supplier_invoice"
+          maxlength="40"
+          autocomplete="off"
+        />
+        @if (errors()['supplier_invoice']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="kind">{{ 'purchases.kind' | transloco }}</label>
+        <select id="kind" formControlName="kind">
+          <option value="batch">{{ 'purchases.kinds.batch' | transloco }}</option>
+          <option value="container">{{ 'purchases.kinds.container' | transloco }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="terms">{{ 'purchases.paymentTerms' | transloco }}</label>
+        <select id="terms" formControlName="payment_terms">
+          <option value="cash">{{ 'purchases.cash' | transloco }}</option>
+          <option value="credit">{{ 'purchases.credit' | transloco }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="currency">{{ 'purchases.currency' | transloco }}</label>
+        <select id="currency" formControlName="currency">
+          <option value="DOP">DOP</option>
+          <option value="USD">USD</option>
+        </select>
+        <span class="hint">{{ 'purchases.currencyHint' | transloco }}</span>
+        @if (errors()['exchange_rate']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="origin">{{ 'purchases.origin' | transloco }}</label>
+        <input
+          pInputText
+          id="origin"
+          formControlName="origin"
+          maxlength="80"
+          autocomplete="off"
+          [placeholder]="'purchases.originPlaceholder' | transloco"
+        />
+      </div>
+    </fieldset>
+
+    <fieldset formArrayName="lines">
+      <legend>{{ 'purchases.lines' | transloco }}</legend>
+      @if (errors()['lines']; as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      @for (line of lines.controls; track line; let i = $index) {
+        <div
+          class="line"
+          [formGroupName]="i"
+          role="group"
+          [attr.aria-label]="'purchases.lineN' | transloco: { n: i + 1 }"
+        >
+          <h2>{{ 'purchases.lineN' | transloco: { n: i + 1 } }}</h2>
+
+          <div class="field">
+            <label [for]="'product-' + i">{{ 'purchases.product' | transloco }}</label>
+            <select
+              [id]="'product-' + i"
+              formControlName="product_id"
+              (change)="productChanged(line)"
+            >
+              <option [ngValue]="null">{{ 'purchases.choose' | transloco }}</option>
+              @for (product of products(); track product.id) {
+                <option [ngValue]="product.id">{{ product.code }} · {{ product.name }}</option>
+              }
+            </select>
+            @if (errors()['lines.' + i + '.product_id']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'packaging-' + i">{{ 'purchases.packaging' | transloco }}</label>
+            <select [id]="'packaging-' + i" formControlName="packaging_id">
+              <option [ngValue]="null">{{ 'purchases.baseUnit' | transloco }}</option>
+              @for (packaging of packagingsOf(line); track packaging.id) {
+                <option [ngValue]="packaging.id">
+                  {{ packaging.name }} (×{{ packaging.factor }})
+                </option>
+              }
+            </select>
+            @if (errors()['lines.' + i + '.packaging_id']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'quantity-' + i">{{ 'purchases.quantity' | transloco }}</label>
+            <input
+              pInputText
+              [id]="'quantity-' + i"
+              type="number"
+              step="0.001"
+              min="0.001"
+              inputmode="decimal"
+              formControlName="quantity"
+            />
+            @if (errors()['lines.' + i + '.quantity']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'cost-' + i">{{ 'purchases.unitCost' | transloco }}</label>
+            <input
+              pInputText
+              [id]="'cost-' + i"
+              type="number"
+              step="0.0001"
+              min="0"
+              inputmode="decimal"
+              formControlName="unit_cost"
+            />
+            @if (errors()['lines.' + i + '.unit_cost']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'batch-' + i">{{ 'purchases.batchNumber' | transloco }}</label>
+            <input
+              pInputText
+              [id]="'batch-' + i"
+              formControlName="batch_number"
+              maxlength="60"
+              autocomplete="off"
+            />
+            @if (errors()['lines.' + i + '.batch_number']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'expiry-' + i">
+              {{ 'purchases.expiry' | transloco }}
+              @if (tracksExpiry(line)) {
+                <span class="hint">({{ 'purchases.required' | transloco }})</span>
+              }
+            </label>
+            <input pInputText [id]="'expiry-' + i" type="date" formControlName="expiry_date" />
+            @if (errors()['lines.' + i + '.expiry_date']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'location-' + i">{{ 'purchases.location' | transloco }}</label>
+            <select [id]="'location-' + i" formControlName="location_id">
+              @for (location of locations(); track location.id) {
+                @if (location.active) {
+                  <option [ngValue]="location.id">{{ locationLabel(location) }}</option>
+                }
+              }
+            </select>
+            @if (errors()['lines.' + i + '.location_id']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <p class="line-total">
+            {{ 'purchases.lineTotal' | transloco }}: {{ form.controls.currency.value }}
+            {{ lineTotal(line).toFixed(2) }}
+          </p>
+
+          @if (!readOnly() && lines.length > 1) {
+            <button
+              type="button"
+              [attr.aria-label]="'purchases.removeLine' | transloco: { n: i + 1 }"
+              (click)="removeLine(i)"
+            >
+              {{ 'purchases.remove' | transloco }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (!readOnly()) {
+        <p>
+          <button type="button" (click)="addLine()">{{ 'purchases.addLine' | transloco }}</button>
+        </p>
+      }
+      <p class="total">
+        <strong
+          >{{ 'purchases.total' | transloco }}: {{ form.controls.currency.value }}
+          {{ total().toFixed(2) }}</strong
+        >
+      </p>
+    </fieldset>
+
+    @if (errors()['_']; as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      @if (!readOnly()) {
+        <p-button
+          type="submit"
+          [label]="'purchases.save' | transloco"
+          [loading]="busy()"
+          [disabled]="busy()"
+        />
+      }
+      <a [routerLink]="listLink">{{
+        (readOnly() ? 'purchases.backToList' : 'purchases.cancel') | transloco
+      }}</a>
+    </div>
+  </form>
+}

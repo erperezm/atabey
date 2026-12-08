@@ -1,0 +1,391 @@
+<?php
+
+namespace Tests\Feature\Purchasing;
+
+use App\Audit\Activity;
+use App\Models\Category;
+use App\Models\Location;
+use App\Models\Packaging;
+use App\Models\Product;
+use App\Models\Project;
+use App\Models\Purchase;
+use App\Models\Supplier;
+use App\Models\Unit;
+use App\Models\User;
+use App\Models\Warehouse;
+use App\Money\DailyRates;
+use App\Projects\CurrentProject;
+use App\Projects\Members;
+use App\Projects\ProjectRole;
+use App\Purchasing\PurchaseStatus;
+use App\Warehouse\DefaultLocation;
+use Illuminate\Support\Carbon;
+use Tests\Concerns\AssertsProjectIsolation;
+use Tests\Concerns\RefreshesDatabase;
+use Tests\TestCase;
+
+/** Purchases as drafts: header, several lines, rates, rules per line, roles, isolation (ATB-5.1). */
+class PurchaseTest extends TestCase
+{
+    use AssertsProjectIsolation;
+    use RefreshesDatabase;
+
+    private Project $project;
+
+    private Supplier $supplier;
+
+    private Product $product;
+
+    private Packaging $box;
+
+    private Location $location;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-12-08 10:00:00');
+        $this->project = Project::factory()->create();
+        [$this->supplier, $this->product, $this->box] = $this->catalogOf($this->project);
+        $this->location = app(DefaultLocation::class)->ensureFor($this->project);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    /**
+     * @return array{Supplier, Product, Packaging}
+     */
+    private function catalogOf(Project $project, string $code = 'FUN-001'): array
+    {
+        return app(CurrentProject::class)->runAs($project, function () use ($code): array {
+            $category = Category::query()->firstOrCreate(['name' => 'Fungicides']);
+            $unit = Unit::query()->firstOrCreate(['name' => 'Bottle'], ['symbol' => 'btl']);
+            $product = Product::query()->create([
+                'code' => $code, 'name' => "Product {$code}", 'category_id' => $category->id, 'unit_id' => $unit->id,
+                'itbis_applies' => true, 'tracks_expiry' => true, 'min_stock' => '0', 'active' => true,
+            ]);
+
+            return [
+                Supplier::query()->firstOrCreate(['document_number' => '131234569'], [
+                    'document_type' => 'rnc', 'name' => 'Agro Import SRL', 'currency' => 'DOP', 'credit_days' => 30,
+                ]),
+                $product,
+                $product->packagings()->create(['name' => 'Box of 10', 'factor' => '10']),
+            ];
+        });
+    }
+
+    private function as(ProjectRole $role): static
+    {
+        $this->user = User::factory()->create();
+        app(Members::class)->add($this->project, $this->user, $role);
+        $this->app['auth']->forgetGuards();
+
+        return $this->actingAs($this->user, 'web');
+    }
+
+    private function url(string $suffix = ''): string
+    {
+        return "/api/projects/{$this->project->id}/purchases{$suffix}";
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function line(array $overrides = []): array
+    {
+        return array_merge([
+            'product_id' => $this->product->id, 'packaging_id' => $this->box->id, 'quantity' => '20',
+            'unit_cost' => '150.5000', 'batch_number' => 'L-2026-1', 'expiry_date' => '2027-12-01',
+            'location_id' => $this->location->id,
+        ], $overrides);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function data(array $overrides = []): array
+    {
+        return array_merge([
+            'purchase_date' => '2026-12-05', 'supplier_id' => $this->supplier->id, 'supplier_invoice' => 'A-1001',
+            'kind' => 'container', 'payment_terms' => 'cash', 'origin' => 'Miami', 'currency' => 'DOP',
+            'lines' => [$this->line()],
+        ], $overrides);
+    }
+
+    private function setRate(string $rate = '58.500000'): void
+    {
+        app(CurrentProject::class)->runAs($this->project, fn () => app(DailyRates::class)->set('2026-12-08', $rate, null));
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function draft(array $overrides = []): int
+    {
+        return $this->postJson($this->url(), $this->data($overrides))->assertCreated()->json('id');
+    }
+
+    public function test_an_operator_saves_a_draft_with_its_lines_and_totals(): void
+    {
+        $response = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data([
+            'supplier_invoice' => '  A-1001 ',
+            'lines' => [$this->line(), $this->line(['packaging_id' => null, 'quantity' => '3', 'unit_cost' => '12.3456', 'batch_number' => '', 'expiry_date' => '2028-01-01'])],
+        ]))->assertCreated();
+
+        $response->assertJsonPath('status', 'draft')->assertJsonPath('number', null)
+            ->assertJsonPath('supplier_invoice', 'A-1001')->assertJsonPath('kind', 'container')
+            ->assertJsonPath('origin', 'Miami')->assertJsonPath('currency', 'DOP')->assertJsonPath('exchange_rate', '1.000000')
+            ->assertJsonPath('editable', true)->assertJsonPath('created_by.id', $this->user->id)
+            ->assertJsonCount(2, 'lines')
+            ->assertJsonPath('lines.0.packaging.name', 'Box of 10')->assertJsonPath('lines.0.quantity', '20.000')
+            ->assertJsonPath('lines.0.line_total', '3010.00')
+            ->assertJsonPath('lines.1.packaging', null)->assertJsonPath('lines.1.batch_number', null)
+            ->assertJsonPath('lines.1.line_total', '37.04') // 3 x 12.3456, rounded half-up
+            ->assertJsonPath('lines.0.warehouse.name', 'Main warehouse')->assertJsonPath('lines.0.location.name', 'General')
+            ->assertJsonPath('total', '3047.04')->assertJsonPath('total_dop', '3047.04');
+        $this->assertSame([1, 2], Purchase::query()->first()->lines->pluck('position')->all());
+    }
+
+    public function test_a_draft_does_not_take_a_number_nor_touch_inventory(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+
+        $this->assertNull(Purchase::query()->find($id)->number);
+        $this->assertSame(PurchaseStatus::Draft, Purchase::query()->find($id)->status);
+    }
+
+    public function test_a_dollar_purchase_takes_the_rate_of_the_day_and_is_blocked_without_it(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['currency' => 'USD']))->assertUnprocessable()->assertJsonValidationErrors('exchange_rate');
+
+        $this->setRate();
+        $this->postJson($this->url(), $this->data(['currency' => 'USD', 'lines' => [$this->line(['unit_cost' => '10', 'quantity' => '2'])]]))
+            ->assertCreated()->assertJsonPath('exchange_rate', '58.500000')
+            ->assertJsonPath('total', '20.00')->assertJsonPath('total_dop', '1170.00');
+    }
+
+    public function test_a_credit_purchase_falls_due_after_the_suppliers_credit_days(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['payment_terms' => 'credit']))
+            ->assertCreated()->assertJsonPath('due_date', '2027-01-04'); // 2026-12-05 + 30 days
+        $this->postJson($this->url(), $this->data())->assertJsonPath('due_date', null);
+    }
+
+    public function test_the_header_is_validated(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), [])->assertJsonValidationErrors(['purchase_date', 'supplier_id', 'kind', 'payment_terms', 'currency', 'lines']);
+        $this->postJson($this->url(), $this->data(['purchase_date' => '2026-12-09']))->assertJsonValidationErrors('purchase_date');
+        $this->postJson($this->url(), $this->data(['kind' => 'pallet']))->assertJsonValidationErrors('kind');
+        $this->postJson($this->url(), $this->data(['lines' => []]))->assertJsonValidationErrors('lines');
+    }
+
+    public function test_every_line_is_validated(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['quantity' => '0', 'unit_cost' => '-1'])]]))
+            ->assertJsonValidationErrors(['lines.0.quantity', 'lines.0.unit_cost']);
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['quantity' => '1.0005'])]]))
+            ->assertJsonValidationErrors('lines.0.quantity');
+        // The product tracks expiry, so a line without a date is refused.
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['expiry_date' => null])]]))
+            ->assertJsonValidationErrors('lines.0.expiry_date');
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(), $this->line(['expiry_date' => 'soon'])]]))
+            ->assertJsonValidationErrors('lines.1.expiry_date');
+    }
+
+    public function test_a_product_without_expiry_needs_no_date(): void
+    {
+        $plain = app(CurrentProject::class)->runAs($this->project, fn () => tap($this->product->replicate(['code']), function (Product $p): void {
+            $p->forceFill(['code' => 'SOA-001', 'tracks_expiry' => false])->save();
+        }));
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['product_id' => $plain->id, 'packaging_id' => null, 'expiry_date' => null])]]))
+            ->assertCreated();
+    }
+
+    public function test_a_packaging_must_belong_to_the_lines_product(): void
+    {
+        [, $other, $otherBox] = $this->catalogOf($this->project, 'FUN-002');
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['product_id' => $other->id, 'packaging_id' => $this->box->id])]]))
+            ->assertJsonValidationErrors('lines.0.packaging_id');
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['product_id' => $other->id, 'packaging_id' => $otherBox->id])]]))
+            ->assertCreated();
+    }
+
+    public function test_switched_off_products_and_places_are_refused(): void
+    {
+        $this->as(ProjectRole::Operator);
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->forceFill(['active' => false])->save());
+        $this->postJson($this->url(), $this->data())->assertJsonValidationErrors('lines.0.product_id');
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->forceFill(['active' => true])->save());
+
+        $annex = app(CurrentProject::class)->runAs($this->project, fn () => Warehouse::query()->create(['name' => 'Annex']));
+        $annexLocation = app(CurrentProject::class)->runAs($this->project, fn () => $annex->locations()->firstOrFail());
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['location_id' => $annexLocation->id])]]))->assertCreated()
+            ->assertJsonPath('lines.0.warehouse.name', 'Annex');
+
+        app(CurrentProject::class)->runAs($this->project, fn () => $annex->forceFill(['active' => false])->save());
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['location_id' => $annexLocation->id])]]))
+            ->assertJsonValidationErrors('lines.0.location_id');
+    }
+
+    public function test_things_of_another_project_cannot_be_used(): void
+    {
+        $other = Project::factory()->create();
+        [$foreignSupplier, $foreignProduct] = $this->catalogOf($other);
+        $foreignLocation = app(DefaultLocation::class)->ensureFor($other);
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['supplier_id' => $foreignSupplier->id]))->assertJsonValidationErrors('supplier_id');
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['product_id' => $foreignProduct->id, 'packaging_id' => null])]]))
+            ->assertJsonValidationErrors('lines.0.product_id');
+        $this->postJson($this->url(), $this->data(['lines' => [$this->line(['location_id' => $foreignLocation->id])]]))
+            ->assertJsonValidationErrors('lines.0.location_id');
+    }
+
+    public function test_updating_keeps_lines_with_an_id_changes_them_and_drops_the_rest(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['lines' => [$this->line(), $this->line(['quantity' => '5']), $this->line(['quantity' => '7'])]]);
+        $lines = $this->getJson($this->url("/{$id}"))->json('lines');
+
+        $this->putJson($this->url("/{$id}"), $this->data([
+            'supplier_invoice' => 'B-2',
+            'lines' => [
+                $this->line(['quantity' => '9']),                                // new line, typed first
+                ['id' => $lines[2]['id']] + $this->line(['quantity' => '8']),    // kept and changed
+            ],
+        ]))->assertOk()
+            ->assertJsonPath('supplier_invoice', 'B-2')->assertJsonCount(2, 'lines')
+            ->assertJsonPath('lines.0.quantity', '9.000')
+            ->assertJsonPath('lines.1.id', $lines[2]['id'])->assertJsonPath('lines.1.quantity', '8.000');
+        $this->assertDatabaseMissing('purchase_lines', ['id' => $lines[0]['id']]);
+        $this->assertDatabaseMissing('purchase_lines', ['id' => $lines[1]['id']]);
+    }
+
+    public function test_a_line_of_another_purchase_cannot_be_taken(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $first = $this->draft();
+        $second = $this->draft();
+        $foreign = $this->getJson($this->url("/{$first}"))->json('lines.0.id');
+
+        $this->putJson($this->url("/{$second}"), $this->data(['lines' => [['id' => $foreign] + $this->line()]]))
+            ->assertJsonValidationErrors('lines.0.id');
+    }
+
+    public function test_only_the_creator_or_an_admin_edits_and_only_a_draft(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+
+        $this->as(ProjectRole::Operator)->putJson($this->url("/{$id}"), $this->data())->assertForbidden();
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}"), $this->data(['origin' => 'Santo Domingo']))
+            ->assertOk()->assertJsonPath('origin', 'Santo Domingo');
+
+        Purchase::query()->whereKey($id)->update(['status' => 'confirmed']);
+        $this->putJson($this->url("/{$id}"), $this->data())->assertStatus(409)
+            ->assertJsonPath('message', 'Only a draft purchase can be changed or deleted.');
+        $this->deleteJson($this->url("/{$id}"))->assertStatus(409);
+    }
+
+    public function test_the_admin_deletes_a_draft_with_its_lines(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->deleteJson($this->url("/{$id}"))->assertForbidden();
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/{$id}"))->assertNoContent();
+        $this->assertDatabaseMissing('purchases', ['id' => $id]);
+        $this->assertDatabaseCount('purchase_lines', 0);
+    }
+
+    public function test_the_list_searches_filters_and_pages(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $this->draft(['supplier_invoice' => 'A-1001', 'purchase_date' => '2026-12-01']);
+        $this->draft(['supplier_invoice' => 'B-2002', 'purchase_date' => '2026-12-06']);
+        Purchase::query()->where('supplier_invoice', 'B-2002')->update(['status' => 'confirmed']);
+
+        $this->getJson($this->url())->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.supplier_invoice', 'B-2002')->assertJsonPath('data.0.line_count', 1)
+            ->assertJsonMissingPath('data.0.lines');
+        $this->getJson($this->url('?q=A-10'))->assertJsonPath('meta.total', 1);
+        $this->getJson($this->url('?q=Agro'))->assertJsonPath('meta.total', 2);
+        $this->getJson($this->url('?status=confirmed'))->assertJsonPath('meta.total', 1);
+        $this->getJson($this->url('?from=2026-12-05'))->assertJsonPath('meta.total', 1);
+        $this->getJson($this->url('?to=2026-12-02'))->assertJsonPath('meta.total', 1);
+        $this->getJson($this->url('?per_page=1'))->assertJsonPath('meta.last_page', 2);
+    }
+
+    public function test_a_viewer_reads_but_does_not_write(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+
+        $this->as(ProjectRole::Viewer)->getJson($this->url())->assertOk();
+        $this->getJson($this->url("/{$id}"))->assertOk()->assertJsonPath('editable', false);
+        $this->postJson($this->url(), $this->data())->assertForbidden();
+        $this->putJson($this->url("/{$id}"), $this->data())->assertForbidden();
+    }
+
+    public function test_a_purchase_of_another_project_cannot_be_reached(): void
+    {
+        $other = Project::factory()->create();
+        $foreign = app(CurrentProject::class)->runAs($other, fn () => Purchase::query()->create([
+            'purchase_date' => '2026-12-01', 'supplier_id' => $this->catalogOf($other)[0]->id, 'kind' => 'batch',
+            'payment_terms' => 'cash', 'currency' => 'DOP', 'exchange_rate' => '1',
+        ]));
+        $this->as(ProjectRole::Admin);
+
+        $this->getJson($this->url("/{$foreign->id}"))->assertNotFound();
+        $this->putJson($this->url("/{$foreign->id}"), $this->data())->assertNotFound();
+        $this->deleteJson($this->url("/{$foreign->id}"))->assertNotFound();
+    }
+
+    public function test_every_endpoint_is_closed_to_outsiders(): void
+    {
+        $this->assertProjectIsolated('GET', '/api/projects/{project}/purchases');
+        $this->assertProjectIsolated('POST', '/api/projects/{project}/purchases', $this->data());
+    }
+
+    public function test_used_things_are_kept(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $this->draft();
+        $base = "/api/projects/{$this->project->id}";
+
+        $this->as(ProjectRole::Admin);
+        $this->deleteJson("{$base}/suppliers/{$this->supplier->id}")->assertStatus(409);
+        $this->deleteJson("{$base}/products/{$this->product->id}/packagings/{$this->box->id}")->assertStatus(409);
+        $this->deleteJson("{$base}/locations/{$this->location->id}")->assertStatus(409);
+    }
+
+    public function test_changes_go_to_the_audit_log(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->putJson($this->url("/{$id}"), $this->data(['origin' => 'Haina']));
+
+        $events = Activity::query()->where('log_name', 'purchases')->where('subject_id', $id)->orderBy('id')->pluck('event')->all();
+        $this->assertSame(['created', 'updated'], $events);
+        $this->assertGreaterThan(0, Activity::query()->where('log_name', 'purchase_lines')->count());
+    }
+}

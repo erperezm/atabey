@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Expenses\PaymentTerms;
+use App\Http\Requests\Purchasing\PurchaseListRequest;
+use App\Http\Requests\Purchasing\PurchaseRequest;
+use App\Models\Project;
+use App\Models\Purchase;
+use App\Models\PurchaseLine;
+use App\Models\Supplier;
+use App\Models\User;
+use App\Money\Currency;
+use App\Money\DailyRates;
+use App\Money\Money;
+use App\Money\Scale;
+use App\Purchasing\PurchaseStatus;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Purchases of a project (ATB-5.1): what arrived from a supplier, with several lines. A purchase
+ * starts as a draft that does not touch inventory; the operator who created it (or an admin)
+ * edits it. Confirming it (ATB-5.5) and voiding it (ATB-9.1) come later. Permissions are
+ * `purchases.*` (see routes/api.php).
+ */
+class PurchaseController extends Controller
+{
+    public function __construct(private readonly DailyRates $rates) {}
+
+    /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
+    public function index(PurchaseListRequest $request, Project $project): JsonResponse
+    {
+        $search = $request->string('q')->trim()->toString();
+
+        $query = Purchase::query()
+            ->with(['supplier', 'creator', 'lines'])
+            ->when($search !== '', function ($q) use ($search): void {
+                $like = '%'.addcslashes($search, '\\%_').'%';
+                $q->where(fn ($inner) => $inner->where('supplier_invoice', 'like', $like)
+                    ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', $like)));
+            })
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('supplier_id'), fn ($q) => $q->where('supplier_id', $request->integer('supplier_id')))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('purchase_date', '>=', $request->input('from')))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('purchase_date', '<=', $request->input('to')))
+            ->orderByDesc('purchase_date')->orderByDesc('id');
+
+        /** @var LengthAwarePaginator<int, Purchase> $page */
+        $page = $query->paginate($request->integer('per_page', 25));
+        $user = $request->user();
+
+        return response()->json([
+            // The list shows totals only; the lines come with one purchase.
+            'data' => $page->getCollection()->map(fn (Purchase $p): array => $this->present($p, $user, withLines: false))->values(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+        ]);
+    }
+
+    public function show(Request $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    public function store(PurchaseRequest $request, Project $project): JsonResponse
+    {
+        $purchase = DB::transaction(function () use ($request): Purchase {
+            $purchase = new Purchase($this->header($request));
+            $purchase->created_by = $request->user()?->id;
+            $purchase->save();
+            $this->saveLines($purchase, $request->validated('lines'));
+
+            return $purchase;
+        });
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()), 201);
+    }
+
+    public function update(PurchaseRequest $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        $this->assertEditable($purchase, $request->user());
+
+        DB::transaction(function () use ($request, $purchase): void {
+            $purchase->update($this->header($request));
+            $this->saveLines($purchase, $request->validated('lines'));
+        });
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    /** Only a draft is deleted here; removing confirmed records is ATB-9.2. */
+    public function destroy(Request $request, Project $project, Purchase $purchase): Response
+    {
+        $this->assertEditable($purchase, $request->user());
+
+        DB::transaction(function () use ($purchase): void {
+            $purchase->lines()->each(fn (PurchaseLine $line) => $line->delete());
+            $purchase->delete();
+        });
+
+        return response()->noContent();
+    }
+
+    /** Only a draft changes, and an operator changes only their own; an admin changes any. */
+    private function assertEditable(Purchase $purchase, ?User $user): void
+    {
+        abort_unless($purchase->status === PurchaseStatus::Draft, 409, __('purchases.not_draft'));
+        abort_unless($this->mayEdit($purchase, $user), 403, __('purchases.not_yours'));
+    }
+
+    private function mayEdit(Purchase $purchase, ?User $user): bool
+    {
+        return $user !== null && ($purchase->created_by === $user->id || $user->can('purchases.correct'));
+    }
+
+    /**
+     * The header as saved: the typed data plus what depends on it (rate, due date).
+     *
+     * @return array<string, mixed>
+     */
+    private function header(PurchaseRequest $request): array
+    {
+        $data = $request->safe()->except('lines');
+        $currency = Currency::from($data['currency']);
+        $supplier = Supplier::query()->findOrFail($data['supplier_id']);
+
+        return $data + [
+            // A dollar purchase takes the rate of the day, and without it nothing in dollars is saved (ATB-2.7).
+            'exchange_rate' => $currency === Currency::DOP ? '1.000000' : $this->rates->requireToday()->value(),
+            // What is owed falls due the supplier's credit days after the purchase date.
+            'due_date' => $data['payment_terms'] === PaymentTerms::Credit->value
+                ? Carbon::parse($data['purchase_date'])->addDays($supplier->credit_days)->toDateString()
+                : null,
+        ];
+    }
+
+    /**
+     * Makes the purchase's lines the ones sent: those with an `id` are updated, the rest created,
+     * and any line not sent is removed.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     */
+    private function saveLines(Purchase $purchase, array $lines): void
+    {
+        $existing = $purchase->lines()->get()->keyBy('id');
+        $kept = [];
+
+        // The validator may hand the lines back out of order (those with an id first); typed order rules.
+        ksort($lines);
+        foreach (array_values($lines) as $position => $data) {
+            $values = [
+                'position' => $position + 1,
+                'product_id' => $data['product_id'],
+                'packaging_id' => $data['packaging_id'] ?? null,
+                'quantity' => $data['quantity'],
+                'unit_cost' => $data['unit_cost'],
+                'batch_number' => $data['batch_number'] ?? null,
+                'expiry_date' => $data['expiry_date'] ?? null,
+                'location_id' => $data['location_id'],
+            ];
+            $line = ! empty($data['id']) ? $existing->get($data['id']) : null;
+            if ($line === null) {
+                $line = new PurchaseLine($values);
+                $line->purchase_id = $purchase->id;
+                $line->save();
+            } else {
+                $line->update($values);
+            }
+            $kept[] = $line->id;
+        }
+
+        $existing->except($kept)->each(fn (PurchaseLine $line) => $line->delete());
+    }
+
+    private function fresh(Purchase $purchase): Purchase
+    {
+        return $purchase->refresh()->load(['supplier', 'creator', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(Purchase $purchase, ?User $user, bool $withLines = true): array
+    {
+        $currency = Currency::from($purchase->currency);
+        $total = Money::zero($currency);
+        foreach ($purchase->lines as $line) {
+            $total = $total->plus($this->lineTotal($line, $currency));
+        }
+
+        $data = [
+            'id' => $purchase->id,
+            'number' => $purchase->reference(),
+            'status' => $purchase->status->value,
+            'purchase_date' => $purchase->purchase_date->toDateString(),
+            'supplier' => ['id' => $purchase->supplier->id, 'name' => $purchase->supplier->name],
+            'supplier_invoice' => $purchase->supplier_invoice,
+            'kind' => $purchase->kind->value,
+            'payment_terms' => $purchase->payment_terms->value,
+            'due_date' => $purchase->due_date?->toDateString(),
+            'origin' => $purchase->origin,
+            'currency' => $purchase->currency,
+            'exchange_rate' => $purchase->exchange_rate,
+            'line_count' => $purchase->lines->count(),
+            'total' => $total->amount(Scale::TOTAL),
+            'total_dop' => $currency === Currency::DOP
+                ? $total->amount(Scale::TOTAL)
+                : $total->times($purchase->exchange_rate)->rounded(Scale::TOTAL)->amount(Scale::TOTAL),
+            'created_by' => $purchase->creator === null ? null : ['id' => $purchase->creator->id, 'name' => $purchase->creator->name],
+            'confirmed_at' => $purchase->confirmed_at?->toIso8601String(),
+            // Whether the person asking may change it, so the screen can offer it.
+            'editable' => $purchase->status === PurchaseStatus::Draft && $this->mayEdit($purchase, $user),
+        ];
+
+        if ($withLines) {
+            $data['lines'] = $purchase->lines->map(fn (PurchaseLine $line): array => [
+                'id' => $line->id,
+                'product' => ['id' => $line->product->id, 'code' => $line->product->code, 'name' => $line->product->name, 'unit' => $line->product->unit->name],
+                'packaging' => $line->packaging === null ? null : ['id' => $line->packaging->id, 'name' => $line->packaging->name, 'factor' => $line->packaging->factor],
+                'quantity' => $line->quantity,
+                'unit_cost' => $line->unit_cost,
+                'line_total' => $this->lineTotal($line, $currency)->amount(Scale::TOTAL),
+                'batch_number' => $line->batch_number,
+                'expiry_date' => $line->expiry_date?->toDateString(),
+                'location' => ['id' => $line->location->id, 'name' => $line->location->name],
+                'warehouse' => ['id' => $line->location->warehouse->id, 'name' => $line->location->warehouse->name],
+            ])->values()->all();
+        }
+
+        return $data;
+    }
+
+    private function lineTotal(PurchaseLine $line, Currency $currency): Money
+    {
+        return Money::of($line->unit_cost, $currency)->times($line->quantity)->rounded(Scale::TOTAL);
+    }
+}

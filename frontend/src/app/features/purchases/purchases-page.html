@@ -1,0 +1,168 @@
+<h1>{{ 'purchases.title' | transloco }}</h1>
+<p class="hint">{{ 'purchases.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<p>
+  <a *appCan="'purchases.create'" [routerLink]="['/projects', projectId, 'purchases', 'new']">{{
+    'purchases.add' | transloco
+  }}</a>
+</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">
+  <label class="visually-hidden" for="q">{{ 'purchases.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'purchases.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-supplier">{{
+    'purchases.supplier' | transloco
+  }}</label>
+  <select id="filter-supplier" formControlName="supplier_id" (change)="search()">
+    <option [ngValue]="null">{{ 'purchases.allSuppliers' | transloco }}</option>
+    @for (supplier of suppliers(); track supplier.id) {
+      <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="filter-status">{{ 'purchases.status' | transloco }}</label>
+  <select id="filter-status" formControlName="status" (change)="search()">
+    <option value="">{{ 'purchases.anyStatus' | transloco }}</option>
+    <option value="draft">{{ 'purchases.statuses.draft' | transloco }}</option>
+    <option value="confirmed">{{ 'purchases.statuses.confirmed' | transloco }}</option>
+    <option value="voided">{{ 'purchases.statuses.voided' | transloco }}</option>
+  </select>
+  <label for="from">{{ 'purchases.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'purchases.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  <button type="submit">{{ 'purchases.searchButton' | transloco }}</button>
+  <button type="button" (click)="clear()">{{ 'purchases.clear' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'purchases.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ (filtered() ? 'purchases.noMatches' : 'purchases.empty') | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'purchases.date' | transloco }}</th>
+          <th scope="col">{{ 'purchases.supplier' | transloco }}</th>
+          <th scope="col">{{ 'purchases.kind' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'purchases.total' | transloco }}</th>
+          <th scope="col">{{ 'purchases.status' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'purchases.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (purchase of current.data; track purchase.id) {
+          <tr [class.inactive]="purchase.status === 'voided'">
+            <td>{{ purchase.purchase_date }}</td>
+            <th scope="row">
+              {{ purchase.supplier.name }}
+              @if (purchase.supplier_invoice) {
+                <span class="badge">{{ purchase.supplier_invoice }}</span>
+              }
+              @if (purchase.number) {
+                <span class="badge">{{ purchase.number }}</span>
+              }
+            </th>
+            <td>
+              {{ 'purchases.kinds.' + purchase.kind | transloco }}
+              <br /><small>{{
+                'purchases.lineCount' | transloco: { count: purchase.line_count }
+              }}</small>
+            </td>
+            <td class="amount">
+              {{ purchase.currency }} {{ purchase.total }}
+              @if (purchase.currency !== 'DOP') {
+                <br /><small>RD$ {{ purchase.total_dop }}</small>
+              }
+              @if (purchase.payment_terms === 'credit') {
+                <br /><small>{{ 'purchases.credit' | transloco }}</small>
+              }
+            </td>
+            <td>{{ 'purchases.statuses.' + purchase.status | transloco }}</td>
+            <td class="actions">
+              @if (deleting() === purchase.id) {
+                <button type="button" [disabled]="busy()" (click)="remove(purchase)">
+                  {{ 'purchases.confirmDelete' | transloco }}
+                </button>
+                <button type="button" (click)="deleting.set(null)">
+                  {{ 'purchases.cancel' | transloco }}
+                </button>
+              } @else if (purchase.editable) {
+                <a
+                  [routerLink]="['/projects', projectId, 'purchases', purchase.id]"
+                  [attr.aria-label]="
+                    'purchases.editOf' | transloco: { name: purchase.supplier.name }
+                  "
+                  >{{ 'purchases.edit' | transloco }}</a
+                >
+                <button
+                  *appCan="'purchases.delete'"
+                  type="button"
+                  [attr.aria-label]="
+                    'purchases.deleteOf' | transloco: { name: purchase.supplier.name }
+                  "
+                  (click)="deleting.set(purchase.id)"
+                >
+                  {{ 'purchases.delete' | transloco }}
+                </button>
+              } @else {
+                <a
+                  [routerLink]="['/projects', projectId, 'purchases', purchase.id]"
+                  [attr.aria-label]="
+                    'purchases.viewOf' | transloco: { name: purchase.supplier.name }
+                  "
+                  >{{ 'purchases.view' | transloco }}</a
+                >
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'purchases.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="goTo(current.meta.current_page - 1)"
+      >
+        {{ 'purchases.previous' | transloco }}
+      </button>
+      <span>{{
+        'purchases.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="goTo(current.meta.current_page + 1)"
+      >
+        {{ 'purchases.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'purchases.back' | transloco }}</a>
+</p>

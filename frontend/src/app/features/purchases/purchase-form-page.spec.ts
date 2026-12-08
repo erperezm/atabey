@@ -1,0 +1,276 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { MessageService } from 'primeng/api';
+
+import { translocoTesting } from '../../../testing/transloco-testing';
+import { Product } from '../catalog/products-api';
+import { PurchaseFormPage } from './purchase-form-page';
+import { Purchase } from './purchases-api';
+
+const suppliers = {
+  data: [{ id: 7, name: 'Agro Import SRL' }],
+  meta: { current_page: 1, last_page: 1, per_page: 100, total: 1 },
+};
+const unit = { id: 1, name: 'Bottle', symbol: 'btl' };
+const fungicide = {
+  id: 5,
+  code: 'FUN-001',
+  name: 'Copper fungicide',
+  unit,
+  tracks_expiry: true,
+  active: true,
+  packagings: [{ id: 3, name: 'Box of 10', factor: '10.000', sale_price: null }],
+} as unknown as Product;
+const soap = {
+  id: 6,
+  code: 'SOA-001',
+  name: 'Soap',
+  unit,
+  tracks_expiry: false,
+  active: true,
+} as unknown as Product;
+const products = {
+  data: [fungicide, soap],
+  meta: { current_page: 1, last_page: 1, per_page: 100, total: 2 },
+};
+const warehouses = [
+  {
+    id: 1,
+    name: 'Main warehouse',
+    description: null,
+    is_default: true,
+    active: true,
+    is_mine: false,
+  },
+  { id: 2, name: 'Annex', description: null, is_default: false, active: true, is_mine: true },
+];
+const locations = [
+  { id: 10, warehouse_id: 1, name: 'General', description: null, is_default: true, active: true },
+  { id: 20, warehouse_id: 2, name: 'General', description: null, is_default: true, active: true },
+  { id: 21, warehouse_id: 2, name: 'Aisle 1', description: null, is_default: false, active: true },
+];
+
+const existing: Purchase = {
+  id: 9,
+  number: null,
+  status: 'draft',
+  purchase_date: '2026-12-05',
+  supplier: { id: 7, name: 'Agro Import SRL' },
+  supplier_invoice: 'A-1001',
+  kind: 'container',
+  payment_terms: 'credit',
+  due_date: '2027-01-04',
+  origin: 'Miami',
+  currency: 'USD',
+  exchange_rate: '58.500000',
+  line_count: 1,
+  total: '3010.00',
+  total_dop: '176085.00',
+  created_by: { id: 1, name: 'Ana' },
+  confirmed_at: null,
+  editable: true,
+  lines: [
+    {
+      id: 31,
+      product: { id: 5, code: 'FUN-001', name: 'Copper fungicide', unit: 'Bottle' },
+      packaging: { id: 3, name: 'Box of 10', factor: '10.000' },
+      quantity: '20.000',
+      unit_cost: '150.5000',
+      line_total: '3010.00',
+      batch_number: 'L-1',
+      expiry_date: '2027-12-01',
+      location: { id: 21, name: 'Aisle 1' },
+      warehouse: { id: 2, name: 'Annex' },
+    },
+  ],
+};
+
+describe('PurchaseFormPage', () => {
+  let fixture: ComponentFixture<PurchaseFormPage>;
+  let http: HttpTestingController;
+  const root = () => fixture.nativeElement as HTMLElement;
+  const field = (id: string) => root().querySelector(`#${id}`) as HTMLInputElement;
+  const type = (id: string, value: string) => {
+    field(id).value = value;
+    field(id).dispatchEvent(new Event('input'));
+  };
+  const choose = (id: string, text: string) => {
+    const select = field(id) as unknown as HTMLSelectElement;
+    select.value = [...select.options].find((o) => o.text.includes(text))!.value;
+    select.dispatchEvent(new Event('change'));
+  };
+  const submit = () =>
+    (root().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+  const list = (r: { url: string }, url: string) => r.url === url;
+
+  function open(purchase?: Purchase) {
+    TestBed.configureTestingModule({
+      imports: [PurchaseFormPage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap(purchase ? { id: '4', purchaseId: '9' } : { id: '4' }),
+            },
+          },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(PurchaseFormPage);
+    fixture.detectChanges();
+    http.expectOne((r) => list(r, 'api/projects/4/suppliers')).flush(suppliers);
+    http.expectOne((r) => list(r, 'api/projects/4/products')).flush(products);
+    http.expectOne('api/projects/4/locations').flush(locations);
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
+    if (purchase) {
+      http.expectOne('api/projects/4/purchases/9').flush(purchase);
+      http.expectOne('api/projects/4/products/5').flush(fungicide);
+    }
+    fixture.detectChanges();
+  }
+
+  afterEach(() => http.verify());
+
+  it('starts with one line that goes to the general location of the warehouse the member works in', () => {
+    open();
+
+    expect(root().querySelectorAll('.line').length).toBe(1);
+    const location = field('location-0') as unknown as HTMLSelectElement;
+    expect(location.options[location.selectedIndex].text).toBe('Annex / General');
+    // The same name in two warehouses is told apart by the warehouse.
+    expect([...location.options].map((o) => o.text)).toContain('Main warehouse / General');
+  });
+
+  it('offers the packagings of the chosen product and asks for the expiry date only when it tracks it', () => {
+    open();
+    choose('product-0', 'FUN-001');
+    http.expectOne('api/projects/4/products/5').flush(fungicide);
+    fixture.detectChanges();
+
+    expect(field('packaging-0').textContent).toContain('Box of 10 (×10.000)');
+    expect(root().querySelector('label[for="expiry-0"]')?.textContent).toContain('required');
+
+    choose('product-0', 'SOA-001');
+    http.expectOne('api/projects/4/products/6').flush(soap);
+    fixture.detectChanges();
+    expect(root().querySelector('label[for="expiry-0"]')?.textContent).not.toContain('required');
+  });
+
+  it('adds and removes lines and keeps a running total', () => {
+    open();
+    type('quantity-0', '20');
+    type('cost-0', '150.5');
+    fixture.detectChanges();
+    expect(root().textContent).toContain('Line total: DOP 3010.00');
+
+    (root().querySelector('.line + p button, fieldset > p button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root().querySelectorAll('.line').length).toBe(2);
+
+    (root().querySelector('button[aria-label="Remove line 2"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root().querySelectorAll('.line').length).toBe(1);
+    expect(root().querySelector('.total')?.textContent).toContain('DOP 3010.00');
+  });
+
+  it('sends the header and the lines', () => {
+    open();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    type('date', '2026-12-05');
+    choose('supplier', 'Agro Import');
+    type('invoice', ' A-1001 ');
+    type('origin', 'Miami');
+    choose('product-0', 'FUN-001');
+    http.expectOne('api/projects/4/products/5').flush(fungicide);
+    fixture.detectChanges();
+    choose('packaging-0', 'Box of 10');
+    type('quantity-0', '20');
+    type('cost-0', '150.5');
+    type('batch-0', 'L-1');
+    type('expiry-0', '2027-12-01');
+    submit();
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/purchases' });
+    expect(request.request.body).toEqual({
+      purchase_date: '2026-12-05',
+      supplier_id: 7,
+      supplier_invoice: 'A-1001',
+      kind: 'batch',
+      payment_terms: 'cash',
+      origin: 'Miami',
+      currency: 'DOP',
+      lines: [
+        {
+          product_id: 5,
+          packaging_id: 3,
+          quantity: 20,
+          unit_cost: 150.5,
+          batch_number: 'L-1',
+          expiry_date: '2027-12-01',
+          location_id: 20,
+        },
+      ],
+    });
+    request.flush({ ...existing, id: 10 });
+    expect(navigate).toHaveBeenCalledWith(['/projects', 4, 'purchases']);
+  });
+
+  it('does not send a form that is incomplete', () => {
+    open();
+    submit();
+
+    http.expectNone({ method: 'POST', url: 'api/projects/4/purchases' });
+  });
+
+  it('loads a draft with its lines and keeps their ids when saving', () => {
+    open(existing);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(root().textContent).toContain('Rate 58.500000, RD$ 176085.00');
+    expect((field('invoice') as HTMLInputElement).value).toBe('A-1001');
+    expect((field('quantity-0') as HTMLInputElement).value).toBe('20');
+    type('batch-0', 'L-2');
+    submit();
+
+    const request = http.expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9' });
+    expect(request.request.body.lines[0]).toMatchObject({
+      id: 31,
+      batch_number: 'L-2',
+      location_id: 21,
+    });
+    request.flush(existing);
+    expect(navigate).toHaveBeenCalled();
+  });
+
+  it('shows the reason the server gives next to the line it is about', () => {
+    open(existing);
+    submit();
+
+    http
+      .expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9' })
+      .flush(
+        { message: 'invalid', errors: { 'lines.0.expiry_date': ['This product tracks expiry.'] } },
+        { status: 422, statusText: 'Unprocessable' },
+      );
+    fixture.detectChanges();
+
+    expect(root().querySelector('.line')?.textContent).toContain('This product tracks expiry.');
+  });
+
+  it('shows a purchase that cannot be changed read-only', () => {
+    open({ ...existing, status: 'confirmed', number: 'PUR-000001', editable: false });
+
+    expect(root().textContent).toContain('This purchase can no longer be changed.');
+    expect(root().querySelector('button[type="submit"]')).toBeNull();
+    expect(field('invoice').disabled).toBe(true);
+    expect(root().querySelector('button[aria-label="Remove line 1"]')).toBeNull();
+  });
+});

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Warehouse\LocationRequest;
 use App\Models\Location;
 use App\Models\Project;
+use App\Models\PurchaseLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -51,6 +52,11 @@ class LocationController extends Controller
     {
         if ($location->is_default) {
             return response()->json(['message' => __('locations.default_protected')], 409);
+        }
+
+        // A location used by a purchase line is kept, so the document still says where goods went.
+        if (PurchaseLine::query()->where('location_id', $location->id)->exists()) {
+            return response()->json(['message' => __('locations.in_use')], 409);
         }
 
         $location->delete();
