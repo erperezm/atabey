@@ -423,7 +423,25 @@
     "choosePhoto": "Elegir una foto",
     "removePhoto": "Quitar la foto",
     "photoHint": "JPG, PNG, WebP o GIF de hasta 5 MB. Se reduce a 400 px.",
-    "photoError": "No se pudo guardar la foto."
+    "photoError": "No se pudo guardar la foto.",
+    "pricing": {
+      "title": "Precio",
+      "latestCost": "Costo del último lote",
+      "averageCost": "Costo promedio del stock actual",
+      "suggested": "Precio sugerido: {{ price }} ({{ percent }}% de {{ method }})",
+      "margin": "margen",
+      "markup": "recargo",
+      "use": "Usar este precio",
+      "noCost": "Todavía no hay lotes, así que no hay costo para sugerir un precio.",
+      "net": "Precio sin ITBIS",
+      "itbis": "ITBIS ({{ rate }}%)",
+      "final": "Precio con ITBIS",
+      "profit": "Ganancia por unidad",
+      "belowCost": "Este precio está por debajo del costo: cada venta perdería dinero."
+    },
+    "salePrice": "Precio de venta",
+    "priceWithItbis": "Los precios incluyen ITBIS",
+    "priceWithoutItbis": "Los precios son sin ITBIS"
   },
   "packagings": {
     "title": "Empaques",

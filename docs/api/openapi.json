@@ -3756,6 +3756,9 @@
                           "profit_percent": {
                             "type": ["string", "null"]
                           },
+                          "sale_price": {
+                            "type": ["string", "null"]
+                          },
                           "active": {
                             "type": "boolean"
                           },
@@ -3814,6 +3817,7 @@
                           "tracks_expiry",
                           "min_stock",
                           "profit_percent",
+                          "sale_price",
                           "active",
                           "photo",
                           "packagings",
@@ -3942,6 +3946,9 @@
                     "profit_percent": {
                       "type": ["string", "null"]
                     },
+                    "sale_price": {
+                      "type": ["string", "null"]
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -4000,6 +4007,7 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
+                    "sale_price",
                     "active",
                     "photo",
                     "packagings",
@@ -4107,6 +4115,9 @@
                     "profit_percent": {
                       "type": ["string", "null"]
                     },
+                    "sale_price": {
+                      "type": ["string", "null"]
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -4165,6 +4176,7 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
+                    "sale_price",
                     "active",
                     "photo",
                     "packagings",
@@ -4277,6 +4289,9 @@
                     "profit_percent": {
                       "type": ["string", "null"]
                     },
+                    "sale_price": {
+                      "type": ["string", "null"]
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -4335,6 +4350,7 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
+                    "sale_price",
                     "active",
                     "photo",
                     "packagings",
@@ -4385,6 +4401,64 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/products/{product}/pricing": {
+      "get": {
+        "operationId": "projects.products.pricing",
+        "summary": "Costs, suggested price and profit of a product (ATB-6.1 to 6.3). `price` tries a price\nwithout saving it. It shows costs, so it needs `cost.view`",
+        "tags": ["Product"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "schema": {
+              "type": ["number", "null"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
@@ -4545,6 +4619,9 @@
                     "profit_percent": {
                       "type": ["string", "null"]
                     },
+                    "sale_price": {
+                      "type": ["string", "null"]
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -4603,6 +4680,7 @@
                     "tracks_expiry",
                     "min_stock",
                     "profit_percent",
+                    "sale_price",
                     "active",
                     "photo",
                     "packagings",
@@ -11445,6 +11523,9 @@
             "type": ["number", "null"],
             "minimum": 0,
             "maximum": 1000
+          },
+          "sale_price": {
+            "type": ["number", "null"]
           },
           "active": {
             "type": "boolean"

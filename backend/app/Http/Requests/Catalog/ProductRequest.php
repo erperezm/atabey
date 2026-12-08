@@ -51,6 +51,7 @@ class ProductRequest extends FormRequest
             'tracks_expiry' => ['required', 'boolean'],
             'min_stock' => ['required', 'numeric', 'min:0', 'max:99999999999'],
             'profit_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'sale_price' => ['nullable', 'numeric', 'min:0', 'max:99999999999', 'decimal:0,4'],
             'active' => ['sometimes', 'boolean'],
         ];
     }

@@ -64,3 +64,21 @@ select {
   background: var(--p-content-hover-background, #f3f4f6);
   border-radius: 6px;
 }
+
+.pricing {
+  margin-block: 1rem 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.5rem;
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.75rem;
+  }
+
+  dd {
+    margin: 0;
+  }
+}

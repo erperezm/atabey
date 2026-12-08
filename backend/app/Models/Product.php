@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $tracks_expiry
  * @property numeric-string $min_stock
  * @property numeric-string|null $profit_percent Null: the project's default applies
+ * @property numeric-string|null $sale_price Price of one base unit as the project publishes it
  * @property bool $active
  * @property string|null $photo_path Where the photo is kept, empty without one
  * @property-read Category $category
@@ -40,7 +41,7 @@ class Product extends Model
     /** @var list<string> */
     protected $fillable = [
         'code', 'name', 'category_id', 'unit_id', 'weight_per_unit', 'itbis_applies',
-        'tracks_expiry', 'min_stock', 'profit_percent', 'active',
+        'tracks_expiry', 'min_stock', 'profit_percent', 'sale_price', 'active',
     ];
 
     protected function auditLogName(): string

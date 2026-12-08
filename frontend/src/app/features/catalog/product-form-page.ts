@@ -16,11 +16,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { forkJoin, of } from 'rxjs';
 
 import { CanDirective } from '../../core/projects/can.directive';
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Notifier } from '../../core/notifications/notifier';
 import { CategoriesApi, Category } from './categories-api';
 import { BarcodesPanel } from './barcodes-panel';
 import { PackagingsPanel } from './packagings-panel';
-import { Product, ProductInput, ProductsApi } from './products-api';
+import { Product, ProductInput, ProductPricing, ProductsApi } from './products-api';
 import { Unit, UnitsApi } from './units-api';
 
 /**
@@ -50,6 +51,7 @@ export class ProductFormPage implements OnInit {
   private readonly notifier = inject(Notifier);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly permissions = inject(ProjectPermissions);
   private readonly destroyRef = inject(DestroyRef);
   private readonly params = inject(ActivatedRoute).snapshot.paramMap;
 
@@ -72,6 +74,8 @@ export class ProductFormPage implements OnInit {
   protected readonly photoSrc = signal<string | null>(null);
   protected readonly photoBusy = signal(false);
   protected readonly photoError = signal<string | null>(null);
+  /** Costs, suggested price and profit (ATB-6.1 to 6.3); only for those who may see costs. */
+  protected readonly pricing = signal<ProductPricing | null>(null);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(40), Validators.pattern(/^\S+$/)]],
@@ -81,6 +85,7 @@ export class ProductFormPage implements OnInit {
     weight_per_unit: [null as number | null, Validators.min(0)],
     min_stock: [0, [Validators.required, Validators.min(0)]],
     profit_percent: [null as number | null, [Validators.min(0), Validators.max(1000)]],
+    sale_price: [null as number | null, Validators.min(0)],
     itbis_applies: [true],
     tracks_expiry: [false],
     active: [true],
@@ -98,7 +103,10 @@ export class ProductFormPage implements OnInit {
         next: ({ categories, units, product }) => {
           this.categories.set(categories);
           this.units.set(units);
-          if (product) this.fill(product);
+          if (product) {
+            this.fill(product);
+            this.loadPricing();
+          }
           this.loaded.set(true);
         },
         error: () => this.failed.set(true),
@@ -156,6 +164,28 @@ export class ProductFormPage implements OnInit {
       .get(this.projectId, this.productId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((product) => this.product.set(product));
+  }
+
+  /** Shows the profit of the price typed in the form, before it is saved. */
+  protected tryPrice(): void {
+    this.loadPricing(this.form.controls.sale_price.value);
+  }
+
+  /** Puts the suggested price in the form so it can be saved with the product. */
+  protected useSuggested(): void {
+    const suggested = this.pricing()?.suggested;
+    if (!suggested) return;
+    this.form.controls.sale_price.setValue(Number(suggested.published));
+    this.form.controls.sale_price.markAsDirty();
+    this.loadPricing(Number(suggested.published));
+  }
+
+  private loadPricing(price?: number | null): void {
+    if (this.productId === null || !this.permissions.can('cost.view')) return;
+    this.products
+      .pricing(this.projectId, this.productId, price)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((pricing) => this.pricing.set(pricing));
   }
 
   /** Sends the chosen picture; the server scales it down and answers with the new version. */
@@ -219,6 +249,7 @@ export class ProductFormPage implements OnInit {
       weight_per_unit: product.weight_per_unit === null ? null : Number(product.weight_per_unit),
       min_stock: Number(product.min_stock),
       profit_percent: product.profit_percent === null ? null : Number(product.profit_percent),
+      sale_price: product.sale_price === null ? null : Number(product.sale_price),
       itbis_applies: product.itbis_applies,
       tracks_expiry: product.tracks_expiry,
       active: product.active,
