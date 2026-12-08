@@ -21,6 +21,7 @@ const customer = (id: number, name: string, active = true): Customer => ({
   credit_days: 30,
   credit_limit: null,
   active,
+  is_internal: false,
 });
 
 describe('CustomersPage', () => {
@@ -91,6 +92,19 @@ describe('CustomersPage', () => {
     expect(row.textContent).toContain('+18095550101');
     expect(row.textContent).not.toContain('RNC');
     expect(row.textContent).toContain('—');
+  });
+
+  it('marks the internal-use customer and never offers to delete it', () => {
+    open(
+      ['customers.view', 'customers.update', 'customers.delete'],
+      [{ ...customer(1, 'Uso interno'), is_internal: true }, customer(2, 'Colmado Sol')],
+    );
+
+    const rows = root().querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain('Internal use');
+    expect(rows[0].querySelector('a[aria-label^="Edit"]')).not.toBeNull();
+    expect(rows[0].querySelector('button')).toBeNull();
+    expect(rows[1].querySelector('button[aria-label^="Delete"]')).not.toBeNull();
   });
 
   it('shows the buttons only to who may use them', () => {

@@ -21,6 +21,7 @@ const existing: Customer = {
   credit_days: 15,
   credit_limit: '50000.00',
   active: true,
+  is_internal: false,
 };
 
 describe('CustomerFormPage', () => {
@@ -136,6 +137,19 @@ describe('CustomerFormPage', () => {
     const request = http.expectOne({ method: 'PATCH', url: 'api/projects/4/customers/9' });
     expect(request.request.body).toMatchObject({ name: 'Juan A.', credit_limit: 50000 });
     request.flush(existing);
+  });
+
+  it('does not offer to deactivate the internal-use customer', () => {
+    open('9', { ...existing, name: 'Internal use', is_internal: true });
+
+    expect(root().textContent).toContain('cannot be deleted or deactivated');
+    expect(root().querySelector('input[formControlName="active"]')).toBeNull();
+  });
+
+  it('offers to deactivate a regular customer', () => {
+    open('9', existing);
+
+    expect(root().querySelector('input[formControlName="active"]')).not.toBeNull();
   });
 
   it('shows the reason the server gives next to the field', () => {

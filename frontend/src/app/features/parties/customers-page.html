@@ -54,7 +54,12 @@
       <tbody>
         @for (customer of current.data; track customer.id) {
           <tr [class.inactive]="!customer.active">
-            <th scope="row">{{ customer.name }}</th>
+            <th scope="row">
+              {{ customer.name }}
+              @if (customer.is_internal) {
+                <span class="badge">{{ 'customers.internal' | transloco }}</span>
+              }
+            </th>
             <td>
               @if (customer.document_type && customer.document_number) {
                 {{ 'customers.type.' + customer.document_type | transloco }}
@@ -81,14 +86,16 @@
                   [attr.aria-label]="'customers.editOf' | transloco: { name: customer.name }"
                   >{{ 'customers.edit' | transloco }}</a
                 >
-                <button
-                  *appCan="'customers.delete'"
-                  type="button"
-                  [attr.aria-label]="'customers.deleteOf' | transloco: { name: customer.name }"
-                  (click)="deleting.set(customer.id)"
-                >
-                  {{ 'customers.delete' | transloco }}
-                </button>
+                @if (!customer.is_internal) {
+                  <button
+                    *appCan="'customers.delete'"
+                    type="button"
+                    [attr.aria-label]="'customers.deleteOf' | transloco: { name: customer.name }"
+                    (click)="deleting.set(customer.id)"
+                  >
+                    {{ 'customers.delete' | transloco }}
+                  </button>
+                }
               }
             </td>
           </tr>

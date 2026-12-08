@@ -84,3 +84,13 @@ td {
     overflow-x: auto;
   }
 }
+
+.badge {
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--p-text-muted-color);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 999px;
+}

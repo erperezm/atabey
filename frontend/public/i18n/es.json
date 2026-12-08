@@ -567,7 +567,9 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} clientes)",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "internal": "Uso interno",
+    "internalHint": "Este es el cliente del propio proyecto para lo que el negocio consume por sí mismo. Puedes cambiarle el nombre, pero no se puede eliminar ni desactivar."
   },
   "locations": {
     "title": "Localizaciones del almacén",
