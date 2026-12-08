@@ -413,5 +413,28 @@
     "removePhoto": "Quitar la foto",
     "photoHint": "JPG, PNG, WebP o GIF de hasta 5 MB. Se reduce a 400 px.",
     "photoError": "No se pudo guardar la foto."
+  },
+  "packagings": {
+    "title": "Empaques",
+    "hint": "Cómo viene empacado este producto. El inventario siempre se cuenta en {{ unit }}; un empaque solo dice cuántas contiene.",
+    "empty": "Todavía no hay empaques. El producto se vende por unidad.",
+    "name": "Nombre",
+    "holds": "Contiene",
+    "holdsValue": "{{ factor }} {{ symbol }}",
+    "price": "Precio de venta",
+    "priceAuto": "Precio unitario × cantidad",
+    "priceLabel": "Precio de venta propio (opcional)",
+    "priceHint": "Déjalo vacío para usar el precio unitario por la cantidad que contiene.",
+    "factor": "Cuántas {{ unit }} contiene",
+    "add": "Agregar empaque",
+    "editing": "Editar empaque",
+    "save": "Guardar empaque",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "editOf": "Editar {{ name }}",
+    "remove": "Quitar",
+    "removeOf": "Quitar {{ name }}",
+    "actions": "Acciones",
+    "error": "No se pudo guardar el empaque."
   }
 }

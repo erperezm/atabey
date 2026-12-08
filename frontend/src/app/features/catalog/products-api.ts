@@ -5,6 +5,23 @@ import { ApiClient } from '../../core/http/api-client';
 import { Category } from './categories-api';
 import { Unit } from './units-api';
 
+/** A way of packing a product: a box of 10 base units (ATB-3.6). */
+export interface Packaging {
+  id: number;
+  name: string;
+  /** Base units in one package, as a decimal string. */
+  factor: string;
+  /** Own price in pesos, or null when it is the unit price times the factor. */
+  sale_price: string | null;
+}
+
+/** What the packaging form sends. */
+export interface PackagingInput {
+  name: string;
+  factor: number;
+  sale_price: number | null;
+}
+
 /** A product as the API answers it (ATB-3.3). Decimals arrive as strings to keep their digits. */
 export interface Product {
   id: number;
@@ -21,6 +38,8 @@ export interface Product {
   active: boolean;
   /** Version of the photo (changes with each upload), or null when there is none. */
   photo: string | null;
+  /** Only in the answers for one product, smallest packaging first; the list leaves it out. */
+  packagings?: Packaging[];
 }
 
 /** What the list can be searched, filtered and sorted by (ATB-3.4). */
@@ -85,6 +104,29 @@ export class ProductsApi {
     return product.photo === null
       ? null
       : `${this.api.url(`projects/${projectId}/products/${product.id}/photo`)}?v=${product.photo}`;
+  }
+
+  addPackaging(projectId: number, productId: number, input: PackagingInput): Observable<Packaging> {
+    return this.api.post<Packaging>(
+      `projects/${projectId}/products/${productId}/packagings`,
+      input,
+    );
+  }
+
+  updatePackaging(
+    projectId: number,
+    productId: number,
+    id: number,
+    input: PackagingInput,
+  ): Observable<Packaging> {
+    return this.api.patch<Packaging>(
+      `projects/${projectId}/products/${productId}/packagings/${id}`,
+      input,
+    );
+  }
+
+  removePackaging(projectId: number, productId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/products/${productId}/packagings/${id}`);
   }
 
   uploadPhoto(projectId: number, id: number, file: File): Observable<Product> {

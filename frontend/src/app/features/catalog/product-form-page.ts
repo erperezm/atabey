@@ -18,6 +18,7 @@ import { forkJoin, of } from 'rxjs';
 import { CanDirective } from '../../core/projects/can.directive';
 import { Notifier } from '../../core/notifications/notifier';
 import { CategoriesApi, Category } from './categories-api';
+import { PackagingsPanel } from './packagings-panel';
 import { Product, ProductInput, ProductsApi } from './products-api';
 import { Unit, UnitsApi } from './units-api';
 
@@ -34,6 +35,7 @@ import { Unit, UnitsApi } from './units-api';
     ButtonModule,
     InputTextModule,
     CanDirective,
+    PackagingsPanel,
   ],
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.scss',
@@ -54,6 +56,8 @@ export class ProductFormPage implements OnInit {
   protected readonly productId = this.params.get('productId')
     ? Number(this.params.get('productId'))
     : null;
+  /** The product being edited, once loaded. */
+  protected readonly product = signal<Product | null>(null);
   protected readonly categories = signal<Category[]>([]);
   protected readonly units = signal<Unit[]>([]);
   protected readonly loaded = signal(false);
@@ -155,6 +159,7 @@ export class ProductFormPage implements OnInit {
         next: (product) => {
           this.photoBusy.set(false);
           input.value = '';
+          this.product.set(product);
           this.photoSrc.set(this.products.photoUrl(this.projectId, product));
         },
         error: (err: HttpErrorResponse) => {

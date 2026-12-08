@@ -45,6 +45,15 @@
     </section>
   }
 
+  @if (product(); as current) {
+    <app-packagings-panel
+      [projectId]="projectId"
+      [productId]="current.id"
+      [unit]="current.unit"
+      [initial]="current.packagings ?? []"
+    />
+  }
+
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label for="code">{{ 'products.code' | transloco }}</label>
