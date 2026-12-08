@@ -22,6 +22,7 @@ use App\Projects\ProjectRole;
 use App\Purchasing\PurchaseStatus;
 use App\Warehouse\DefaultLocation;
 use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\AssertsProjectIsolation;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
@@ -496,6 +497,94 @@ class PurchaseTest extends TestCase
         $this->deleteJson($this->url("/{$id}"))->assertNoContent();
         $this->assertSame(0, PurchaseExpense::query()->count());
         $this->deleteJson("{$base}/expense-categories/{$category->id}")->assertNoContent();
+    }
+
+    /** Two lines in pesos: 20 boxes of 10 at 150.50 (200 units, 3010.00) and 5 loose units at 12 (60.00). */
+    /**
+     * @param  list<array<string, mixed>>|null  $expenses
+     * @param  list<string|null>  $linePercents
+     */
+    private function shared(string $method, ?array $expenses = null, array $linePercents = [null, null]): TestResponse
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Operator);
+        $second = app(CurrentProject::class)->runAs($this->project, fn () => Product::query()->firstOrCreate(['code' => 'SOA-001'], [
+            'name' => 'Soap', 'category_id' => $this->product->category_id, 'unit_id' => $this->product->unit_id,
+            'itbis_applies' => true, 'tracks_expiry' => false, 'min_stock' => '0', 'active' => true, 'weight_per_unit' => '2',
+        ]));
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->update(['weight_per_unit' => '1']));
+
+        return $this->postJson($this->url(), $this->data([
+            'proration_method' => $method,
+            'lines' => [
+                $this->line(['proration_percent' => $linePercents[0]]),
+                $this->line(['product_id' => $second->id, 'packaging_id' => null, 'quantity' => '5', 'unit_cost' => '12', 'expiry_date' => null, 'proration_percent' => $linePercents[1]]),
+            ],
+            'expenses' => $expenses ?? [$this->cost(['amount' => '2060.00'])],
+        ]));
+    }
+
+    public function test_expenses_are_shared_by_quantity_by_default(): void
+    {
+        // 200 and 5 base units share 2060.00: 2009.76 and 50.24.
+        $this->shared('quantity')->assertCreated()
+            ->assertJsonPath('proration_method', 'quantity')
+            ->assertJsonPath('lines.0.base_quantity', '200.000')->assertJsonPath('lines.1.base_quantity', '5.000')
+            ->assertJsonPath('lines.0.allocated_dop', '2009.76')->assertJsonPath('lines.1.allocated_dop', '50.24')
+            ->assertJsonPath('lines.0.original_unit_cost_dop', '15.0500') // 150.50 per box of 10
+            ->assertJsonPath('lines.0.final_unit_cost_dop', '25.0988') // (3010.00 + 2009.76) / 200
+            ->assertJsonPath('lines.1.final_unit_cost_dop', '22.0480');
+    }
+
+    public function test_a_purchase_without_a_method_takes_the_one_of_the_project(): void
+    {
+        $this->setRate();
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data())->assertCreated()->assertJsonPath('proration_method', 'quantity');
+        $this->project->forceFill(['proration_method' => 'value'])->save();
+        $this->postJson($this->url(), $this->data())->assertCreated()->assertJsonPath('proration_method', 'value');
+    }
+
+    public function test_expenses_can_be_shared_by_value(): void
+    {
+        // Costs of 3010.00 and 60.00; 2060.00 shared in that proportion.
+        $this->shared('value')->assertCreated()
+            ->assertJsonPath('lines.0.share', '98.05')->assertJsonPath('lines.0.allocated_dop', '2019.74')
+            ->assertJsonPath('lines.1.allocated_dop', '40.26');
+    }
+
+    public function test_expenses_can_be_shared_by_weight(): void
+    {
+        // 200 x 1 kg and 5 x 2 kg: 200 against 10.
+        $this->shared('weight')->assertCreated()
+            ->assertJsonPath('lines.0.allocated_dop', '1961.90')->assertJsonPath('lines.1.allocated_dop', '98.10');
+    }
+
+    public function test_weight_needs_every_product_to_have_a_weight(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['proration_method' => 'weight', 'expenses' => [$this->cost()]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('lines.0.product_id');
+        // Without expenses there is nothing to share, so the method does not matter.
+        $this->setRate();
+        $this->postJson($this->url(), $this->data(['proration_method' => 'weight']))->assertCreated();
+    }
+
+    public function test_manual_percentages_must_add_up_to_100(): void
+    {
+        $this->shared('manual', null, ['60', '40'])->assertCreated()
+            ->assertJsonPath('lines.0.allocated_dop', '1236.00')->assertJsonPath('lines.1.allocated_dop', '824.00')
+            ->assertJsonPath('lines.0.proration_percent', '60.00');
+
+        $this->shared('manual', null, ['60', '30'])->assertUnprocessable()->assertJsonValidationErrors('proration_method');
+    }
+
+    public function test_a_dollar_expense_is_shared_in_pesos(): void
+    {
+        $this->shared('quantity', [$this->cost(['currency' => 'USD', 'amount' => '100'])])->assertCreated()
+            ->assertJsonPath('lines.0.allocated_dop', '5707.32')->assertJsonPath('lines.1.allocated_dop', '142.68');
     }
 
     public function test_every_endpoint_is_closed_to_outsiders(): void

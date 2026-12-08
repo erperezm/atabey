@@ -10,4 +10,7 @@ return [
     'location_inactive' => 'That location, or its warehouse, is switched off.',
     'line_not_of_purchase' => 'That line does not belong to this purchase.',
     'expense_not_of_purchase' => 'That expense does not belong to this purchase.',
+    'product_without_weight' => 'That product has no weight set, so it cannot be used to share expenses by weight.',
+    'nothing_to_prorate_by_value' => 'Every line costs nothing, so the expenses cannot be shared by value.',
+    'percent_must_be_100' => 'The percentages of the lines must add up to 100.',
 ];

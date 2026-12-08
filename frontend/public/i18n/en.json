@@ -841,6 +841,18 @@
     "sameSupplier": "The purchase's supplier",
     "addExpense": "Add expense",
     "removeExpense": "Remove expense {{n}}",
-    "expensesTotal": "Expenses in pesos"
+    "expensesTotal": "Expenses in pesos",
+    "prorationMethod": "Share the expenses by",
+    "method": {
+      "default": "Project default",
+      "quantity": "Quantity",
+      "value": "Value",
+      "weight": "Weight",
+      "manual": "Manual percentages"
+    },
+    "percent": "Percent of the expenses",
+    "percentTotal": "Percentages add up to",
+    "costPerUnit": "Cost per unit",
+    "expensePart": "expenses"
   }
 }

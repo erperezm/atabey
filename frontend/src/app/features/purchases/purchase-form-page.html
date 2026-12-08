@@ -241,6 +241,32 @@
             }
           </div>
 
+          @if (form.controls.proration_method.value === 'manual' && expenses.length > 0) {
+            <div class="field">
+              <label [for]="'percent-' + i">{{ 'purchases.percent' | transloco }}</label>
+              <input
+                pInputText
+                [id]="'percent-' + i"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                inputmode="decimal"
+                formControlName="proration_percent"
+              />
+            </div>
+          }
+
+          @if (purchase()?.lines?.[i]; as saved) {
+            @if (expenses.length > 0) {
+              <p class="line-total">
+                {{ 'purchases.costPerUnit' | transloco }}: RD$ {{ saved.original_unit_cost_dop }} →
+                RD$ {{ saved.final_unit_cost_dop }} ({{ 'purchases.expensePart' | transloco }}: RD$
+                {{ saved.allocated_dop }}, {{ saved.share }}%)
+              </p>
+            }
+          }
+
           <p class="line-total">
             {{ 'purchases.lineTotal' | transloco }}: {{ form.controls.currency.value }}
             {{ lineTotal(line).toFixed(2) }}
@@ -276,6 +302,19 @@
         </strong>
       </p>
     </fieldset>
+
+    <div class="field">
+      <label for="method">{{ 'purchases.prorationMethod' | transloco }}</label>
+      <select id="method" formControlName="proration_method">
+        <option [ngValue]="null">{{ 'purchases.method.default' | transloco }}</option>
+        @for (method of ['quantity', 'value', 'weight', 'manual']; track method) {
+          <option [ngValue]="method">{{ 'purchases.method.' + method | transloco }}</option>
+        }
+      </select>
+      @if (errors()['proration_method']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
 
     <fieldset formArrayName="expenses">
       <legend>{{ 'purchases.expenses' | transloco }}</legend>
@@ -370,6 +409,11 @@
           <button type="button" (click)="addExpense()">
             {{ 'purchases.addExpense' | transloco }}
           </button>
+        </p>
+      }
+      @if (form.controls.proration_method.value === 'manual' && expenses.length > 0) {
+        <p [class.error]="percentTotal() !== 100">
+          {{ 'purchases.percentTotal' | transloco }}: {{ percentTotal() }}%
         </p>
       }
       @if (expenses.length > 0) {

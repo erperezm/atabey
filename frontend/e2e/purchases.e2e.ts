@@ -147,12 +147,14 @@ test.describe('purchases', () => {
     await page.locator('#edescription-0').fill('Sea freight');
     await page.locator('#eamount-0').fill('12500');
     await expect(page.getByText('Expenses in pesos: RD$ 12500.00')).toBeVisible();
+    await page.locator('#method').selectOption({ label: 'Weight' });
 
     await page.getByRole('button', { name: 'Save draft' }).click();
     await expect(page).toHaveURL(/\/projects\/4\/purchases$/);
 
     expect(sent!.lines).toHaveLength(2);
     expect(sent!.lines[0]).toMatchObject({ product_id: 5, packaging_id: 3, location_id: 10 });
+    expect(sent!).toMatchObject({ proration_method: 'weight' });
     expect(sent!.expenses).toEqual([
       {
         expense_category_id: 1,

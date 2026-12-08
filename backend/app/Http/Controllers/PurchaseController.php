@@ -16,6 +16,7 @@ use App\Money\Currency;
 use App\Money\DailyRates;
 use App\Money\Money;
 use App\Money\Scale;
+use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -34,7 +35,11 @@ use Illuminate\Support\Facades\DB;
  */
 class PurchaseController extends Controller
 {
-    public function __construct(private readonly DailyRates $rates, private readonly ExpenseAmounts $amounts) {}
+    public function __construct(
+        private readonly DailyRates $rates,
+        private readonly ExpenseAmounts $amounts,
+        private readonly PurchaseCosting $costing,
+    ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
     public function index(PurchaseListRequest $request, Project $project): JsonResponse
@@ -77,8 +82,8 @@ class PurchaseController extends Controller
 
     public function store(PurchaseRequest $request, Project $project): JsonResponse
     {
-        $purchase = DB::transaction(function () use ($request): Purchase {
-            $purchase = new Purchase($this->header($request));
+        $purchase = DB::transaction(function () use ($request, $project): Purchase {
+            $purchase = new Purchase($this->header($request, $project));
             $purchase->created_by = $request->user()?->id;
             $purchase->save();
             $this->saveLines($purchase, $request->validated('lines'));
@@ -94,8 +99,8 @@ class PurchaseController extends Controller
     {
         $this->assertEditable($purchase, $request->user());
 
-        DB::transaction(function () use ($request, $purchase): void {
-            $purchase->update($this->header($request, $purchase));
+        DB::transaction(function () use ($request, $project, $purchase): void {
+            $purchase->update($this->header($request, $project, $purchase));
             $this->saveLines($purchase, $request->validated('lines'));
             $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
         });
@@ -134,11 +139,13 @@ class PurchaseController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function header(PurchaseRequest $request, ?Purchase $purchase = null): array
+    private function header(PurchaseRequest $request, Project $project, ?Purchase $purchase = null): array
     {
-        $data = $request->safe()->except(['lines', 'exchange_rate']);
+        $data = $request->safe()->except(['lines', 'expenses', 'exchange_rate']);
         $currency = Currency::from($data['currency']);
         $supplier = Supplier::query()->findOrFail($data['supplier_id']);
+
+        $data['proration_method'] ??= $project->proration_method->value;
 
         return $data + $this->rate($request, $currency, $purchase) + [
             // What is owed falls due the supplier's credit days after the purchase date.
@@ -193,6 +200,7 @@ class PurchaseController extends Controller
                 'batch_number' => $data['batch_number'] ?? null,
                 'expiry_date' => $data['expiry_date'] ?? null,
                 'location_id' => $data['location_id'],
+                'proration_percent' => $data['proration_percent'] ?? null,
             ];
             $line = ! empty($data['id']) ? $existing->get($data['id']) : null;
             if ($line === null) {
@@ -291,6 +299,7 @@ class PurchaseController extends Controller
             'currency' => $purchase->currency,
             'exchange_rate' => $purchase->exchange_rate,
             'rate_overridden' => $purchase->rate_overridden,
+            'proration_method' => $purchase->proration_method->value,
             'line_count' => $purchase->lines->count(),
             'expenses_total_dop' => $this->expensesTotal($purchase),
             'total' => $total->amount(Scale::TOTAL),
@@ -318,6 +327,22 @@ class PurchaseController extends Controller
         }
 
         if ($withLines) {
+            // What each line really cost once the expenses are shared (ATB-5.4).
+            $costing = [];
+            foreach ($this->costing->for($purchase) as $row) {
+                $costing[$row['line_id']] = $row;
+            }
+            foreach ($data['lines'] as $i => $line) {
+                $row = $costing[$line['id']];
+                $data['lines'][$i] += [
+                    'proration_percent' => $purchase->lines[$i]->proration_percent,
+                    'base_quantity' => $row['base_quantity'],
+                    'share' => $row['share'],
+                    'allocated_dop' => $row['allocated'],
+                    'original_unit_cost_dop' => $row['original_unit_cost'],
+                    'final_unit_cost_dop' => $row['final_unit_cost'],
+                ];
+            }
             $data['expenses'] = $purchase->expenses->map(fn (PurchaseExpense $e): array => [
                 'id' => $e->id,
                 'category' => ['id' => $e->category->id, 'name' => $e->category->name],

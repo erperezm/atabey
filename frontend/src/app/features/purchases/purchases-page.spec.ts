@@ -26,6 +26,7 @@ const purchase = (id: number, overrides: Partial<Purchase> = {}): Purchase => ({
   total: '3010.00',
   total_dop: '3010.00',
   expenses_total_dop: '0.00',
+  proration_method: 'quantity',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
   editable: true,

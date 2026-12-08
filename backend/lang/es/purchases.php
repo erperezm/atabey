@@ -10,4 +10,7 @@ return [
     'location_inactive' => 'Esa localización, o su almacén, está desactivada.',
     'line_not_of_purchase' => 'Esa línea no pertenece a esta compra.',
     'expense_not_of_purchase' => 'Ese gasto no pertenece a esta compra.',
+    'product_without_weight' => 'Ese producto no tiene peso, así que no sirve para repartir gastos por peso.',
+    'nothing_to_prorate_by_value' => 'Ninguna línea tiene costo, así que los gastos no se pueden repartir por valor.',
+    'percent_must_be_100' => 'Los porcentajes de las líneas deben sumar 100.',
 ];

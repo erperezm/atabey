@@ -6,6 +6,7 @@ use App\Audit\Audited;
 use App\Expenses\PaymentTerms;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
+use App\Projects\ProrationMethod;
 use App\Purchasing\PurchaseKind;
 use App\Purchasing\PurchaseStatus;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property PaymentTerms $payment_terms
  * @property Carbon|null $due_date
  * @property string|null $origin
+ * @property ProrationMethod $proration_method How the expenses are shared among the lines
  * @property string $currency
  * @property numeric-string $exchange_rate
  * @property bool $rate_overridden An admin set this rate by hand (ATB-5.2)
@@ -46,7 +48,7 @@ class Purchase extends Model
     /** @var list<string> */
     protected $fillable = [
         'purchase_date', 'supplier_id', 'supplier_invoice', 'kind', 'payment_terms', 'due_date',
-        'origin', 'currency', 'exchange_rate', 'rate_overridden',
+        'origin', 'proration_method', 'currency', 'exchange_rate', 'rate_overridden',
     ];
 
     protected function auditLogName(): string
@@ -62,6 +64,7 @@ class Purchase extends Model
         return [
             'status' => PurchaseStatus::class,
             'kind' => PurchaseKind::class,
+            'proration_method' => ProrationMethod::class,
             'payment_terms' => PaymentTerms::class,
             'purchase_date' => 'date',
             'rate_overridden' => 'boolean',

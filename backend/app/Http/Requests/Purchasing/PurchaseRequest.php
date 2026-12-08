@@ -6,11 +6,15 @@ use App\Expenses\PaymentTerms;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
+use App\Models\Project;
 use App\Models\Purchase;
 use App\Money\Currency;
+use App\Projects\ProrationMethod;
 use App\Purchasing\PurchaseKind;
 use App\Rules\ExistsInProject;
+use Brick\Math\BigDecimal;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -70,6 +74,8 @@ class PurchaseRequest extends FormRequest
             'kind' => ['required', Rule::enum(PurchaseKind::class)],
             'payment_terms' => ['required', Rule::enum(PaymentTerms::class)],
             'origin' => ['nullable', 'string', 'max:80'],
+            // How the expenses are shared among the lines; empty means the project's default (ATB-2.6).
+            'proration_method' => ['nullable', Rule::enum(ProrationMethod::class)],
             'currency' => ['required', Rule::enum(Currency::class)],
             // Only an admin may fix the rate of one document; everyone else gets the rate of the day (ATB-5.2).
             'exchange_rate' => [
@@ -86,6 +92,7 @@ class PurchaseRequest extends FormRequest
             'lines.*.batch_number' => ['nullable', 'string', 'max:60'],
             'lines.*.expiry_date' => ['nullable', 'date_format:Y-m-d'],
             'lines.*.location_id' => ['required', 'integer', new ExistsInProject('locations')],
+            'lines.*.proration_percent' => ['nullable', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
 
             // Costs that come with the purchase (ATB-5.3): freight, customs and the like.
             'expenses' => ['nullable', 'array', 'max:50'],
@@ -139,11 +146,66 @@ class PurchaseRequest extends FormRequest
                 }
             }
 
+            $this->checkProration($validator, $lines, $products);
+
             foreach (array_values($this->input('expenses') ?? []) as $i => $expense) {
                 if (! empty($expense['id']) && ! in_array((int) $expense['id'], $ownExpenses, true)) {
                     $validator->errors()->add("expenses.$i.id", __('purchases.expense_not_of_purchase'));
                 }
             }
         }];
+    }
+
+    /**
+     * The method chosen has to be able to share the expenses (ATB-5.4): weights need products with
+     * a weight, values need a cost, manual percentages must add up to 100.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     * @param  Collection<int, Product>  $products
+     */
+    private function checkProration(Validator $validator, array $lines, Collection $products): void
+    {
+        if (empty($this->input('expenses'))) {
+            return;
+        }
+        $method = ProrationMethod::tryFrom((string) $this->input('proration_method'))
+            ?? $this->project()?->proration_method ?? ProrationMethod::Quantity;
+
+        switch ($method) {
+            case ProrationMethod::Weight:
+                foreach ($lines as $i => $line) {
+                    if (! BigDecimal::of($products[$line['product_id']]->weight_per_unit ?? '0')->isPositive()) {
+                        $validator->errors()->add("lines.$i.product_id", __('purchases.product_without_weight'));
+                    }
+                }
+                break;
+            case ProrationMethod::Value:
+                $value = BigDecimal::zero();
+                foreach ($lines as $line) {
+                    $value = $value->plus(BigDecimal::of((string) $line['unit_cost'])->multipliedBy((string) $line['quantity']));
+                }
+                if (! $value->isPositive()) {
+                    $validator->errors()->add('proration_method', __('purchases.nothing_to_prorate_by_value'));
+                }
+                break;
+            case ProrationMethod::Manual:
+                $sum = BigDecimal::zero();
+                foreach ($lines as $line) {
+                    $sum = $sum->plus((string) ($line['proration_percent'] ?? '0'));
+                }
+                if (! $sum->isEqualTo(100)) {
+                    $validator->errors()->add('proration_method', __('purchases.percent_must_be_100'));
+                }
+                break;
+            case ProrationMethod::Quantity:
+                break;
+        }
+    }
+
+    private function project(): ?Project
+    {
+        $project = $this->route('project');
+
+        return $project instanceof Project ? $project : null;
     }
 }

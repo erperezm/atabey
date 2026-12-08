@@ -841,6 +841,18 @@
     "sameSupplier": "El suplidor de la compra",
     "addExpense": "Agregar gasto",
     "removeExpense": "Quitar gasto {{n}}",
-    "expensesTotal": "Gastos en pesos"
+    "expensesTotal": "Gastos en pesos",
+    "prorationMethod": "Repartir los gastos por",
+    "method": {
+      "default": "Predeterminado del proyecto",
+      "quantity": "Cantidad",
+      "value": "Valor",
+      "weight": "Peso",
+      "manual": "Porcentajes manuales"
+    },
+    "percent": "Porcentaje de los gastos",
+    "percentTotal": "Los porcentajes suman",
+    "costPerUnit": "Costo por unidad",
+    "expensePart": "gastos"
   }
 }

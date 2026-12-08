@@ -6,6 +6,8 @@ import { ApiClient } from '../../core/http/api-client';
 export type PurchaseStatus = 'draft' | 'confirmed' | 'voided';
 export type PurchaseKind = 'batch' | 'container';
 export type PaymentTerms = 'cash' | 'credit';
+/** How the expenses are shared among the lines (ATB-5.4). */
+export type ProrationMethod = 'quantity' | 'value' | 'weight' | 'manual';
 
 /** One line of a purchase as the API answers it (ATB-5.1). Amounts arrive as decimal strings. */
 export interface PurchaseLine {
@@ -22,6 +24,17 @@ export interface PurchaseLine {
   expiry_date: string | null;
   location: { id: number; name: string };
   warehouse: { id: number; name: string };
+  /** Typed share of the expenses, for the manual method. */
+  proration_percent: string | null;
+  /** Units in the base unit of the product (packages times their factor). */
+  base_quantity: string;
+  /** Percent of the expenses this line takes. */
+  share: string;
+  /** Its part of the expenses, in pesos. */
+  allocated_dop: string;
+  /** Cost of one base unit before and after the expenses, in pesos. */
+  original_unit_cost_dop: string;
+  final_unit_cost_dop: string;
 }
 
 /** A cost that comes with a purchase, such as freight (ATB-5.3). */
@@ -53,6 +66,7 @@ export interface Purchase {
   exchange_rate: string;
   /** An admin set the rate of this document by hand. */
   rate_overridden: boolean;
+  proration_method: ProrationMethod;
   line_count: number;
   total: string;
   total_dop: string;
@@ -76,6 +90,7 @@ export interface PurchaseLineInput {
   batch_number: string | null;
   expiry_date: string | null;
   location_id: number;
+  proration_percent?: number | null;
 }
 
 /** What the form sends for each expense; with an `id` the one already on the draft is kept. */
@@ -97,6 +112,8 @@ export interface PurchaseInput {
   payment_terms: PaymentTerms;
   origin: string | null;
   currency: 'DOP' | 'USD';
+  /** Empty means the default of the project. */
+  proration_method?: ProrationMethod | null;
   /** Only an admin may send it; empty means the rate of the day. */
   exchange_rate?: number | null;
   lines: PurchaseLineInput[];
