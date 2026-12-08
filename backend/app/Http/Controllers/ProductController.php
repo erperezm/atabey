@@ -6,6 +6,7 @@ use App\Http\Requests\Catalog\ProductListRequest;
 use App\Http\Requests\Catalog\ProductPhotoRequest;
 use App\Http\Requests\Catalog\ProductRequest;
 use App\Media\ImageStore;
+use App\Models\Barcode;
 use App\Models\Category;
 use App\Models\Packaging;
 use App\Models\Product;
@@ -36,7 +37,8 @@ class ProductController extends Controller
             ->when($search !== '', function ($q) use ($search): void {
                 // `%` and `_` typed by the user are plain characters, not wildcards.
                 $like = '%'.addcslashes($search, '\\%_').'%';
-                $q->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('name', 'like', $like));
+                $q->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('name', 'like', $like)
+                    ->orWhereHas('barcodes', fn ($b) => $b->where('code', 'like', $like)));
             })
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->input('status') === 'active', fn ($q) => $q->where('active', true))
@@ -64,7 +66,7 @@ class ProductController extends Controller
 
     public function show(Project $project, Product $product): JsonResponse
     {
-        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings', 'barcodes'])));
     }
 
     public function store(ProductRequest $request, Project $project): JsonResponse
@@ -72,7 +74,7 @@ class ProductController extends Controller
         // Refreshed so the answer shows the values as the database keeps them (decimals, defaults).
         $product = Product::query()->create($request->validated())->refresh();
 
-        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])), 201);
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings', 'barcodes'])), 201);
     }
 
     public function update(ProductRequest $request, Project $project, Product $product): JsonResponse
@@ -80,7 +82,7 @@ class ProductController extends Controller
         $product->update($request->validated());
         $product->refresh();
 
-        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings', 'barcodes'])));
     }
 
     /** The photo, scaled down to 400 px and served from the core with cache headers (ATB-3.5). */
@@ -108,7 +110,7 @@ class ProductController extends Controller
         $product->forceFill(['photo_path' => $path])->save();
         $this->images->delete($previous);
 
-        return response()->json($this->present($product->load(['category', 'unit', 'packagings'])));
+        return response()->json($this->present($product->load(['category', 'unit', 'packagings', 'barcodes'])));
     }
 
     public function destroyPhoto(Project $project, Product $product): Response
@@ -152,6 +154,10 @@ class ProductController extends Controller
         // Only when loaded: the list does not need them, the form does.
         if ($product->relationLoaded('packagings')) {
             $data['packagings'] = $product->packagings->map(fn (Packaging $p): array => PackagingController::present($p))->all();
+        }
+
+        if ($product->relationLoaded('barcodes')) {
+            $data['barcodes'] = $product->barcodes->map(fn (Barcode $b): array => BarcodeController::present($b))->all();
         }
 
         return $data;

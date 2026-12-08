@@ -22,6 +22,20 @@ export interface PackagingInput {
   sale_price: number | null;
 }
 
+/** A barcode of a product; no packaging means the base unit itself (ATB-3.7). */
+export interface Barcode {
+  id: number;
+  code: string;
+  packaging_id: number | null;
+}
+
+/** What a scanned code identifies. */
+export interface BarcodeMatch {
+  product: { id: number; code: string; name: string; unit: Pick<Unit, 'id' | 'name' | 'symbol'> };
+  /** Null when the code is the barcode of one base unit. */
+  packaging: Packaging | null;
+}
+
 /** A product as the API answers it (ATB-3.3). Decimals arrive as strings to keep their digits. */
 export interface Product {
   id: number;
@@ -40,6 +54,8 @@ export interface Product {
   photo: string | null;
   /** Only in the answers for one product, smallest packaging first; the list leaves it out. */
   packagings?: Packaging[];
+  /** Only in the answers for one product. */
+  barcodes?: Barcode[];
 }
 
 /** What the list can be searched, filtered and sorted by (ATB-3.4). */
@@ -127,6 +143,27 @@ export class ProductsApi {
 
   removePackaging(projectId: number, productId: number, id: number): Observable<void> {
     return this.api.delete<void>(`projects/${projectId}/products/${productId}/packagings/${id}`);
+  }
+
+  addBarcode(
+    projectId: number,
+    productId: number,
+    code: string,
+    packagingId: number | null,
+  ): Observable<Barcode> {
+    return this.api.post<Barcode>(`projects/${projectId}/products/${productId}/barcodes`, {
+      code,
+      packaging_id: packagingId,
+    });
+  }
+
+  removeBarcode(projectId: number, productId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/products/${productId}/barcodes/${id}`);
+  }
+
+  /** What a scanner reading identifies, or a 404 when nothing has that code. */
+  lookupBarcode(projectId: number, code: string): Observable<BarcodeMatch> {
+    return this.api.get<BarcodeMatch>(`projects/${projectId}/barcode-lookup`, { code });
   }
 
   uploadPhoto(projectId: number, id: number, file: File): Observable<Product> {

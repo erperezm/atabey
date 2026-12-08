@@ -436,5 +436,18 @@
     "removeOf": "Remove {{ name }}",
     "actions": "Actions",
     "error": "The packaging could not be saved."
+  },
+  "barcodes": {
+    "title": "Barcodes",
+    "hint": "Type or scan the barcodes of this product. Each one says whether it is the single unit or a packaging, and it is unique in the project.",
+    "empty": "No barcodes yet.",
+    "code": "Barcode",
+    "identifies": "Identifies",
+    "add": "Add barcode",
+    "save": "Add barcode",
+    "remove": "Remove",
+    "removeOf": "Remove {{ code }}",
+    "actions": "Actions",
+    "error": "The barcode could not be saved."
   }
 }

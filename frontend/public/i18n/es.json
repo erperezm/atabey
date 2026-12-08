@@ -436,5 +436,18 @@
     "removeOf": "Quitar {{ name }}",
     "actions": "Acciones",
     "error": "No se pudo guardar el empaque."
+  },
+  "barcodes": {
+    "title": "Códigos de barras",
+    "hint": "Escribe o escanea los códigos de barras de este producto. Cada uno indica si es la unidad suelta o un empaque, y es único en el proyecto.",
+    "empty": "Todavía no hay códigos de barras.",
+    "code": "Código de barras",
+    "identifies": "Identifica",
+    "add": "Agregar código de barras",
+    "save": "Agregar código",
+    "remove": "Quitar",
+    "removeOf": "Quitar {{ code }}",
+    "actions": "Acciones",
+    "error": "No se pudo guardar el código de barras."
   }
 }

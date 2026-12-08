@@ -102,6 +102,17 @@ describe('PackagingsPanel', () => {
     expect(root().textContent).toContain('12.000 btl');
   });
 
+  it('tells its parent when the packagings change', () => {
+    open(true);
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
+
+    button('Remove')?.click();
+    http.expectOne({ method: 'DELETE', url: 'api/projects/4/products/9/packagings/1' }).flush(null);
+
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
   it('removes a packaging', () => {
     open(true);
 
