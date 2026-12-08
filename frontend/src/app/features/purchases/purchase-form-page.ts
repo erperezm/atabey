@@ -22,6 +22,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { Observable, forkJoin, of, switchMap } from 'rxjs';
 
 import { Notifier } from '../../core/notifications/notifier';
+import { ExchangeRateStatus } from '../../core/projects/exchange-rate-status';
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Product, ProductsApi } from '../catalog/products-api';
 import { Supplier, SuppliersApi } from '../parties/suppliers-api';
 import { Location, LocationsApi } from '../warehouse/locations-api';
@@ -76,6 +78,8 @@ export class PurchaseFormPage implements OnInit {
   private readonly locationsApi = inject(LocationsApi);
   private readonly warehousesApi = inject(WarehousesApi);
   private readonly notifier = inject(Notifier);
+  private readonly dayRate = inject(ExchangeRateStatus);
+  private readonly permissions = inject(ProjectPermissions);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -110,6 +114,8 @@ export class PurchaseFormPage implements OnInit {
     payment_terms: ['cash' as PaymentTerms],
     origin: ['', Validators.maxLength(80)],
     currency: ['DOP' as 'DOP' | 'USD'],
+    /** Only an admin sees it: the rate of this document when it is not the rate of the day. */
+    exchange_rate: [null as number | null, Validators.min(0.000001)],
     lines: this.lines,
   });
 
@@ -199,6 +205,30 @@ export class PurchaseFormPage implements OnInit {
     return Math.round((quantity ?? 0) * (unit_cost ?? 0) * 100) / 100;
   }
 
+  /** Whether the person may fix the rate of this document by hand. */
+  protected canSetRate(): boolean {
+    return this.permissions.can('exchange_rate.set');
+  }
+
+  /** The rate used to show pesos: the one typed, the one the draft has, or the rate of the day. */
+  protected rate(): number | null {
+    const typed = this.form.controls.exchange_rate.value;
+    if (typed) return typed;
+    const saved = this.purchase();
+    if (saved && saved.currency === this.form.controls.currency.value) {
+      return Number(saved.exchange_rate);
+    }
+    const today = this.dayRate.rate();
+    return today === null ? null : Number(today);
+  }
+
+  /** An amount of the document in pesos, or null when it is in pesos already or no rate is known. */
+  protected inPesos(amount: number): number | null {
+    const rate = this.rate();
+    if (this.form.controls.currency.value === 'DOP' || rate === null) return null;
+    return Math.round(amount * rate * 100) / 100;
+  }
+
   protected total(): number {
     return this.lines.controls.reduce((sum, line) => sum + this.lineTotal(line), 0);
   }
@@ -220,6 +250,9 @@ export class PurchaseFormPage implements OnInit {
       payment_terms: value.payment_terms,
       origin: value.origin.trim() || null,
       currency: value.currency,
+      ...(this.canSetRate() && value.currency === 'USD'
+        ? { exchange_rate: value.exchange_rate }
+        : {}),
       lines: value.lines.map((line) => ({
         ...(line.id === null ? {} : { id: line.id }),
         product_id: line.product_id as number,
@@ -292,6 +325,7 @@ export class PurchaseFormPage implements OnInit {
       payment_terms: purchase.payment_terms,
       origin: purchase.origin ?? '',
       currency: purchase.currency,
+      exchange_rate: purchase.rate_overridden ? Number(purchase.exchange_rate) : null,
     });
     for (const line of purchase.lines ?? []) this.lines.push(this.newLine(line));
     if (!purchase.editable) this.form.disable();

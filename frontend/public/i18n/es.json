@@ -828,6 +828,8 @@
     "removeLine": "Quitar la línea {{ n }}",
     "save": "Guardar borrador",
     "saved": "La compra se guardó.",
-    "backToList": "Volver a la lista"
+    "backToList": "Volver a la lista",
+    "rate": "Tasa de esta compra",
+    "rateHint": "Déjala vacía para usar la tasa del día. Solo un administrador puede fijarla."
   }
 }

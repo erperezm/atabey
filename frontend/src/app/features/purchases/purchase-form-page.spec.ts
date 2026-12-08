@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { MessageService } from 'primeng/api';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { Product } from '../catalog/products-api';
 import { PurchaseFormPage } from './purchase-form-page';
 import { Purchase } from './purchases-api';
@@ -65,6 +66,7 @@ const existing: Purchase = {
   origin: 'Miami',
   currency: 'USD',
   exchange_rate: '58.500000',
+  rate_overridden: false,
   line_count: 1,
   total: '3010.00',
   total_dop: '176085.00',
@@ -79,6 +81,7 @@ const existing: Purchase = {
       quantity: '20.000',
       unit_cost: '150.5000',
       line_total: '3010.00',
+      line_total_dop: '176085.00',
       batch_number: 'L-1',
       expiry_date: '2027-12-01',
       location: { id: 21, name: 'Aisle 1' },
@@ -105,7 +108,7 @@ describe('PurchaseFormPage', () => {
     (root().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
   const list = (r: { url: string }, url: string) => r.url === url;
 
-  function open(purchase?: Purchase) {
+  function open(purchase?: Purchase, allowed: string[] = []) {
     TestBed.configureTestingModule({
       imports: [PurchaseFormPage, translocoTesting],
       providers: [
@@ -113,6 +116,7 @@ describe('PurchaseFormPage', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         MessageService,
+        { provide: ProjectPermissions, useValue: { can: (p: string) => allowed.includes(p) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -263,6 +267,35 @@ describe('PurchaseFormPage', () => {
     fixture.detectChanges();
 
     expect(root().querySelector('.line')?.textContent).toContain('This product tracks expiry.');
+  });
+
+  it('lets an admin fix the rate of a dollar purchase and shows the pesos', () => {
+    open({ ...existing, rate_overridden: true, exchange_rate: '60.250000' }, ['exchange_rate.set']);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect((field('rate') as HTMLInputElement).value).toBe('60.25');
+    expect(root().textContent).toContain('RD$ 181352.50'); // 3010 x 60.25
+    type('rate', '61');
+    submit();
+
+    const request = http.expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9' });
+    expect(request.request.body.exchange_rate).toBe(61);
+    request.flush(existing);
+    expect(navigate).toHaveBeenCalled();
+  });
+
+  it('does not offer the rate to someone who cannot set it, nor send it', () => {
+    open(existing);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(root().querySelector('#rate')).toBeNull();
+    expect(root().textContent).toContain('RD$ 176085.00'); // at the stored rate of 58.5
+    submit();
+
+    const request = http.expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9' });
+    expect('exchange_rate' in request.request.body).toBe(false);
+    request.flush(existing);
+    expect(navigate).toHaveBeenCalled();
   });
 
   it('shows a purchase that cannot be changed read-only', () => {

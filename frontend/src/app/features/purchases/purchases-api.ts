@@ -16,6 +16,8 @@ export interface PurchaseLine {
   quantity: string;
   unit_cost: string;
   line_total: string;
+  /** The line in pesos, at the rate of the document. */
+  line_total_dop: string;
   batch_number: string | null;
   expiry_date: string | null;
   location: { id: number; name: string };
@@ -37,6 +39,8 @@ export interface Purchase {
   origin: string | null;
   currency: 'DOP' | 'USD';
   exchange_rate: string;
+  /** An admin set the rate of this document by hand. */
+  rate_overridden: boolean;
   line_count: number;
   total: string;
   total_dop: string;
@@ -68,6 +72,8 @@ export interface PurchaseInput {
   payment_terms: PaymentTerms;
   origin: string | null;
   currency: 'DOP' | 'USD';
+  /** Only an admin may send it; empty means the rate of the day. */
+  exchange_rate?: number | null;
   lines: PurchaseLineInput[];
 }
 

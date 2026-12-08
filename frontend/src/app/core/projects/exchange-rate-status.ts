@@ -25,6 +25,9 @@ export class ExchangeRateStatus {
   private readonly today = signal<TodayRate | null>(null);
   private readonly refreshed = new Subject<void>();
 
+  /** Today's rate when the server gave one, to show what a dollar amount is worth in pesos. */
+  readonly rate = computed(() => this.today()?.rate ?? null);
+
   /** True only when the server said today's rate is missing. */
   readonly missing = computed(() => this.today()?.missing === true);
 

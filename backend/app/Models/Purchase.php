@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $origin
  * @property string $currency
  * @property numeric-string $exchange_rate
+ * @property bool $rate_overridden An admin set this rate by hand (ATB-5.2)
  * @property int|null $created_by
  * @property Carbon|null $confirmed_at
  * @property-read Supplier $supplier
@@ -44,7 +45,7 @@ class Purchase extends Model
     /** @var list<string> */
     protected $fillable = [
         'purchase_date', 'supplier_id', 'supplier_invoice', 'kind', 'payment_terms', 'due_date',
-        'origin', 'currency', 'exchange_rate',
+        'origin', 'currency', 'exchange_rate', 'rate_overridden',
     ];
 
     protected function auditLogName(): string
@@ -62,6 +63,7 @@ class Purchase extends Model
             'kind' => PurchaseKind::class,
             'payment_terms' => PaymentTerms::class,
             'purchase_date' => 'date',
+            'rate_overridden' => 'boolean',
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
             'number' => 'integer',
