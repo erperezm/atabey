@@ -53,6 +53,11 @@ const locations = [
   { id: 21, warehouse_id: 2, name: 'Aisle 1', description: null, is_default: false, active: true },
 ];
 
+const categories = [
+  { id: 1, name: 'Freight' },
+  { id: 2, name: 'Customs' },
+];
+
 const existing: Purchase = {
   id: 9,
   number: null,
@@ -70,6 +75,7 @@ const existing: Purchase = {
   line_count: 1,
   total: '3010.00',
   total_dop: '176085.00',
+  expenses_total_dop: '12500.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
   editable: true,
@@ -86,6 +92,18 @@ const existing: Purchase = {
       expiry_date: '2027-12-01',
       location: { id: 21, name: 'Aisle 1' },
       warehouse: { id: 2, name: 'Annex' },
+    },
+  ],
+  expenses: [
+    {
+      id: 41,
+      category: { id: 1, name: 'Freight' },
+      description: 'Sea freight',
+      supplier: null,
+      currency: 'DOP',
+      exchange_rate: '1.000000',
+      amount: '12500.00',
+      amount_dop: '12500.00',
     },
   ],
 };
@@ -134,6 +152,7 @@ describe('PurchaseFormPage', () => {
     http.expectOne((r) => list(r, 'api/projects/4/products')).flush(products);
     http.expectOne('api/projects/4/locations').flush(locations);
     http.expectOne('api/projects/4/warehouses').flush(warehouses);
+    http.expectOne('api/projects/4/expense-categories').flush(categories);
     if (purchase) {
       http.expectOne('api/projects/4/purchases/9').flush(purchase);
       http.expectOne('api/projects/4/products/5').flush(fungicide);
@@ -222,9 +241,44 @@ describe('PurchaseFormPage', () => {
           location_id: 20,
         },
       ],
+      expenses: [],
     });
     request.flush({ ...existing, id: 10 });
     expect(navigate).toHaveBeenCalledWith(['/projects', 4, 'purchases']);
+  });
+
+  it('adds an expense in its own currency and sends it with the purchase', () => {
+    open();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    type('date', '2026-12-05');
+    choose('supplier', 'Agro Import');
+    choose('product-0', 'SOA-001');
+    http.expectOne('api/projects/4/products/6').flush(soap);
+    type('quantity-0', '2');
+    type('cost-0', '10');
+    const add = [...root().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Add expense'),
+    );
+    add!.click();
+    fixture.detectChanges();
+    choose('etype-0', 'Freight');
+    type('edescription-0', ' Sea freight ');
+    type('eamount-0', '12500');
+    choose('ecurrency-0', 'RD$');
+    submit();
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/purchases' });
+    expect(request.request.body.expenses).toEqual([
+      {
+        expense_category_id: 1,
+        description: 'Sea freight',
+        supplier_id: null,
+        currency: 'DOP',
+        amount: 12500,
+      },
+    ]);
+    request.flush(existing);
+    expect(navigate).toHaveBeenCalled();
   });
 
   it('does not send a form that is incomplete', () => {
@@ -241,6 +295,7 @@ describe('PurchaseFormPage', () => {
     expect(root().textContent).toContain('Rate 58.500000, RD$ 176085.00');
     expect((field('invoice') as HTMLInputElement).value).toBe('A-1001');
     expect((field('quantity-0') as HTMLInputElement).value).toBe('20');
+    expect((field('edescription-0') as HTMLInputElement).value).toBe('Sea freight');
     type('batch-0', 'L-2');
     submit();
 
@@ -250,6 +305,7 @@ describe('PurchaseFormPage', () => {
       batch_number: 'L-2',
       location_id: 21,
     });
+    expect(request.request.body.expenses[0]).toMatchObject({ id: 41, amount: 12500 });
     request.flush(existing);
     expect(navigate).toHaveBeenCalled();
   });

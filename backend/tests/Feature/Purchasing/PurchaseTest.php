@@ -4,11 +4,13 @@ namespace Tests\Feature\Purchasing;
 
 use App\Audit\Activity;
 use App\Models\Category;
+use App\Models\ExpenseCategory;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Purchase;
+use App\Models\PurchaseExpense;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
@@ -406,6 +408,91 @@ class PurchaseTest extends TestCase
         $this->getJson($this->url("/{$foreign->id}"))->assertNotFound();
         $this->putJson($this->url("/{$foreign->id}"), $this->data())->assertNotFound();
         $this->deleteJson($this->url("/{$foreign->id}"))->assertNotFound();
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function cost(array $overrides = []): array
+    {
+        $category = app(CurrentProject::class)->runAs($this->project, fn () => ExpenseCategory::query()->firstOrCreate(['name' => 'Freight']));
+
+        return array_merge([
+            'expense_category_id' => $category->id, 'description' => 'Sea freight', 'currency' => 'DOP', 'amount' => '12500.00',
+        ], $overrides);
+    }
+
+    public function test_a_purchase_carries_expenses_in_their_own_currency(): void
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Operator);
+
+        $response = $this->postJson($this->url(), $this->data(['currency' => 'USD', 'expenses' => [
+            $this->cost(['description' => '  Sea freight ']),
+            $this->cost(['description' => 'Customs', 'currency' => 'USD', 'amount' => '100', 'supplier_id' => $this->supplier->id]),
+        ]]))->assertCreated();
+
+        $response->assertJsonCount(2, 'expenses')
+            ->assertJsonPath('expenses.0.description', 'Sea freight')->assertJsonPath('expenses.0.category.name', 'Freight')
+            ->assertJsonPath('expenses.0.exchange_rate', '1.000000')->assertJsonPath('expenses.0.amount_dop', '12500.00')
+            ->assertJsonPath('expenses.1.exchange_rate', '58.500000')->assertJsonPath('expenses.1.amount_dop', '5850.00')
+            ->assertJsonPath('expenses.1.supplier.name', 'Agro Import SRL')
+            ->assertJsonPath('expenses_total_dop', '18350.00');
+    }
+
+    public function test_expenses_are_replaced_on_edit_and_keep_their_rate(): void
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['expenses' => [$this->cost(['currency' => 'USD', 'amount' => '100']), $this->cost(['description' => 'Port'])]]);
+        $first = PurchaseExpense::query()->orderBy('id')->first();
+
+        // The day's rate moves, but the expense that stays keeps the one it was given.
+        $this->setRate('60.000000');
+        $this->putJson($this->url("/{$id}"), $this->data(['expenses' => [$this->cost(['id' => $first->id, 'currency' => 'USD', 'amount' => '200'])]]))
+            ->assertOk()->assertJsonCount(1, 'expenses')
+            ->assertJsonPath('expenses.0.id', $first->id)->assertJsonPath('expenses.0.exchange_rate', '58.500000')
+            ->assertJsonPath('expenses.0.amount_dop', '11700.00');
+        $this->assertSame(1, PurchaseExpense::query()->count());
+
+        // Sending none removes them all.
+        $this->putJson($this->url("/{$id}"), $this->data())->assertOk()->assertJsonCount(0, 'expenses')->assertJsonPath('expenses_total_dop', '0.00');
+        $this->assertSame(0, PurchaseExpense::query()->count());
+    }
+
+    public function test_a_dollar_expense_is_blocked_without_the_rate_of_the_day(): void
+    {
+        $this->as(ProjectRole::Operator);
+
+        $this->postJson($this->url(), $this->data(['expenses' => [$this->cost(['currency' => 'USD'])]]))->assertUnprocessable();
+        $this->assertSame(0, Purchase::query()->count());
+    }
+
+    public function test_expenses_are_checked(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $other = Project::factory()->create();
+        $foreign = app(CurrentProject::class)->runAs($other, fn () => ExpenseCategory::query()->create(['name' => 'Freight']));
+        $own = $this->draft(['expenses' => [$this->cost()]]);
+        $otherPurchase = $this->draft(['expenses' => [$this->cost()]]);
+        $foreignExpense = PurchaseExpense::query()->where('purchase_id', $otherPurchase)->value('id');
+
+        $this->postJson($this->url(), $this->data(['expenses' => [$this->cost(['description' => '', 'amount' => '0'])]]))
+            ->assertUnprocessable()->assertJsonValidationErrors(['expenses.0.description', 'expenses.0.amount']);
+        $this->postJson($this->url(), $this->data(['expenses' => [$this->cost(['expense_category_id' => $foreign->id])]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('expenses.0.expense_category_id');
+        $this->putJson($this->url("/{$own}"), $this->data(['expenses' => [$this->cost(['id' => $foreignExpense])]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('expenses.0.id');
+    }
+
+    public function test_deleting_a_draft_removes_its_expenses_and_used_types_are_kept(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $id = $this->draft(['expenses' => [$this->cost(['supplier_id' => $this->supplier->id])]]);
+        $category = ExpenseCategory::query()->withoutGlobalScopes()->where('project_id', $this->project->id)->where('name', 'Freight')->firstOrFail();
+        $base = "/api/projects/{$this->project->id}";
+        $this->deleteJson("{$base}/expense-categories/{$category->id}")->assertStatus(409);
+        $this->deleteJson($this->url("/{$id}"))->assertNoContent();
+        $this->assertSame(0, PurchaseExpense::query()->count());
+        $this->deleteJson("{$base}/expense-categories/{$category->id}")->assertNoContent();
     }
 
     public function test_every_endpoint_is_closed_to_outsiders(): void

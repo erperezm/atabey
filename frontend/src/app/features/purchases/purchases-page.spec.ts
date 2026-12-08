@@ -25,6 +25,7 @@ const purchase = (id: number, overrides: Partial<Purchase> = {}): Purchase => ({
   line_count: 2,
   total: '3010.00',
   total_dop: '3010.00',
+  expenses_total_dop: '0.00',
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
   editable: true,

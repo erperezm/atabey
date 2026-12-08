@@ -277,6 +277,111 @@
       </p>
     </fieldset>
 
+    <fieldset formArrayName="expenses">
+      <legend>{{ 'purchases.expenses' | transloco }}</legend>
+      <p class="hint">{{ 'purchases.expensesHint' | transloco }}</p>
+
+      @for (expense of expenses.controls; track expense; let i = $index) {
+        <div
+          class="line"
+          [formGroupName]="i"
+          role="group"
+          [attr.aria-label]="'purchases.expenseN' | transloco: { n: i + 1 }"
+        >
+          <h2>{{ 'purchases.expenseN' | transloco: { n: i + 1 } }}</h2>
+
+          <div class="field">
+            <label [for]="'etype-' + i">{{ 'purchases.expenseType' | transloco }}</label>
+            <select [id]="'etype-' + i" formControlName="expense_category_id">
+              <option [ngValue]="null">{{ 'purchases.choose' | transloco }}</option>
+              @for (category of categories(); track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+            @if (errors()['expenses.' + i + '.expense_category_id']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'edescription-' + i">{{
+              'purchases.expenseDescription' | transloco
+            }}</label>
+            <input
+              pInputText
+              [id]="'edescription-' + i"
+              formControlName="description"
+              maxlength="255"
+              autocomplete="off"
+            />
+            @if (errors()['expenses.' + i + '.description']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'eamount-' + i">{{ 'purchases.expenseAmount' | transloco }}</label>
+            <input
+              pInputText
+              [id]="'eamount-' + i"
+              type="number"
+              step="0.01"
+              min="0.01"
+              inputmode="decimal"
+              formControlName="amount"
+            />
+            @if (errors()['expenses.' + i + '.amount']; as message) {
+              <span class="error" role="alert">{{ message }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label [for]="'ecurrency-' + i">{{ 'purchases.currency' | transloco }}</label>
+            <select [id]="'ecurrency-' + i" formControlName="currency">
+              <option value="DOP">RD$</option>
+              <option value="USD">US$</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label [for]="'esupplier-' + i">{{ 'purchases.expenseSupplier' | transloco }}</label>
+            <select [id]="'esupplier-' + i" formControlName="supplier_id">
+              <option [ngValue]="null">{{ 'purchases.sameSupplier' | transloco }}</option>
+              @for (supplier of suppliers(); track supplier.id) {
+                <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+              }
+            </select>
+          </div>
+
+          @if (!readOnly()) {
+            <button
+              type="button"
+              [attr.aria-label]="'purchases.removeExpense' | transloco: { n: i + 1 }"
+              (click)="removeExpense(i)"
+            >
+              {{ 'purchases.remove' | transloco }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (!readOnly()) {
+        <p>
+          <button type="button" (click)="addExpense()">
+            {{ 'purchases.addExpense' | transloco }}
+          </button>
+        </p>
+      }
+      @if (expenses.length > 0) {
+        <p class="total">
+          <strong
+            >{{ 'purchases.expensesTotal' | transloco }}: RD$
+            {{ expensesTotal().toFixed(2) }}</strong
+          >
+        </p>
+      }
+    </fieldset>
+
     @if (errors()['_']; as message) {
       <p class="error" role="alert">{{ message }}</p>
     }

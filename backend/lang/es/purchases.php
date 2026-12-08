@@ -9,4 +9,5 @@ return [
     'expiry_required' => 'Este producto controla vencimiento, así que la línea necesita fecha de vencimiento.',
     'location_inactive' => 'Esa localización, o su almacén, está desactivada.',
     'line_not_of_purchase' => 'Esa línea no pertenece a esta compra.',
+    'expense_not_of_purchase' => 'Ese gasto no pertenece a esta compra.',
 ];

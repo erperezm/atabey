@@ -28,6 +28,15 @@ class PurchaseRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (is_array($this->input('expenses'))) {
+            $this->merge(['expenses' => array_map(function ($expense) {
+                if (is_array($expense) && is_string($expense['description'] ?? null)) {
+                    $expense['description'] = trim($expense['description']);
+                }
+
+                return $expense;
+            }, $this->input('expenses'))]);
+        }
         foreach (['supplier_invoice', 'origin'] as $field) {
             if (is_string($this->input($field))) {
                 $value = trim($this->input($field));
@@ -77,6 +86,15 @@ class PurchaseRequest extends FormRequest
             'lines.*.batch_number' => ['nullable', 'string', 'max:60'],
             'lines.*.expiry_date' => ['nullable', 'date_format:Y-m-d'],
             'lines.*.location_id' => ['required', 'integer', new ExistsInProject('locations')],
+
+            // Costs that come with the purchase (ATB-5.3): freight, customs and the like.
+            'expenses' => ['nullable', 'array', 'max:50'],
+            'expenses.*.id' => ['nullable', 'integer'],
+            'expenses.*.expense_category_id' => ['required', 'integer', new ExistsInProject('expense_categories')],
+            'expenses.*.description' => ['required', 'string', 'max:255'],
+            'expenses.*.supplier_id' => ['nullable', 'integer', new ExistsInProject('suppliers')],
+            'expenses.*.currency' => ['required', Rule::enum(Currency::class)],
+            'expenses.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99', 'decimal:0,2'],
         ];
     }
 
@@ -98,6 +116,7 @@ class PurchaseRequest extends FormRequest
             $locations = Location::query()->with('warehouse')->whereIn('id', array_column($lines, 'location_id'))->get()->keyBy('id');
             $purchase = $this->route('purchase');
             $ownLines = $purchase instanceof Purchase ? $purchase->lines()->pluck('id')->all() : [];
+            $ownExpenses = $purchase instanceof Purchase ? $purchase->expenses()->pluck('id')->all() : [];
 
             foreach ($lines as $i => $line) {
                 $product = $products[$line['product_id']];
@@ -117,6 +136,12 @@ class PurchaseRequest extends FormRequest
                 }
                 if (! empty($line['id']) && ! in_array((int) $line['id'], $ownLines, true)) {
                     $validator->errors()->add("lines.$i.id", __('purchases.line_not_of_purchase'));
+                }
+            }
+
+            foreach (array_values($this->input('expenses') ?? []) as $i => $expense) {
+                if (! empty($expense['id']) && ! in_array((int) $expense['id'], $ownExpenses, true)) {
+                    $validator->errors()->add("expenses.$i.id", __('purchases.expense_not_of_purchase'));
                 }
             }
         }];

@@ -830,6 +830,17 @@
     "saved": "The purchase was saved.",
     "backToList": "Back to the list",
     "rate": "Rate for this purchase",
-    "rateHint": "Leave it empty to use the rate of the day. Only an admin can set it."
+    "rateHint": "Leave it empty to use the rate of the day. Only an admin can set it.",
+    "expenses": "Expenses of this purchase",
+    "expensesHint": "Freight, customs and other costs that come with it. Each can be in its own currency.",
+    "expenseN": "Expense {{n}}",
+    "expenseType": "Type",
+    "expenseDescription": "Description",
+    "expenseAmount": "Amount",
+    "expenseSupplier": "Charged by",
+    "sameSupplier": "The purchase's supplier",
+    "addExpense": "Add expense",
+    "removeExpense": "Remove expense {{n}}",
+    "expensesTotal": "Expenses in pesos"
   }
 }

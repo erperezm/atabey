@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Expenses\ExpenseAmounts;
 use App\Expenses\PaymentTerms;
 use App\Http\Requests\Purchasing\PurchaseListRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
 use App\Models\Project;
 use App\Models\Purchase;
+use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
 use App\Models\Supplier;
 use App\Models\User;
@@ -32,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PurchaseController extends Controller
 {
-    public function __construct(private readonly DailyRates $rates) {}
+    public function __construct(private readonly DailyRates $rates, private readonly ExpenseAmounts $amounts) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
     public function index(PurchaseListRequest $request, Project $project): JsonResponse
@@ -40,7 +42,7 @@ class PurchaseController extends Controller
         $search = $request->string('q')->trim()->toString();
 
         $query = Purchase::query()
-            ->with(['supplier', 'creator', 'lines'])
+            ->with(['supplier', 'creator', 'lines', 'expenses'])
             ->when($search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($inner) => $inner->where('supplier_invoice', 'like', $like)
@@ -80,6 +82,7 @@ class PurchaseController extends Controller
             $purchase->created_by = $request->user()?->id;
             $purchase->save();
             $this->saveLines($purchase, $request->validated('lines'));
+            $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
 
             return $purchase;
         });
@@ -94,6 +97,7 @@ class PurchaseController extends Controller
         DB::transaction(function () use ($request, $purchase): void {
             $purchase->update($this->header($request, $purchase));
             $this->saveLines($purchase, $request->validated('lines'));
+            $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
@@ -106,6 +110,7 @@ class PurchaseController extends Controller
 
         DB::transaction(function () use ($purchase): void {
             $purchase->lines()->each(fn (PurchaseLine $line) => $line->delete());
+            $purchase->expenses()->each(fn (PurchaseExpense $expense) => $expense->delete());
             $purchase->delete();
         });
 
@@ -203,9 +208,62 @@ class PurchaseController extends Controller
         $existing->except($kept)->each(fn (PurchaseLine $line) => $line->delete());
     }
 
+    /**
+     * Makes the purchase's expenses the ones sent, like the lines. Each takes today's rate when it
+     * is in dollars, and keeps its own rate on later edits while its currency does not change.
+     *
+     * @param  list<array<string, mixed>>  $expenses
+     */
+    private function saveExpenses(Purchase $purchase, array $expenses): void
+    {
+        $existing = $purchase->expenses()->get()->keyBy('id');
+        $kept = [];
+
+        ksort($expenses);
+        foreach (array_values($expenses) as $position => $data) {
+            $currency = Currency::from($data['currency']);
+            $expense = ! empty($data['id']) ? $existing->get($data['id']) : null;
+            $amounts = $this->amounts->for($currency, (string) $data['amount']);
+            if ($expense !== null && $expense->currency === $currency->value && $currency !== Currency::DOP) {
+                // Same dollars, same rate as before: editing a draft does not move its cost.
+                $amounts = $this->amountsAt($expense->exchange_rate, $currency, (string) $data['amount']);
+            }
+            $values = [
+                'position' => $position + 1,
+                'expense_category_id' => $data['expense_category_id'],
+                'description' => $data['description'],
+                'supplier_id' => $data['supplier_id'] ?? null,
+                'currency' => $currency->value,
+                'amount' => $data['amount'],
+            ] + $amounts;
+            if ($expense === null) {
+                $expense = new PurchaseExpense($values);
+                $expense->purchase_id = $purchase->id;
+                $expense->save();
+            } else {
+                $expense->update($values);
+            }
+            $kept[] = $expense->id;
+        }
+
+        $existing->except($kept)->each(fn (PurchaseExpense $expense) => $expense->delete());
+    }
+
+    /**
+     * An amount in pesos at a rate already stored.
+     *
+     * @return array{exchange_rate: string, amount_dop: string}
+     */
+    private function amountsAt(string $rate, Currency $currency, string $amount): array
+    {
+        $pesos = Money::of($amount, $currency)->times($rate)->rounded(Scale::TOTAL);
+
+        return ['exchange_rate' => $rate, 'amount_dop' => $pesos->amount(Scale::TOTAL)];
+    }
+
     private function fresh(Purchase $purchase): Purchase
     {
-        return $purchase->refresh()->load(['supplier', 'creator', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse']);
+        return $purchase->refresh()->load(['supplier', 'creator', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse', 'expenses.category', 'expenses.supplier']);
     }
 
     /**
@@ -234,6 +292,7 @@ class PurchaseController extends Controller
             'exchange_rate' => $purchase->exchange_rate,
             'rate_overridden' => $purchase->rate_overridden,
             'line_count' => $purchase->lines->count(),
+            'expenses_total_dop' => $this->expensesTotal($purchase),
             'total' => $total->amount(Scale::TOTAL),
             'total_dop' => $this->inPesos($total, $purchase)->amount(Scale::TOTAL),
             'created_by' => $purchase->creator === null ? null : ['id' => $purchase->creator->id, 'name' => $purchase->creator->name],
@@ -258,7 +317,31 @@ class PurchaseController extends Controller
             ])->values()->all();
         }
 
+        if ($withLines) {
+            $data['expenses'] = $purchase->expenses->map(fn (PurchaseExpense $e): array => [
+                'id' => $e->id,
+                'category' => ['id' => $e->category->id, 'name' => $e->category->name],
+                'description' => $e->description,
+                'supplier' => $e->supplier === null ? null : ['id' => $e->supplier->id, 'name' => $e->supplier->name],
+                'currency' => $e->currency,
+                'exchange_rate' => $e->exchange_rate,
+                'amount' => $e->amount,
+                'amount_dop' => $e->amount_dop,
+            ])->values()->all();
+        }
+
         return $data;
+    }
+
+    /** What the purchase's expenses add up to, in pesos. */
+    private function expensesTotal(Purchase $purchase): string
+    {
+        $total = Money::zero(Currency::DOP);
+        foreach ($purchase->expenses as $expense) {
+            $total = $total->plus(Money::of($expense->amount_dop, Currency::DOP));
+        }
+
+        return $total->amount(Scale::TOTAL);
     }
 
     /** An amount of the purchase in pesos, at the rate the document stores. */
