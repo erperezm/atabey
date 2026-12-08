@@ -4,6 +4,7 @@ namespace App\Audit;
 
 use App\Models\Barcode;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\DailyRate;
 use App\Models\Packaging;
 use App\Models\Product;
@@ -31,5 +32,6 @@ final class AuditedModels
         'packaging' => Packaging::class,
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
+        'customer' => Customer::class,
     ];
 }

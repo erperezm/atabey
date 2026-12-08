@@ -99,6 +99,24 @@ export const routes: Routes = [
       import('./features/parties/supplier-form-page').then((m) => m.SupplierFormPage),
   },
   {
+    // Customers (ATB-4.2). `new` is listed before the id so it is not taken for one.
+    path: 'projects/:id/customers',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/parties/customers-page').then((m) => m.CustomersPage),
+  },
+  {
+    path: 'projects/:id/customers/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
+  },
+  {
+    path: 'projects/:id/customers/:customerId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

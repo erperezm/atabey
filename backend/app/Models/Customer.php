@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use App\Audit\Audited;
+use App\Projects\BelongsToProject;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Someone a project sells to (ATB-4.2).
+ *
+ * @property int $id
+ * @property int $project_id
+ * @property string|null $document_type 'cedula' or 'rnc'
+ * @property string|null $document_number Digits only
+ * @property string $name
+ * @property string|null $email
+ * @property string|null $phone E.164
+ * @property string|null $whatsapp E.164
+ * @property string|null $telegram
+ * @property list<string> $preferred_channels
+ * @property int $credit_days
+ * @property numeric-string|null $credit_limit Null: no limit
+ * @property bool $active
+ */
+class Customer extends Model
+{
+    use Audited, BelongsToProject;
+
+    /** The channels a document can be delivered on. */
+    public const CHANNELS = ['whatsapp', 'telegram', 'email'];
+
+    /** @var list<string> */
+    protected $fillable = [
+        'document_type', 'document_number', 'name', 'email', 'phone', 'whatsapp', 'telegram',
+        'preferred_channels', 'credit_days', 'credit_limit', 'active',
+    ];
+
+    protected function auditLogName(): string
+    {
+        return 'customers';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'preferred_channels' => 'array',
+            'credit_days' => 'integer',
+            'active' => 'boolean',
+        ];
+    }
+}

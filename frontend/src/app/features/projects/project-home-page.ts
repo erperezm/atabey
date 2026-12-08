@@ -67,6 +67,13 @@ interface ProjectInfo {
           }}</a>
         </p>
       }
+      @if (current.permissions.includes('customers.view')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'customers']">{{
+            'projects.customers' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('audit.view')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'audit-log']">{{

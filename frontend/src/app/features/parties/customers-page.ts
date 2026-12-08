@@ -1,0 +1,99 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { InputTextModule } from 'primeng/inputtext';
+
+import { CanDirective } from '../../core/projects/can.directive';
+import { CustomerPage, CustomerQuery, CustomersApi } from './customers-api';
+
+/**
+ * The customers of a project (ATB-4.2): search by name, contact or tax id, filter by status and
+ * move between pages. Adding, editing and deleting show only to the roles that may.
+ */
+@Component({
+  selector: 'app-customers-page',
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, InputTextModule, CanDirective],
+  templateUrl: './customers-page.html',
+  styleUrl: './customers-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CustomersPage implements OnInit {
+  private readonly api = inject(CustomersApi);
+  private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
+  protected readonly page = signal<CustomerPage | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly error = signal<string | null>(null);
+  /** The customer asking to be deleted. */
+  protected readonly deleting = signal<number | null>(null);
+  /** True when the list on screen is the result of a search or filter. */
+  protected readonly filtered = signal(false);
+  protected readonly homeLink = ['/projects', this.projectId];
+
+  protected readonly filters = inject(FormBuilder).nonNullable.group({
+    q: '',
+    status: '' as CustomerQuery['status'],
+  });
+
+  ngOnInit(): void {
+    this.load(1);
+  }
+
+  protected search(): void {
+    this.load(1);
+  }
+
+  protected clear(): void {
+    this.filters.reset();
+    this.load(1);
+  }
+
+  protected goTo(pageNumber: number): void {
+    this.load(pageNumber);
+  }
+
+  /** A tax id as people write it: 123-45678-9 for an RNC, 001-0000000-9 for a cédula. */
+  protected formatDocument(type: string, digits: string): string {
+    return type === 'rnc'
+      ? digits.replace(/^(\d{1})(\d{2})(\d{5})(\d)$/, '$1-$2-$3-$4')
+      : digits.replace(/^(\d{3})(\d{7})(\d)$/, '$1-$2-$3');
+  }
+
+  protected remove(id: number): void {
+    this.error.set(null);
+    this.api
+      .remove(this.projectId, id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deleting.set(null);
+          this.load(this.page()?.meta.current_page ?? 1);
+        },
+        error: () => this.error.set(this.transloco.translate('customers.deleteError')),
+      });
+  }
+
+  private load(pageNumber: number): void {
+    this.failed.set(false);
+    const { q, status } = this.filters.getRawValue();
+    this.filtered.set(q.trim() !== '' || !!status);
+    this.api
+      .list(this.projectId, { q, status, page: pageNumber })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => this.page.set(page),
+        error: () => this.failed.set(true),
+      });
+  }
+}

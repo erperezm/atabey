@@ -1,0 +1,178 @@
+<h1>{{ (customerId === null ? 'customers.newTitle' : 'customers.editTitle') | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'customers.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="document-type">{{ 'customers.documentType' | transloco }}</label>
+      <select id="document-type" formControlName="document_type">
+        <option value="">{{ 'customers.noDocument' | transloco }}</option>
+        <option value="cedula">{{ 'customers.type.cedula' | transloco }}</option>
+        <option value="rnc">{{ 'customers.type.rnc' | transloco }}</option>
+      </select>
+      @if (errors()['document_type']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="document-number">{{ 'customers.documentNumber' | transloco }}</label>
+      <input
+        pInputText
+        id="document-number"
+        formControlName="document_number"
+        maxlength="20"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+      <span class="hint">{{ 'customers.documentHint' | transloco }}</span>
+      @if (errors()['document_number']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="name">{{ 'customers.name' | transloco }}</label>
+      <input pInputText id="name" formControlName="name" maxlength="160" autocomplete="off" />
+      @if (errors()['name']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">{{ 'customers.email' | transloco }}</label>
+      <input
+        pInputText
+        id="email"
+        type="email"
+        formControlName="email"
+        maxlength="160"
+        autocomplete="off"
+      />
+      @if (errors()['email']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">{{ 'customers.phone' | transloco }}</label>
+      <input
+        pInputText
+        id="phone"
+        type="tel"
+        formControlName="phone"
+        maxlength="30"
+        autocomplete="off"
+      />
+      <span class="hint">{{ 'customers.phoneHint' | transloco }}</span>
+      @if (errors()['phone']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="whatsapp">{{ 'customers.whatsapp' | transloco }}</label>
+      <input
+        pInputText
+        id="whatsapp"
+        type="tel"
+        formControlName="whatsapp"
+        maxlength="30"
+        autocomplete="off"
+      />
+      @if (errors()['whatsapp']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="telegram">{{ 'customers.telegram' | transloco }}</label>
+      <input
+        pInputText
+        id="telegram"
+        formControlName="telegram"
+        maxlength="64"
+        autocomplete="off"
+      />
+      <span class="hint">{{ 'customers.telegramHint' | transloco }}</span>
+      @if (errors()['telegram']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <fieldset class="field channels">
+      <legend>{{ 'customers.channels' | transloco }}</legend>
+      <span class="hint">{{ 'customers.channelsHint' | transloco }}</span>
+      @for (channel of channels; track channel) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="isPreferred(channel)"
+            (change)="toggleChannel(channel, $any($event.target).checked)"
+          />
+          {{ 'customers.channel.' + channel | transloco }}
+        </label>
+      }
+      @if (errors()['preferred_channels']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="credit-days">{{ 'customers.creditDays' | transloco }}</label>
+      <input
+        pInputText
+        id="credit-days"
+        type="number"
+        min="0"
+        max="365"
+        step="1"
+        formControlName="credit_days"
+        inputmode="numeric"
+      />
+      <span class="hint">{{ 'customers.creditDaysHint' | transloco }}</span>
+      @if (errors()['credit_days']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="credit-limit">{{ 'customers.creditLimit' | transloco }}</label>
+      <input
+        pInputText
+        id="credit-limit"
+        type="number"
+        min="0"
+        step="0.01"
+        formControlName="credit_limit"
+        inputmode="decimal"
+      />
+      <span class="hint">{{ 'customers.creditLimitHint' | transloco }}</span>
+      @if (errors()['credit_limit']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    @if (customerId !== null) {
+      <label class="check">
+        <input type="checkbox" formControlName="active" />
+        {{ 'customers.activeLabel' | transloco }}
+      </label>
+    }
+
+    @if (errors()['_']; as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="'customers.save' | transloco"
+        [loading]="busy()"
+        [disabled]="busy()"
+      />
+      <a [routerLink]="listLink">{{ 'customers.cancel' | transloco }}</a>
+    </div>
+  </form>
+}
