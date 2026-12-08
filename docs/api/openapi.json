@@ -10179,6 +10179,189 @@
         }
       }
     },
+    "/projects/{project}/reports/purchase-profitability": {
+      "get": {
+        "operationId": "projects.reports.purchase-profitability",
+        "summary": "What each purchase (batch or container) invested, sold, earned, left in stock and lost (ATB-12.1)",
+        "tags": ["Report"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "purchase_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "purchase": {},
+                          "profit": {
+                            "type": "string"
+                          },
+                          "margin": {
+                            "type": ["string", "null"]
+                          },
+                          "batches": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": {}
+                            }
+                          }
+                        },
+                        "required": ["purchase", "profit", "margin", "batches"],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/reports/inventory-valuation": {
+      "get": {
+        "operationId": "projects.reports.inventory-valuation",
+        "summary": "Stock with its cost per warehouse, product, batch and location, in transit included (ATB-12.2)",
+        "tags": ["Report"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 0
+                    },
+                    "warehouses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "in_transit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name", "value", "in_transit"]
+                      }
+                    },
+                    "total": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["rows", "warehouses", "total"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/sales": {
       "get": {
         "operationId": "projects.sales.index",

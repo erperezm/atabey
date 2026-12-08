@@ -259,6 +259,21 @@ export const routes: Routes = [
       import('./features/payables/supplier-statement-page').then((m) => m.SupplierStatementPage),
   },
   {
+    // Cost reports for admins: profitability per purchase (ATB-12.1) and stock valuation (ATB-12.2).
+    path: 'projects/:id/reports/purchase-profitability',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/purchase-profitability-page').then(
+        (m) => m.PurchaseProfitabilityPage,
+      ),
+  },
+  {
+    path: 'projects/:id/reports/inventory-valuation',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/inventory-valuation-page').then((m) => m.InventoryValuationPage),
+  },
+  {
     // What customers owe by days overdue (ATB-11.4) and the statement of a customer (ATB-11.3).
     path: 'projects/:id/receivables/aging',
     canActivate: [authGuard],

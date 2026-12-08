@@ -27,6 +27,7 @@ use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReceivableController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShrinkageController;
 use App\Http\Controllers\ShrinkageReasonController;
@@ -203,6 +204,8 @@ Route::prefix('projects/{project}')
         Route::post('/customer-payments/{customer_payment}/void', [CustomerPaymentController::class, 'void'])->middleware('can:customer_payments.void')->name('projects.customer-payments.void');
         Route::delete('/customer-payments/{customer_payment}', [CustomerPaymentController::class, 'destroy'])->middleware('can:customer_payments.delete')->name('projects.customer-payments.destroy');
         Route::get('/customer-payments/{customer_payment}', [CustomerPaymentController::class, 'show'])->middleware('can:customer_payments.view')->name('projects.customer-payments.show');
+        Route::get('/reports/purchase-profitability', [ReportController::class, 'purchaseProfitability'])->middleware('can:reports.view')->name('projects.reports.purchase-profitability');
+        Route::get('/reports/inventory-valuation', [ReportController::class, 'inventoryValuation'])->middleware('can:reports.view')->name('projects.reports.inventory-valuation');
         Route::get('/receivables', [ReceivableController::class, 'index'])->middleware('can:receivables.view')->name('projects.receivables.index');
         Route::get('/receivables/aging', [ReceivableController::class, 'aging'])->middleware('can:receivables.view')->name('projects.receivables.aging');
         Route::get('/customers/{customer}/statement', CustomerStatementController::class)->middleware('can:receivables.view')->name('projects.customers.statement');
