@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Audit\Audited;
 use App\Money\Currency;
 use App\Projects\PermissionSync;
 use App\Projects\ProfitMethod;
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
 class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory;
+    use Audited, HasFactory;
 
     protected static function booted(): void
     {

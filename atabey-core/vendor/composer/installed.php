@@ -3,7 +3,7 @@
         'name' => 'atabey/backend',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd8623a9c390e992f790290e6eeb965d92612856b',
+        'reference' => '61a28b81a3eda2741c09ff4cfaccb285456f5c0a',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'atabey/backend' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd8623a9c390e992f790290e6eeb965d92612856b',
+            'reference' => '61a28b81a3eda2741c09ff4cfaccb285456f5c0a',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -716,6 +716,15 @@
             'replaced' => array(
                 0 => '4.10.0',
             ),
+        ),
+        'spatie/laravel-activitylog' => array(
+            'pretty_version' => '5.1.7',
+            'version' => '5.1.7.0',
+            'reference' => '026b493c8d14ed2f087d05d0622c817c554ddbc3',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../spatie/laravel-activitylog',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'spatie/laravel-package-tools' => array(
             'pretty_version' => '1.93.3',

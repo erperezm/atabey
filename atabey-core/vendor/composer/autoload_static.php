@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
+class ComposerStaticInite83f6c475882510e1d93d8cecb8f4332
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -37,6 +37,7 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
         '91892b814db86b8442ad76273bb7aec5' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Reflection/helpers.php',
         '493c6aea52f6009bab023b26c21a386a' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/functions.php',
         '58571171fd5812e6e447dce228f52f4d' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/helpers.php',
+        '72b1e3f4a2af9b30b3f137b3ec2057fc' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/helpers.php',
         '377b22b161c09ed6e5152de788ca020a' => __DIR__ . '/..' . '/spatie/laravel-permission/src/helpers.php',
     );
 
@@ -85,6 +86,7 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
             'Symfony\\Component\\Clock\\' => 24,
             'Spatie\\Permission\\' => 18,
             'Spatie\\LaravelPackageTools\\' => 27,
+            'Spatie\\Activitylog\\' => 19,
         ),
         'R' =>
         array (
@@ -320,6 +322,10 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
         array (
             0 => __DIR__ . '/..' . '/spatie/laravel-package-tools/src',
         ),
+        'Spatie\\Activitylog\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/spatie/laravel-activitylog/src',
+        ),
         'Ramsey\\Uuid\\' =>
         array (
             0 => __DIR__ . '/..' . '/ramsey/uuid/src',
@@ -522,6 +528,11 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
 
     public static $classMap = array (
         'AllowDynamicProperties' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
+        'App\\Audit\\Activity' => __DIR__ . '/../..' . '/app/Audit/Activity.php',
+        'App\\Audit\\AppendOnlyBuilder' => __DIR__ . '/../..' . '/app/Audit/AppendOnlyBuilder.php',
+        'App\\Audit\\AuditLogIsAppendOnly' => __DIR__ . '/../..' . '/app/Audit/AuditLogIsAppendOnly.php',
+        'App\\Audit\\Audited' => __DIR__ . '/../..' . '/app/Audit/Audited.php',
+        'App\\Audit\\KeepEverything' => __DIR__ . '/../..' . '/app/Audit/KeepEverything.php',
         'App\\Backup\\ProjectDump' => __DIR__ . '/../..' . '/app/Backup/ProjectDump.php',
         'App\\Http\\Controllers\\Admin\\ProjectController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/ProjectController.php',
         'App\\Http\\Controllers\\Admin\\UserController' => __DIR__ . '/../..' . '/app/Http/Controllers/Admin/UserController.php',
@@ -572,7 +583,6 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
         'App\\Logs\\ErrorLogReader' => __DIR__ . '/../..' . '/app/Logs/ErrorLogReader.php',
         'App\\Models\\DailyRate' => __DIR__ . '/../..' . '/app/Models/DailyRate.php',
         'App\\Models\\Project' => __DIR__ . '/../..' . '/app/Models/Project.php',
-        'App\\Models\\RateChange' => __DIR__ . '/../..' . '/app/Models/RateChange.php',
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
         'App\\Money\\Currency' => __DIR__ . '/../..' . '/app/Money/Currency.php',
         'App\\Money\\DailyRates' => __DIR__ . '/../..' . '/app/Money/DailyRates.php',
@@ -5024,6 +5034,27 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
         'SensitiveParameter' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/SensitiveParameter.php',
         'SensitiveParameterValue' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/SensitiveParameterValue.php',
         'SortDirection' => __DIR__ . '/..' . '/symfony/polyfill-php86/Resources/stubs/SortDirection.php',
+        'Spatie\\Activitylog\\Actions\\CleanActivityLogAction' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Actions/CleanActivityLogAction.php',
+        'Spatie\\Activitylog\\Actions\\LogActivityAction' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Actions/LogActivityAction.php',
+        'Spatie\\Activitylog\\ActivitylogServiceProvider' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/ActivitylogServiceProvider.php',
+        'Spatie\\Activitylog\\Commands\\CleanActivitylogCommand' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Commands/CleanActivitylogCommand.php',
+        'Spatie\\Activitylog\\Contracts\\Activity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Contracts/Activity.php',
+        'Spatie\\Activitylog\\Enums\\ActivityEvent' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Enums/ActivityEvent.php',
+        'Spatie\\Activitylog\\Exceptions\\CouldNotLogActivity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Exceptions/CouldNotLogActivity.php',
+        'Spatie\\Activitylog\\Exceptions\\InvalidConfiguration' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Exceptions/InvalidConfiguration.php',
+        'Spatie\\Activitylog\\Facades\\Activity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Facades/Activity.php',
+        'Spatie\\Activitylog\\Models\\Activity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Models/Activity.php',
+        'Spatie\\Activitylog\\Models\\Concerns\\CausesActivity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Models/Concerns/CausesActivity.php',
+        'Spatie\\Activitylog\\Models\\Concerns\\HasActivity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Models/Concerns/HasActivity.php',
+        'Spatie\\Activitylog\\Models\\Concerns\\LogsActivity' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Models/Concerns/LogsActivity.php',
+        'Spatie\\Activitylog\\Support\\ActivityBuffer' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/ActivityBuffer.php',
+        'Spatie\\Activitylog\\Support\\ActivityLogStatus' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/ActivityLogStatus.php',
+        'Spatie\\Activitylog\\Support\\ActivityLogger' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/ActivityLogger.php',
+        'Spatie\\Activitylog\\Support\\CauserResolver' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/CauserResolver.php',
+        'Spatie\\Activitylog\\Support\\ChangeDetector' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/ChangeDetector.php',
+        'Spatie\\Activitylog\\Support\\Config' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/Config.php',
+        'Spatie\\Activitylog\\Support\\LogOptions' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/LogOptions.php',
+        'Spatie\\Activitylog\\Support\\PendingActivityLog' => __DIR__ . '/..' . '/spatie/laravel-activitylog/src/Support/PendingActivityLog.php',
         'Spatie\\LaravelPackageTools\\Commands\\Concerns\\AskToRunMigrations' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/Commands/Concerns/AskToRunMigrations.php',
         'Spatie\\LaravelPackageTools\\Commands\\Concerns\\AskToStarRepoOnGitHub' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/Commands/Concerns/AskToStarRepoOnGitHub.php',
         'Spatie\\LaravelPackageTools\\Commands\\Concerns\\PublishesResources' => __DIR__ . '/..' . '/spatie/laravel-package-tools/src/Commands/Concerns/PublishesResources.php',
@@ -6307,9 +6338,9 @@ class ComposerStaticInit690a2f0fc1957375a04eb68b3623943d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit690a2f0fc1957375a04eb68b3623943d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInite83f6c475882510e1d93d8cecb8f4332::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInite83f6c475882510e1d93d8cecb8f4332::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInite83f6c475882510e1d93d8cecb8f4332::$classMap;
 
         }, null, ClassLoader::class);
     }
