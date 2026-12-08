@@ -2,27 +2,37 @@
 
 namespace App\Import;
 
+use App\Expenses\ExpenseStatus;
+use App\Expenses\ExpenseWriter;
 use App\Http\Requests\Catalog\ProductRequest;
+use App\Http\Requests\Expenses\ExpenseRequest;
 use App\Http\Requests\Parties\SupplierRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
+use App\Http\Requests\Stock\StockShipmentRequest;
+use App\Http\Requests\Stock\StockTransferRequest;
+use App\Models\Batch;
 use App\Models\Category;
+use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Purchase;
+use App\Models\StockTransfer;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use App\Purchasing\PurchaseStatus;
 use App\Purchasing\PurchaseWriter;
+use App\Stock\TransferStatus;
+use App\Stock\TransferWriter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Imports the planilla of purchases, receptions and expenses (ATB-5.10) into a project: first the
+ * Imports the planilla of purchases, receptions, transfers and expenses (ATB-5.10) into a project: first the
  * suppliers and products it lists, then each purchase with its lines and expenses, which is
  * confirmed when it has a reception date so the goods enter the stock. Everything goes through
  * the same rules and writers as the app. It is all or nothing: one problem anywhere and nothing is
@@ -41,10 +51,16 @@ final class PlanillaImporter
 
     private const EXPENSES = 'Gastos de compra';
 
+    private const TRANSFERS = 'Traslados';
+
+    private const GENERAL_EXPENSES = 'Gastos generales';
+
     public function __construct(
         private readonly XlsxReader $reader,
         private readonly RequestValidator $validator,
         private readonly PurchaseWriter $writer,
+        private readonly TransferWriter $transfers,
+        private readonly ExpenseWriter $expenseWriter,
     ) {}
 
     public function run(Project $project, ?User $user, string $path, bool $simulate): ImportReport
@@ -57,6 +73,8 @@ final class PlanillaImporter
             $this->suppliers($sheets[self::SUPPLIERS] ?? [], $user, $report);
             $this->products($sheets[self::PRODUCTS] ?? [], $user, $report);
             $this->purchases($sheets, $project, $user, $report);
+            $this->transfers($sheets[self::TRANSFERS] ?? [], $user, $report);
+            $this->generalExpenses($sheets[self::GENERAL_EXPENSES] ?? [], $project, $user, $report);
         } catch (Throwable $e) {
             DB::rollBack();
             throw $e;
@@ -175,6 +193,127 @@ final class PlanillaImporter
             }
             $this->save($result['data'], $row, $project, $user, $report);
         }
+    }
+
+    /**
+     * Moves the stock between places: inside a warehouse in one step, between warehouses as goods
+     * sent and received at the destination place. Nothing is moved twice when the same file is
+     * imported again.
+     *
+     * @param  list<XlsxRow>  $rows
+     */
+    private function transfers(array $rows, ?User $user, ImportReport $report): void
+    {
+        foreach ($rows as $row) {
+            $product = Product::query()->where('code', trim($row->get('Código producto') ?? ''))->first();
+            $batch = $product === null ? null : Batch::query()->where('product_id', $product->id)
+                ->where('batch_number', trim($row->get('Lote') ?? ''))->first();
+            $from = $this->location($row->get('Almacén origen'), $row->get('Localización origen'));
+            $to = $this->location($row->get('Almacén destino'), $row->get('Localización destino'));
+            if ($batch === null) {
+                $report->problem(self::TRANSFERS, $row->number, __('import.unknown_batch', ['code' => $row->get('Código producto') ?? '', 'batch' => $row->get('Lote') ?? '']));
+            }
+            if ($from === null || $to === null) {
+                $report->problem(self::TRANSFERS, $row->number, __('import.unknown_transfer_place'));
+            }
+            if ($batch === null || $from === null || $to === null) {
+                continue;
+            }
+            $quantity = $row->get('Cantidad en unidad base') ?? '0';
+            $note = $row->get('Notas');
+            if (StockTransfer::query()->where('batch_id', $batch->id)->where('from_location_id', $from->id)
+                ->where('quantity', $quantity)->where('note', $note)->where('status', '!=', TransferStatus::Voided->value)->exists()) {
+                $report->existing('transfers');
+
+                continue;
+            }
+            $this->transfer($row, $batch, $from, $to, $quantity, $note, $user, $report);
+        }
+    }
+
+    private function transfer(XlsxRow $row, Batch $batch, Location $from, Location $to, string $quantity, ?string $note, ?User $user, ImportReport $report): void
+    {
+        $sameWarehouse = $from->warehouse_id === $to->warehouse_id;
+        $result = $this->validator->validate($sameWarehouse ? StockTransferRequest::class : StockShipmentRequest::class, array_filter([
+            'batch_id' => $batch->id, 'from_location_id' => $from->id, 'quantity' => $quantity, 'note' => $note,
+            'to_location_id' => $sameWarehouse ? $to->id : null,
+            'to_warehouse_id' => $sameWarehouse ? null : $to->warehouse_id,
+        ], fn ($value) => $value !== null), $user);
+        if ($this->reject($result['errors'], self::TRANSFERS, $row, $report)) {
+            return;
+        }
+        try {
+            if ($sameWarehouse) {
+                $this->transfers->move($batch, $from, $to, $quantity, $note, $user?->id);
+            } else {
+                $transfer = $this->transfers->ship($batch, $from, $to->warehouse_id, $quantity, $note, $user?->id);
+                $this->transfers->land($transfer, TransferStatus::Received, $to, $user?->id);
+            }
+            $report->created('transfers');
+        } catch (Throwable $e) {
+            $report->problem(self::TRANSFERS, $row->number, $e->getMessage());
+        }
+    }
+
+    /**
+     * The general expenses, each confirmed. The amount is what was paid (the total); the ITBIS is not
+     * kept apart yet. Importing the same file again does not repeat an expense.
+     *
+     * @param  list<XlsxRow>  $rows
+     */
+    private function generalExpenses(array $rows, Project $project, ?User $user, ImportReport $report): void
+    {
+        foreach ($rows as $row) {
+            $category = ExpenseCategory::query()->whereRaw('lower(name) = ?', [Str::lower(trim($row->get('Categoría') ?? ''))])->first();
+            if ($category === null) {
+                $report->problem(self::GENERAL_EXPENSES, $row->number, __('import.unknown_expense_category', ['name' => $row->get('Categoría') ?? '']));
+
+                continue;
+            }
+            $credit = Str::lower(Str::ascii($row->get('Contado o crédito') ?? '')) === 'credito';
+            $result = $this->validator->validate(ExpenseRequest::class, array_filter([
+                'expense_date' => $row->get('Fecha'),
+                'expense_category_id' => $category->id,
+                'description' => $row->get('Descripción') ?? '',
+                'amount' => $row->get('Total'),
+                'currency' => $this->currency($row->get('Moneda')) ?? 'DOP',
+                'supplier_id' => $this->supplier(trim($row->get('Proveedor') ?? ''))?->id,
+                'receipt_number' => $row->get('NCF / e-CF'),
+                'type_606' => $this->type606($row->get('Tipo de gasto (606)')),
+                'payment_terms' => $credit ? 'credit' : 'cash',
+            ], fn ($value) => $value !== null), $user);
+            if ($this->reject($result['errors'], self::GENERAL_EXPENSES, $row, $report)) {
+                continue;
+            }
+            $data = $result['data'];
+            if (Expense::query()->whereDate('expense_date', $data['expense_date'])->where('description', $data['description'])
+                ->where('amount', $data['amount'])->where('status', '!=', ExpenseStatus::Voided->value)->exists()) {
+                $report->existing('expenses');
+
+                continue;
+            }
+            $this->saveExpense($data, $row, $project, $user, $report);
+        }
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function saveExpense(array $data, XlsxRow $row, Project $project, ?User $user, ImportReport $report): void
+    {
+        try {
+            $expense = new Expense($this->expenseWriter->values($data));
+            $expense->created_by = $user?->id;
+            $expense->save();
+            $this->expenseWriter->confirm($expense->refresh(), $project, $user?->id);
+            $report->created('expenses');
+        } catch (Throwable $e) {
+            $report->problem(self::GENERAL_EXPENSES, $row->number, $e->getMessage());
+        }
+    }
+
+    /** The 606 type is typed like "02 Trabajos, suministros y servicios": its code is the two first digits. */
+    private function type606(?string $label): ?string
+    {
+        return preg_match('/^\s*(\d{2})\b/', $label ?? '', $m) === 1 ? $m[1] : null;
     }
 
     /**
