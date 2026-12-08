@@ -56,6 +56,32 @@ export interface StockQuery {
   page?: number;
 }
 
+/** A batch moved between two locations of one warehouse (ATB-7.3). */
+export interface StockTransfer {
+  id: number;
+  created_at: string;
+  product: { id: number; code: string; name: string };
+  batch: { id: number; batch_number: string | null; expiry_date: string | null };
+  from: { id: number; name: string; warehouse: string };
+  to: { id: number; name: string; warehouse: string };
+  quantity: string;
+  note: string | null;
+  created_by: { id: number; name: string } | null;
+}
+
+export interface StockTransferInput {
+  batch_id: number;
+  from_location_id: number;
+  to_location_id: number;
+  quantity: number;
+  note: string | null;
+}
+
+export interface StockTransferPage {
+  data: StockTransfer[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
 /** What there is in the warehouses of a project. */
 @Injectable({ providedIn: 'root' })
 export class StockApi {
@@ -71,5 +97,13 @@ export class StockApi {
 
   detail(projectId: number, productId: number): Observable<StockDetail> {
     return this.api.get<StockDetail>(`projects/${projectId}/stock/products/${productId}`);
+  }
+
+  transfers(projectId: number, page = 1): Observable<StockTransferPage> {
+    return this.api.get<StockTransferPage>(`projects/${projectId}/stock/transfers`, { page });
+  }
+
+  transfer(projectId: number, input: StockTransferInput): Observable<StockTransfer> {
+    return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers`, input);
   }
 }

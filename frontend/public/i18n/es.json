@@ -749,7 +749,29 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} productos)",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "noBatchNumber": "Sin número de lote",
+    "transfers": {
+      "title": "Mover existencias",
+      "hint": "Mueve un lote de una localización a otra dentro de un almacén. El total y el costo no cambian.",
+      "product": "Producto",
+      "batch": "Lote",
+      "from": "Desde",
+      "to": "Hacia",
+      "quantity": "Cantidad",
+      "note": "Nota",
+      "choose": "Elige…",
+      "available": "Se pueden mover hasta {{n}}.",
+      "move": "Mover",
+      "saved": "Se movieron las existencias.",
+      "error": "No se pudieron mover las existencias. Intenta de nuevo.",
+      "history": "Movimientos hechos",
+      "empty": "Todavía no se ha movido nada.",
+      "when": "Fecha",
+      "by": "Por",
+      "back": "Volver a existencias"
+    },
+    "moveStock": "Mover existencias"
   },
   "purchases": {
     "title": "Compras",

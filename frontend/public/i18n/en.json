@@ -749,7 +749,29 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} products)",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "noBatchNumber": "No batch number",
+    "transfers": {
+      "title": "Move stock",
+      "hint": "Move a batch from one location to another inside a warehouse. The total stock and the cost do not change.",
+      "product": "Product",
+      "batch": "Batch",
+      "from": "From",
+      "to": "To",
+      "quantity": "Quantity",
+      "note": "Note",
+      "choose": "Choose…",
+      "available": "Up to {{n}} can be moved.",
+      "move": "Move",
+      "saved": "The stock was moved.",
+      "error": "The stock could not be moved. Try again.",
+      "history": "Moves made",
+      "empty": "Nothing has been moved yet.",
+      "when": "Date",
+      "by": "By",
+      "back": "Back to stock"
+    },
+    "moveStock": "Move stock"
   },
   "purchases": {
     "title": "Purchases",

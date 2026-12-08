@@ -1,0 +1,162 @@
+<h1>{{ 'stock.transfers.title' | transloco }}</h1>
+<p class="hint">{{ 'stock.transfers.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.loadError' | transloco }}</p>
+}
+
+<form *appCan="'stock.transfer'" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="field">
+    <label for="product">{{ 'stock.transfers.product' | transloco }}</label>
+    <select id="product" formControlName="product_id" (change)="productPicked()">
+      <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+      @for (item of products(); track item.product.id) {
+        <option [ngValue]="item.product.id">
+          {{ item.product.code }} · {{ item.product.name }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="batch">{{ 'stock.transfers.batch' | transloco }}</label>
+    <select id="batch" formControlName="batch_id" (change)="batchPicked()">
+      <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+      @for (b of detail()?.batches ?? []; track b.id) {
+        <option [ngValue]="b.id">
+          {{ b.batch_number ?? ('stock.noBatchNumber' | transloco) }}
+          @if (b.expiry_date) {
+            · {{ b.expiry_date }}
+          }
+          · {{ b.quantity }}
+        </option>
+      }
+    </select>
+    @if (errors()['batch_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="from">{{ 'stock.transfers.from' | transloco }}</label>
+    <select id="from" formControlName="from_location_id" (change)="fromPicked()">
+      <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+      @for (place of batch()?.locations ?? []; track place.location_id) {
+        <option [ngValue]="place.location_id">
+          {{ label(place.warehouse, place.location) }} · {{ place.quantity }}
+        </option>
+      }
+    </select>
+    @if (errors()['from_location_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="to">{{ 'stock.transfers.to' | transloco }}</label>
+    <select id="to" formControlName="to_location_id">
+      <option [ngValue]="null">{{ 'stock.transfers.choose' | transloco }}</option>
+      @for (place of destinations(); track place.id) {
+        <option [ngValue]="place.id">{{ label(warehouseOf(place), place.name) }}</option>
+      }
+    </select>
+    @if (errors()['to_location_id']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="quantity">{{ 'stock.transfers.quantity' | transloco }}</label>
+    <input
+      pInputText
+      id="quantity"
+      type="number"
+      step="0.001"
+      min="0.001"
+      [attr.max]="available()"
+      inputmode="decimal"
+      formControlName="quantity"
+    />
+    @if (available() !== null) {
+      <span class="hint">{{ 'stock.transfers.available' | transloco: { n: available() } }}</span>
+    }
+    @if (errors()['quantity']; as message) {
+      <span class="error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="note">{{ 'stock.transfers.note' | transloco }}</label>
+    <input pInputText id="note" formControlName="note" maxlength="255" autocomplete="off" />
+  </div>
+
+  @if (errors()['_']; as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <p-button
+    type="submit"
+    [label]="'stock.transfers.move' | transloco"
+    [loading]="busy()"
+    [disabled]="busy()"
+  />
+</form>
+
+<h2>{{ 'stock.transfers.history' | transloco }}</h2>
+@if (history(); as page) {
+  @if (page.data.length === 0) {
+    <p class="hint">{{ 'stock.transfers.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'stock.transfers.when' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.product' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.batch' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.from' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.to' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.quantity' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.by' | transloco }}</th>
+          <th scope="col">{{ 'stock.transfers.note' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (move of page.data; track move.id) {
+          <tr>
+            <td>{{ move.created_at.slice(0, 10) }}</td>
+            <td>{{ move.product.code }} · {{ move.product.name }}</td>
+            <td>{{ move.batch.batch_number ?? '—' }}</td>
+            <td>{{ label(move.from.warehouse, move.from.name) }}</td>
+            <td>{{ label(move.to.warehouse, move.to.name) }}</td>
+            <td>{{ move.quantity }}</td>
+            <td>{{ move.created_by?.name ?? '—' }}</td>
+            <td>{{ move.note ?? '' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (page.meta.last_page > 1) {
+      <nav class="pager" [attr.aria-label]="'stock.pages' | transloco">
+        <button
+          type="button"
+          [disabled]="page.meta.current_page <= 1"
+          (click)="loadHistory(page.meta.current_page - 1)"
+        >
+          {{ 'stock.previous' | transloco }}
+        </button>
+        <span>{{ page.meta.current_page }} / {{ page.meta.last_page }}</span>
+        <button
+          type="button"
+          [disabled]="page.meta.current_page >= page.meta.last_page"
+          (click)="loadHistory(page.meta.current_page + 1)"
+        >
+          {{ 'stock.next' | transloco }}
+        </button>
+      </nav>
+    }
+  }
+}
+
+<p>
+  <a [routerLink]="stockLink">{{ 'stock.transfers.back' | transloco }}</a>
+</p>
