@@ -23,6 +23,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShrinkageController;
 use App\Http\Controllers\ShrinkageReasonController;
 use App\Http\Controllers\StockController;
@@ -158,6 +159,9 @@ Route::prefix('projects/{project}')
         Route::post('/shrinkage-reasons', [ShrinkageReasonController::class, 'store'])->middleware('can:shrinkage_reasons.create')->name('projects.shrinkage-reasons.store');
         Route::patch('/shrinkage-reasons/{shrinkageReason}', [ShrinkageReasonController::class, 'update'])->middleware('can:shrinkage_reasons.update')->name('projects.shrinkage-reasons.update');
         Route::delete('/shrinkage-reasons/{shrinkageReason}', [ShrinkageReasonController::class, 'destroy'])->middleware('can:shrinkage_reasons.delete')->name('projects.shrinkage-reasons.destroy');
+        Route::get('/sales', [SaleController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.index');
+        Route::post('/sales', [SaleController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.store');
+        Route::get('/sales/{sale}', [SaleController::class, 'show'])->middleware('can:sales.view')->name('projects.sales.show');
         Route::get('/stock/products/{product}/kardex', [StockKardexController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.kardex');
         Route::get('/stock/products/{product}', [StockController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.show');
         Route::get('/warehouses', [WarehouseController::class, 'index'])->name('projects.warehouses.index');
