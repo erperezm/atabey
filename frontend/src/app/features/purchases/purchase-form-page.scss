@@ -1,0 +1,94 @@
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 60rem;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius, 6px);
+}
+
+legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 0.375rem;
+}
+
+// Each line is a card of its own, spanning the whole fieldset.
+.line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius, 6px);
+
+  h2,
+  .line-total,
+  button {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  button {
+    justify-self: start;
+  }
+}
+
+fieldset > :not(.line):not(legend) {
+  grid-column: 1 / -1;
+}
+
+.header {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+
+  > * {
+    grid-column: auto;
+  }
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.375rem;
+  font: inherit;
+  border: 1px solid var(--p-inputtext-border-color, #ccc);
+  border-radius: var(--p-inputtext-border-radius, 6px);
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.total {
+  text-align: right;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}

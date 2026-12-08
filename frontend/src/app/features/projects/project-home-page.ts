@@ -91,6 +91,13 @@ interface ProjectInfo {
           'projects.locations' | transloco
         }}</a>
       </p>
+      @if (current.permissions.includes('purchases.view')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'purchases']">{{
+            'projects.purchases' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('expenses.view')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'expenses']">{{

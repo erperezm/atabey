@@ -1,0 +1,12 @@
+<?php
+
+return [
+    'already_confirmed' => 'This purchase is already confirmed.',
+    'not_draft' => 'Only a draft purchase can be changed or deleted.',
+    'not_yours' => 'Only who created this draft, or an admin, can change it.',
+    'product_inactive' => 'This product is switched off and cannot be bought.',
+    'packaging_of_other_product' => 'That packaging belongs to another product.',
+    'expiry_required' => 'This product tracks expiry, so the line needs an expiry date.',
+    'location_inactive' => 'That location, or its warehouse, is switched off.',
+    'line_not_of_purchase' => 'That line does not belong to this purchase.',
+];

@@ -136,6 +136,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/warehouse/locations-page').then((m) => m.LocationsPage),
   },
   {
+    // Purchases (ATB-5.1). `new` is listed before the id so it is not taken for one.
+    path: 'projects/:id/purchases',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/purchases/purchases-page').then((m) => m.PurchasesPage),
+  },
+  {
+    path: 'projects/:id/purchases/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/purchases/purchase-form-page').then((m) => m.PurchaseFormPage),
+  },
+  {
+    path: 'projects/:id/purchases/:purchaseId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/purchases/purchase-form-page').then((m) => m.PurchaseFormPage),
+  },
+  {
     // General expenses (ATB-5.8). `new` is listed before the id so it is not taken for one.
     path: 'projects/:id/expenses',
     canActivate: [authGuard],

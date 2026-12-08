@@ -1,0 +1,122 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { ApiClient } from '../../core/http/api-client';
+
+export type PurchaseStatus = 'draft' | 'confirmed' | 'voided';
+export type PurchaseKind = 'batch' | 'container';
+export type PaymentTerms = 'cash' | 'credit';
+
+/** One line of a purchase as the API answers it (ATB-5.1). Amounts arrive as decimal strings. */
+export interface PurchaseLine {
+  id: number;
+  product: { id: number; code: string; name: string; unit: string };
+  /** Null when the line is counted in base units. */
+  packaging: { id: number; name: string; factor: string } | null;
+  quantity: string;
+  unit_cost: string;
+  line_total: string;
+  batch_number: string | null;
+  expiry_date: string | null;
+  location: { id: number; name: string };
+  warehouse: { id: number; name: string };
+}
+
+/** A purchase as the API answers it. The list leaves out the lines. */
+export interface Purchase {
+  id: number;
+  /** `PUR-000012`; null while it is a draft. */
+  number: string | null;
+  status: PurchaseStatus;
+  purchase_date: string;
+  supplier: { id: number; name: string };
+  supplier_invoice: string | null;
+  kind: PurchaseKind;
+  payment_terms: PaymentTerms;
+  due_date: string | null;
+  origin: string | null;
+  currency: 'DOP' | 'USD';
+  exchange_rate: string;
+  line_count: number;
+  total: string;
+  total_dop: string;
+  created_by: { id: number; name: string } | null;
+  confirmed_at: string | null;
+  /** Whether the person asking may change it. */
+  editable: boolean;
+  lines?: PurchaseLine[];
+}
+
+/** What the form sends for each line; with an `id` the line already on the draft is kept. */
+export interface PurchaseLineInput {
+  id?: number;
+  product_id: number;
+  packaging_id: number | null;
+  quantity: number;
+  unit_cost: number;
+  batch_number: string | null;
+  expiry_date: string | null;
+  location_id: number;
+}
+
+/** What the form sends. */
+export interface PurchaseInput {
+  purchase_date: string;
+  supplier_id: number;
+  supplier_invoice: string | null;
+  kind: PurchaseKind;
+  payment_terms: PaymentTerms;
+  origin: string | null;
+  currency: 'DOP' | 'USD';
+  lines: PurchaseLineInput[];
+}
+
+/** What the list can be searched and filtered by. */
+export interface PurchaseQuery {
+  q?: string;
+  status?: PurchaseStatus | '';
+  supplier_id?: number | null;
+  from?: string;
+  to?: string;
+  page?: number;
+}
+
+/** One page of purchases with the totals the pager needs. */
+export interface PurchasePage {
+  data: Purchase[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
+/** Purchases of a project. */
+@Injectable({ providedIn: 'root' })
+export class PurchasesApi {
+  private readonly api = inject(ApiClient);
+
+  list(projectId: number, query: PurchaseQuery = {}): Observable<PurchasePage> {
+    // Empty filters are left out so the address stays short and the server applies no filter.
+    return this.api.get<PurchasePage>(`projects/${projectId}/purchases`, {
+      ...query,
+      q: query.q || undefined,
+      status: query.status || undefined,
+      supplier_id: query.supplier_id ?? undefined,
+      from: query.from || undefined,
+      to: query.to || undefined,
+    });
+  }
+
+  get(projectId: number, id: number): Observable<Purchase> {
+    return this.api.get<Purchase>(`projects/${projectId}/purchases/${id}`);
+  }
+
+  create(projectId: number, purchase: PurchaseInput): Observable<Purchase> {
+    return this.api.post<Purchase>(`projects/${projectId}/purchases`, purchase);
+  }
+
+  update(projectId: number, id: number, purchase: PurchaseInput): Observable<Purchase> {
+    return this.api.put<Purchase>(`projects/${projectId}/purchases/${id}`, purchase);
+  }
+
+  remove(projectId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/purchases/${id}`);
+  }
+}

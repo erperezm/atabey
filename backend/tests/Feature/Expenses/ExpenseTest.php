@@ -286,7 +286,7 @@ class ExpenseTest extends TestCase
         $this->postJson($this->url(), $this->data(['supplier_id' => $this->supplier->id]))->assertCreated();
 
         $this->deleteJson("/api/projects/{$this->project->id}/suppliers/{$this->supplier->id}")->assertStatus(409)
-            ->assertJsonPath('message', 'This supplier has expenses. Void or delete them first.');
+            ->assertJsonPath('message', 'This supplier has expenses or purchases. Void or delete them first.');
     }
 
     public function test_every_endpoint_is_closed_to_outsiders(): void

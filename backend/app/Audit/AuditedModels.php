@@ -13,6 +13,8 @@ use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Models\Purchase;
+use App\Models\PurchaseLine;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
@@ -43,5 +45,7 @@ final class AuditedModels
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,
+        'purchase' => Purchase::class,
+        'purchase_line' => PurchaseLine::class,
     ];
 }

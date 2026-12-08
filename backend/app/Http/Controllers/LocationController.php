@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Warehouse\LocationRequest;
 use App\Models\Location;
 use App\Models\Project;
+use App\Models\PurchaseLine;
 use App\Stock\StockLedger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,10 @@ class LocationController extends Controller
 
         if ($this->ledger->holdsStock(locationId: $location->id)) {
             return response()->json(['message' => __('stock.location_has_stock')], 409);
+        }
+        // A location used by a purchase line is kept, so the document still says where goods went.
+        if (PurchaseLine::query()->where('location_id', $location->id)->exists()) {
+            return response()->json(['message' => __('locations.in_use')], 409);
         }
 
         $location->delete();
