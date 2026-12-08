@@ -22,6 +22,7 @@ return [
         'numbers' => ':attribute debe contener al menos un número.',
         'symbols' => ':attribute debe contener al menos un símbolo.',
     ],
+    'margin_below_100' => 'El margen debe ser menor que 100 %.',
     'tax_id' => 'Escribe un RNC válido (9 dígitos) o una cédula (11 dígitos).',
     'required_if' => 'El campo :attribute es obligatorio.',
     'required' => 'El campo :attribute es obligatorio.',

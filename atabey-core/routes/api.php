@@ -7,10 +7,12 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ErrorLogController;
+use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\ProjectSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,6 +59,17 @@ Route::middleware(['session.password', 'auth:sanctum', 'user.active'])->group(fu
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
 
+// Project defaults (ATB-2.6): the platform admin or the admin of that project changes them.
+Route::patch('projects/{project}/settings', [ProjectSettingsController::class, 'update'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
+    ->name('projects.settings.update');
+
+// Setting the USD rate of a day (ATB-2.7): the project admin or the platform admin.
+Route::put('projects/{project}/exchange-rates/{date}', [ExchangeRateController::class, 'update'])
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
+    ->where('date', '\d{4}-\d{2}-\d{2}')
+    ->name('projects.exchange-rates.update');
+
 // Who belongs to a project (ATB-2.2): the platform admin or the admin of that project only.
 Route::prefix('projects/{project}/members')
     ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
@@ -73,5 +86,8 @@ Route::prefix('projects/{project}')
     ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.member'])
     ->group(function (): void {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/settings', [ProjectSettingsController::class, 'show'])->name('projects.settings.show');
+        Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
+        Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');
     });
