@@ -62,6 +62,7 @@ const draft = {
   created_by: { id: 1, name: 'Ana' },
   confirmed_at: null,
   voided: null,
+  corrected: null,
   editable: true,
   lines: [
     {

@@ -119,6 +119,9 @@ export class PurchaseFormPage implements OnInit {
     ? Number(this.params.get('purchaseId'))
     : null;
   protected readonly purchase = signal<Purchase | null>(null);
+  /** An admin is correcting a confirmed purchase: the form is open again and asks for a reason. */
+  protected readonly correcting = signal(false);
+  protected readonly correctReason = signal('');
   protected readonly suppliers = signal<Supplier[]>([]);
   protected readonly products = signal<Product[]>([]);
   protected readonly locations = signal<Location[]>([]);
@@ -193,7 +196,29 @@ export class PurchaseFormPage implements OnInit {
   /** True when the purchase on screen can no longer be changed (confirmed, voided, not yours). */
   protected readOnly(): boolean {
     const current = this.purchase();
-    return current !== null && !current.editable;
+    return current !== null && !current.editable && !this.correcting();
+  }
+
+  /** Opens a confirmed purchase for correction (ATB-9.5). */
+  protected startCorrection(): void {
+    this.errors.set({});
+    this.correctReason.set('');
+    this.correcting.set(true);
+    this.form.enable();
+  }
+
+  /** Closes the correction without saving and shows the purchase as it was. */
+  protected cancelCorrection(): void {
+    const current = this.purchase();
+    this.correcting.set(false);
+    if (current !== null) this.refill(current);
+  }
+
+  private refill(purchase: Purchase): void {
+    this.lines.clear();
+    this.expenses.clear();
+    this.form.markAsPristine();
+    this.fill(purchase);
   }
 
   /** Adds an empty line that goes to the general location of the member's warehouse. */
@@ -380,6 +405,10 @@ export class PurchaseFormPage implements OnInit {
         amount: expense.amount as number,
       })),
     };
+    if (this.correcting() && this.purchaseId !== null) {
+      this.saveCorrection(this.purchaseId, input);
+      return;
+    }
     const request =
       this.purchaseId === null
         ? this.purchases.create(this.projectId, input)
@@ -403,6 +432,39 @@ export class PurchaseFormPage implements OnInit {
         );
       },
     });
+  }
+
+  /** Sends the corrected purchase with its reason; the goods are received again with the new data. */
+  private saveCorrection(id: number, input: PurchaseInput): void {
+    const reason = this.correctReason().trim();
+    if (reason.length < 3) {
+      this.busy.set(false);
+      this.errors.set({ reason: this.transloco.translate('purchases.correctReasonRequired') });
+      return;
+    }
+    this.purchases
+      .correct(this.projectId, id, input, reason)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (purchase) => {
+          this.busy.set(false);
+          this.correcting.set(false);
+          this.refill(purchase);
+          this.notifier.success(this.transloco.translate('purchases.correctedDone'));
+        },
+        error: (err: HttpErrorResponse) => {
+          this.busy.set(false);
+          const body = err.error as { message?: string; errors?: Record<string, string[]> } | null;
+          const first = Object.fromEntries(
+            Object.entries(body?.errors ?? {}).map(([field, messages]) => [field, messages[0]]),
+          );
+          this.errors.set(
+            err.status === 422 && Object.keys(first).length > 0
+              ? first
+              : { _: body?.message ?? this.transloco.translate('purchases.error') },
+          );
+        },
+      });
   }
 
   private newLine(from?: PurchaseLine): LineGroup {

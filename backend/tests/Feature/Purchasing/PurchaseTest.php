@@ -784,4 +784,99 @@ class PurchaseTest extends TestCase
         // The stock history stays: the receipt and its reversal.
         $this->assertSame('0.000', app(StockLedger::class)->balance(Batch::query()->firstOrFail(), $this->location));
     }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function correctionData(array $overrides = []): array
+    {
+        return $this->data($overrides + ['reason' => 'Supplier invoice was wrong']);
+    }
+
+    public function test_an_admin_corrects_a_confirmed_purchase_and_the_stock_and_costs_follow(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $lineId = Purchase::query()->findOrFail($id)->lines()->firstOrFail()->id;
+
+        // 25 boxes of 10 at 160 a box: 250 units at 16.0000 each.
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}/correct"), $this->correctionData([
+            'supplier_invoice' => 'A-1001-FIXED',
+            'lines' => [$this->line(['id' => $lineId, 'quantity' => '25', 'unit_cost' => '160.0000'])],
+        ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'confirmed')->assertJsonPath('number', 'PUR-000001')
+            ->assertJsonPath('supplier_invoice', 'A-1001-FIXED')
+            ->assertJsonPath('corrected.reason', 'Supplier invoice was wrong')
+            ->assertJsonPath('lines.0.final_unit_cost_dop', '16.0000');
+
+        $batches = Batch::query()->orderBy('id')->get();
+        $this->assertCount(2, $batches);
+        $this->assertSame('0.000', app(StockLedger::class)->balance($batches[0], $this->location));
+        $this->assertSame('250.000', app(StockLedger::class)->balance($batches[1], $this->location));
+        $this->assertSame($batches[1]->id, Purchase::query()->findOrFail($id)->lines()->firstOrFail()->batch_id);
+        // The number is not given out again.
+        $this->assertSame(1, Purchase::query()->count());
+    }
+
+    public function test_a_purchase_can_be_corrected_more_than_once(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $lineId = Purchase::query()->findOrFail($id)->lines()->firstOrFail()->id;
+
+        $this->as(ProjectRole::Admin);
+        $this->putJson($this->url("/{$id}/correct"), $this->correctionData(['lines' => [$this->line(['id' => $lineId, 'quantity' => '10'])]]))->assertOk();
+        $this->putJson($this->url("/{$id}/correct"), $this->correctionData(['lines' => [$this->line(['id' => $lineId, 'quantity' => '12'])]]))->assertOk();
+
+        $current = Batch::query()->orderByDesc('id')->firstOrFail();
+        $this->assertSame('120.000', app(StockLedger::class)->balance($current, $this->location));
+        $this->assertSame('0.000', app(StockLedger::class)->balance(Batch::query()->orderBy('id')->firstOrFail(), $this->location));
+    }
+
+    public function test_a_purchase_whose_goods_were_sold_cannot_be_corrected(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $lineId = Purchase::query()->findOrFail($id)->lines()->firstOrFail()->id;
+        app(StockLedger::class)->issue(Batch::query()->firstOrFail(), $this->location, '1');
+
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}/correct"), $this->correctionData(['lines' => [$this->line(['id' => $lineId, 'quantity' => '30'])]]))
+            ->assertStatus(409);
+
+        $this->assertSame('199.000', app(StockLedger::class)->balance(Batch::query()->firstOrFail(), $this->location));
+        $this->assertSame(1, Batch::query()->count());
+    }
+
+    public function test_only_an_admin_corrects_and_only_a_confirmed_purchase_with_a_reason(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->putJson($this->url("/{$id}/correct"), $this->correctionData())->assertForbidden();
+
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}/correct"), $this->correctionData())->assertStatus(409);
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $this->putJson($this->url("/{$id}/correct"), $this->correctionData(['reason' => '']))->assertJsonValidationErrors('reason');
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+        $this->putJson($this->url("/{$id}/correct"), $this->correctionData())->assertStatus(409);
+    }
+
+    public function test_a_corrected_dollar_purchase_keeps_the_rate_it_was_made_at(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $this->setRate('58.500000');
+        $id = $this->draft(['currency' => 'USD', 'lines' => [$this->line(['unit_cost' => '10.0000'])]]);
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+        $lineId = Purchase::query()->findOrFail($id)->lines()->firstOrFail()->id;
+
+        // Another day, another rate: the correction still uses the one of the purchase.
+        $this->setRate('60.000000');
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}/correct"), $this->correctionData([
+            'currency' => 'USD', 'lines' => [$this->line(['id' => $lineId, 'unit_cost' => '12.0000'])],
+        ]))->assertOk()->assertJsonPath('exchange_rate', '58.500000');
+    }
 }

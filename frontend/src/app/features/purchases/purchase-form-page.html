@@ -23,16 +23,42 @@
     @if (readOnly()) {
       <p class="hint">{{ 'purchases.readOnly' | transloco }}</p>
     }
+    @if (current.corrected; as c) {
+      <p class="hint">{{ 'purchases.correctedBy' | transloco: { reason: c.reason } }}</p>
+    }
     @if (current.voided; as v) {
       <p class="hint">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</p>
     } @else if (current.status === 'confirmed') {
-      <p *appCan="'purchases.void'">
-        <app-void-panel
-          [busy]="busy()"
-          [error]="errors()['void'] ?? null"
-          (confirmed)="voidIt($event)"
-        />
-      </p>
+      @if (correcting()) {
+        <p class="hint">{{ 'purchases.correctHint' | transloco }}</p>
+        <div class="field">
+          <label for="correct-reason">{{ 'purchases.correctReason' | transloco }}</label>
+          <input
+            pInputText
+            id="correct-reason"
+            maxlength="255"
+            autocomplete="off"
+            [value]="correctReason()"
+            (input)="correctReason.set($any($event.target).value)"
+          />
+          @if (errors()['reason']; as message) {
+            <span class="error" role="alert">{{ message }}</span>
+          }
+        </div>
+      } @else {
+        <p *appCan="'purchases.correct'">
+          <button type="button" (click)="startCorrection()">
+            {{ 'purchases.correct' | transloco }}
+          </button>
+        </p>
+        <p *appCan="'purchases.void'">
+          <app-void-panel
+            [busy]="busy()"
+            [error]="errors()['void'] ?? null"
+            (confirmed)="voidIt($event)"
+          />
+        </p>
+      }
     }
   }
 
@@ -466,12 +492,12 @@
       @if (!readOnly()) {
         <p-button
           type="submit"
-          [label]="'purchases.save' | transloco"
+          [label]="(correcting() ? 'purchases.saveCorrection' : 'purchases.save') | transloco"
           [loading]="busy()"
           [disabled]="busy()"
         />
       }
-      @if (purchaseId !== null && !readOnly()) {
+      @if (purchaseId !== null && !readOnly() && !correcting()) {
         <a [routerLink]="[...listLink, purchaseId, 'receive']">{{
           'purchases.receiveWithScanner' | transloco
         }}</a>
@@ -486,9 +512,15 @@
           <span class="hint">{{ 'purchases.saveFirst' | transloco }}</span>
         }
       }
-      <a [routerLink]="listLink">{{
-        (readOnly() ? 'purchases.backToList' : 'purchases.cancel') | transloco
-      }}</a>
+      @if (correcting()) {
+        <button type="button" (click)="cancelCorrection()">
+          {{ 'purchases.cancelCorrection' | transloco }}
+        </button>
+      } @else {
+        <a [routerLink]="listLink">{{
+          (readOnly() ? 'purchases.backToList' : 'purchases.cancel') | transloco
+        }}</a>
+      }
     </div>
   </form>
 }
