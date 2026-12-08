@@ -12,7 +12,7 @@ return new class extends Migration
     {
         // The account an expense category posts to (ATB-16.2, ATB-16.3); empty means general expenses.
         Schema::table('expense_categories', function (Blueprint $table) {
-            $table->foreignId('account_id')->nullable()->after('name')->constrained()->restrictOnDelete();
+            $table->foreignId('account_id')->nullable()->after('name')->constrained()->nullOnDelete();
         });
 
         // The usual categories of existing projects point at their usual account, in both languages.
