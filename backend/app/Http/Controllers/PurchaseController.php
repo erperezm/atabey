@@ -15,7 +15,6 @@ use App\Models\User;
 use App\Money\Currency;
 use App\Money\Money;
 use App\Money\Scale;
-use App\Numbering\DocumentNumbering;
 use App\Payables\PayableLedger;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
@@ -38,7 +37,6 @@ class PurchaseController extends Controller
     public function __construct(
         private readonly PurchaseCosting $costing,
         private readonly PurchaseWriter $writer,
-        private readonly DocumentNumbering $numbering,
         private readonly PurchaseVoider $voider,
         private readonly PayableLedger $payables,
         private readonly PurchasePoster $books,

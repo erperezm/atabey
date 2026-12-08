@@ -15,6 +15,7 @@ use App\Projects\ProjectRole;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Concerns\BuildsStock;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
@@ -135,6 +136,10 @@ class PlanillaImportTest extends TestCase
         ];
     }
 
+    /**
+     * @param  array<string, list<array<string, string>>>  $sheets
+     * @return TestResponse<Response>
+     */
     private function import(array $sheets, bool $simulate): TestResponse
     {
         return $this->post("/api/projects/{$this->project->id}/import/planilla", [
