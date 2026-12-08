@@ -2,6 +2,7 @@
 
 namespace App\Sales;
 
+use App\Accounting\SalePoster;
 use App\Models\Batch;
 use App\Models\Location;
 use App\Models\Packaging;
@@ -41,6 +42,7 @@ final class SaleProcessor
         private readonly DocumentNumbering $numbering,
         private readonly LineAmounts $amounts,
         private readonly SalePayments $payments,
+        private readonly SalePoster $books,
     ) {}
 
     /**
@@ -85,6 +87,7 @@ final class SaleProcessor
 
         $this->fill($sale, $project, $seller, $warehouse, $data);
         $this->payments->sync($project, $sale, $this->method($data), $seller->id);
+        $this->books->post($sale, $seller->id);
 
         return $sale;
     }
@@ -115,6 +118,7 @@ final class SaleProcessor
             $locked->forceFill($this->header($data, $warehouse))->save();
             $this->fill($locked, $project, $admin, $warehouse, $data);
             $this->payments->sync($project, $locked, $this->method($data), $admin->id);
+            $this->books->post($locked, $admin->id);
             $locked->markCorrected($admin->id, $reason);
 
             return $locked;

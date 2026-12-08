@@ -2,6 +2,7 @@
 
 namespace App\Receivables;
 
+use App\Accounting\SalePoster;
 use App\Models\CustomerPayment;
 use App\Models\Project;
 use App\Models\Sale;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class CustomerCollector
 {
-    public function __construct(private readonly DocumentNumbering $numbering) {}
+    public function __construct(private readonly DocumentNumbering $numbering, private readonly SalePoster $books) {}
 
     /**
      * @param  array{customer_id: int, paid_on: string, method: string, reference?: string|null, note?: string|null, allocations: list<array{sale_id: int, amount: string}>}  $data
@@ -59,6 +60,7 @@ final class CustomerCollector
                 $payment->allocations()->create(['sale_id' => $row['sale']->id, 'applied' => (string) $row['applied']->toScale(2)]);
                 $this->apply($row['sale'], $row['applied']);
             }
+            $this->books->postCollection($payment, $userId);
 
             return $payment;
         });
@@ -77,6 +79,7 @@ final class CustomerCollector
                 $this->apply($sale, BigDecimal::of($allocation->applied)->negated());
             }
 
+            $this->books->voidCollection($locked, $userId);
             $locked->markVoided($userId, $reason);
         });
     }
