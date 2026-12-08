@@ -129,6 +129,18 @@
                   [attr.aria-label]="'expenses.viewOf' | transloco: { name: expense.description }"
                   >{{ 'expenses.view' | transloco }}</a
                 >
+                @if (expense.status === 'voided') {
+                  <button
+                    *appCan="'expenses.delete'"
+                    type="button"
+                    [attr.aria-label]="
+                      'expenses.deleteOf' | transloco: { name: expense.description }
+                    "
+                    (click)="deleting.set(expense.id)"
+                  >
+                    {{ 'expenses.delete' | transloco }}
+                  </button>
+                }
               }
             </td>
           </tr>

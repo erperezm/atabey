@@ -269,4 +269,51 @@ describe('ShrinkagePage', () => {
       [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
     ).toBe(false);
   });
+
+  it('lets an admin delete a voided write-off after confirming', () => {
+    TestBed.configureTestingModule({
+      imports: [ShrinkagePage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        { provide: ProjectPermissions, useValue: { can: () => true } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ShrinkagePage);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === 'api/projects/4/stock').flush(summary);
+    http.expectOne('api/projects/4/shrinkage-reasons').flush(reasons);
+    http
+      .expectOne((r) => r.url === 'api/projects/4/stock/shrinkages')
+      .flush({
+        ...history,
+        data: [
+          {
+            ...written,
+            voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Counted wrong' },
+          },
+        ],
+      });
+    fixture.detectChanges();
+
+    const click = (text: string) =>
+      [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!.click();
+    click('Delete');
+    fixture.detectChanges();
+    click('Confirm delete');
+
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/stock/shrinkages/1' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    http
+      .expectOne((r) => r.url === 'api/projects/4/stock/shrinkages')
+      .flush({ ...history, data: [] });
+  });
 });

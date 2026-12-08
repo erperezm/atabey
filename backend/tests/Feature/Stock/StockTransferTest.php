@@ -364,4 +364,17 @@ class StockTransferTest extends TestCase
         $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->json('id');
         $this->as(ProjectRole::Viewer)->postJson($this->url()."/{$id}/void", ['reason' => 'No right'])->assertForbidden();
     }
+
+    public function test_an_admin_deletes_only_a_voided_transfer(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->assertCreated()->json('id');
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url()."/{$id}")->assertStatus(409);
+        $this->postJson($this->url()."/{$id}/void", ['reason' => 'Mistake'])->assertOk();
+        $this->as(ProjectRole::Operator)->deleteJson($this->url()."/{$id}")->assertForbidden();
+        $this->as(ProjectRole::Admin)->deleteJson($this->url()."/{$id}")->assertNoContent();
+
+        $this->assertSame(0, StockTransfer::query()->count());
+        $this->assertSame('50.000', $this->balance($this->general));
+    }
 }

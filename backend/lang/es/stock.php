@@ -14,4 +14,5 @@ return [
     'count_duplicate_line' => 'Cada lote se puede contar una sola vez por localización.',
     'void_not_possible' => 'Solo se puede anular un traslado hecho o recibido. La mercancía en tránsito se cancela.',
     'void_goods_moved' => 'La mercancía ya no está donde llegó. Anula primero lo que se hizo con ella.',
+    'delete_only_voided' => 'Solo se puede eliminar un traslado anulado. Anúlalo primero.',
 ];

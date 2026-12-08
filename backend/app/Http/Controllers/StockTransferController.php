@@ -19,6 +19,7 @@ use App\Warehouse\DefaultLocation;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -198,6 +199,15 @@ class StockTransferController extends Controller
         });
 
         return response()->json($this->present($this->fresh($transfer)));
+    }
+
+    /** Deletes a voided transfer after review (ATB-9.2). The stock movements stay as history. */
+    public function destroy(Project $project, StockTransfer $transfer): Response
+    {
+        abort_unless($transfer->status === TransferStatus::Voided, 409, __('stock.delete_only_voided'));
+        $transfer->delete();
+
+        return response()->noContent();
     }
 
     private function fresh(StockTransfer $transfer): StockTransfer

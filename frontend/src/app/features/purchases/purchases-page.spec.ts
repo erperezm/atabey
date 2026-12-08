@@ -155,4 +155,26 @@ describe('PurchasesPage', () => {
     fixture.detectChanges();
     expect(root().textContent).toContain('No purchases match that search.');
   });
+
+  it('offers to delete a voided purchase only with the permission', () => {
+    open(
+      ['purchases.view', 'purchases.delete'],
+      [purchase(5, { status: 'voided', number: 'PUR-000005', editable: false })],
+    );
+
+    button('Delete')!.click();
+    fixture.detectChanges();
+    button('Confirm delete')!.click();
+
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/purchases/5' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('api/projects/4/purchases?page=1').flush(page([]));
+  });
+
+  it('does not offer to delete a voided purchase without the permission', () => {
+    open(['purchases.view'], [purchase(5, { status: 'voided', editable: false })]);
+
+    expect(button('Delete')).toBeUndefined();
+  });
 });

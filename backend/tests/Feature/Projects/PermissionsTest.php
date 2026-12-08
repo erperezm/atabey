@@ -30,7 +30,7 @@ class PermissionsTest extends TestCase
         'operator' => ['stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give', 'stock.view', 'stock.transfer', 'stock.shrink'],
         'admin' => [
             'stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give',
-            'stats.finance.view', 'members.manage', 'settings.manage', 'exchange_rate.set', 'audit.view', 'stock.view', 'stock.transfer', 'stock.shrink', 'stock.count', 'warehouses.manage', 'locations.manage',
+            'stats.finance.view', 'members.manage', 'settings.manage', 'exchange_rate.set', 'audit.view', 'stock.view', 'stock.transfer', 'stock.shrink', 'stock.delete', 'stock.count', 'warehouses.manage', 'locations.manage',
         ],
     ];
 

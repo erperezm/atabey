@@ -128,6 +128,18 @@
                   "
                   >{{ 'purchases.view' | transloco }}</a
                 >
+                @if (purchase.status === 'voided') {
+                  <button
+                    *appCan="'purchases.delete'"
+                    type="button"
+                    [attr.aria-label]="
+                      'purchases.deleteOf' | transloco: { name: purchase.supplier.name }
+                    "
+                    (click)="deleting.set(purchase.id)"
+                  >
+                    {{ 'purchases.delete' | transloco }}
+                  </button>
+                }
               }
             </td>
           </tr>

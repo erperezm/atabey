@@ -139,6 +139,27 @@
                 <span class="hint">{{
                   'shrinkage.voidedBy' | transloco: { reason: v.reason }
                 }}</span>
+                <ng-container *appCan="'stock.delete'">
+                  @if (deleting() === row.id) {
+                    <button
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="remove(row, page.meta.current_page)"
+                    >
+                      {{ 'voiding.confirmDelete' | transloco }}
+                    </button>
+                    <button type="button" (click)="deleting.set(null)">
+                      {{ 'voiding.cancel' | transloco }}
+                    </button>
+                  } @else {
+                    <button type="button" (click)="deleting.set(row.id)">
+                      {{ 'voiding.delete' | transloco }}
+                    </button>
+                  }
+                  @if (voidError(); as message) {
+                    <span class="error" role="alert">{{ message }}</span>
+                  }
+                </ng-container>
               } @else {
                 <app-void-panel
                   [busy]="busy()"

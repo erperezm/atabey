@@ -358,4 +358,51 @@ describe('StockTransfersPage', () => {
       [...root().querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Void'),
     ).toBe(false);
   });
+
+  it('lets an admin delete a voided transfer after confirming', () => {
+    TestBed.configureTestingModule({
+      imports: [StockTransfersPage, translocoTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        MessageService,
+        { provide: ProjectPermissions, useValue: { can: () => true } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(StockTransfersPage);
+    fixture.detectChanges();
+    http.expectOne('api/projects/4/warehouses').flush(warehouses);
+    transitRequest().flush({ ...history, data: [] });
+    http.expectOne((r) => r.url === 'api/projects/4/stock').flush(summary);
+    http.expectOne('api/projects/4/locations').flush(locations);
+    historyRequest().flush({
+      ...history,
+      data: [
+        {
+          ...moved,
+          status: 'voided',
+          voided: { at: '2026-12-08T11:00:00Z', by: 'Ana', reason: 'Wrong aisle' },
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const click = (text: string) =>
+      [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!.click();
+    click('Delete');
+    fixture.detectChanges();
+    click('Confirm delete');
+
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/stock/transfers/1' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    transitRequest().flush({ ...history, data: [] });
+    historyRequest().flush({ ...history, data: [] });
+  });
 });

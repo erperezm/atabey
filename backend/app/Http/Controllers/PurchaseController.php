@@ -186,10 +186,16 @@ class PurchaseController extends Controller
         return response()->json($this->present($this->fresh($purchase), $request->user()));
     }
 
-    /** Only a draft is deleted here; removing confirmed records is ATB-9.2. */
+    /**
+     * A draft is deleted by anyone who may delete; a voided purchase is deleted after review
+     * (ATB-9.2). A confirmed one stands: it is voided first. Its batches and stock movements stay,
+     * since they are the history of the stock.
+     */
     public function destroy(Request $request, Project $project, Purchase $purchase): Response
     {
-        $this->assertEditable($purchase, $request->user());
+        if ($purchase->status !== PurchaseStatus::Voided) {
+            $this->assertEditable($purchase, $request->user());
+        }
 
         DB::transaction(function () use ($purchase): void {
             $purchase->lines()->each(fn (PurchaseLine $line) => $line->delete());

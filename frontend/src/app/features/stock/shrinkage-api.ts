@@ -57,4 +57,9 @@ export class ShrinkageApi {
       reason,
     });
   }
+
+  /** Deletes a voided write-off after review. */
+  remove(projectId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/stock/shrinkages/${id}`);
+  }
 }

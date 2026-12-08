@@ -13,4 +13,5 @@ return [
     'customer_inactive' => 'Ese cliente no está activo.',
     'warehouse_inactive' => 'Ese almacén no está activo.',
     'already_voided' => 'Esta venta ya fue anulada.',
+    'delete_only_voided' => 'Solo se puede eliminar una venta anulada. Anúlala primero.',
 ];

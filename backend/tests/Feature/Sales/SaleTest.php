@@ -10,6 +10,8 @@ use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Sale;
+use App\Models\SaleLine;
+use App\Models\SaleLineBatch;
 use App\Models\User;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
@@ -441,5 +443,19 @@ class SaleTest extends TestCase
         $this->assertProjectIsolated('GET', '/api/projects/{project}/sales');
         $this->assertProjectIsolated('POST', '/api/projects/{project}/sales', $this->sale());
         $this->assertProjectIsolated('POST', '/api/projects/{project}/sales/1/void', ['reason' => 'Mistake']);
+    }
+
+    public function test_an_admin_deletes_a_voided_sale_with_its_lines_and_the_stock_stays_balanced(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated()->json('id');
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/sales/{$id}"))->assertStatus(409);
+        $this->postJson($this->url("/sales/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+        $this->as(ProjectRole::Operator)->deleteJson($this->url("/sales/{$id}"))->assertForbidden();
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/sales/{$id}"))->assertNoContent();
+
+        $this->assertSame(0, app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->count() + SaleLine::query()->count() + SaleLineBatch::query()->count()));
+        $this->assertSame('5.000', $this->balance($this->early));
+        $this->assertTrue(app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()->where('log_name', 'sales')->where('event', 'deleted')->exists()));
     }
 }

@@ -228,6 +228,20 @@
             <td *appCan="'stock.transfer'">
               @if (move.voided; as v) {
                 <span class="hint">{{ 'voiding.voidedBy' | transloco: { reason: v.reason } }}</span>
+                <ng-container *appCan="'stock.delete'">
+                  @if (deleting() === move.id) {
+                    <button type="button" [disabled]="busy()" (click)="remove(move)">
+                      {{ 'voiding.confirmDelete' | transloco }}
+                    </button>
+                    <button type="button" (click)="deleting.set(null)">
+                      {{ 'voiding.cancel' | transloco }}
+                    </button>
+                  } @else {
+                    <button type="button" (click)="deleting.set(move.id)">
+                      {{ 'voiding.delete' | transloco }}
+                    </button>
+                  }
+                </ng-container>
               } @else if (move.status === 'completed' || move.status === 'received') {
                 <app-void-panel
                   [busy]="busy()"

@@ -135,10 +135,10 @@ class ExpenseController extends Controller
         return response()->json($this->present($this->fresh($expense), $request->user()));
     }
 
-    /** Only a draft is deleted here; removing confirmed records is ATB-9.2. */
+    /** A draft, or an expense voided and then reviewed (ATB-9.2), is deleted; a confirmed one is voided first. */
     public function destroy(Project $project, Expense $expense): Response|JsonResponse
     {
-        if ($expense->status !== ExpenseStatus::Draft) {
+        if (! in_array($expense->status, [ExpenseStatus::Draft, ExpenseStatus::Voided], true)) {
             return response()->json(['message' => __('expenses.not_draft')], 409);
         }
 
