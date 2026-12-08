@@ -16,6 +16,8 @@ export interface PurchaseLine {
   /** Null when the line is counted in base units. */
   packaging: { id: number; name: string; factor: string } | null;
   quantity: string;
+  /** What the supplier's invoice says, to compare with what arrived. */
+  expected_quantity: string | null;
   unit_cost: string;
   line_total: string;
   /** The line in pesos, at the rate of the document. */
@@ -90,6 +92,7 @@ export interface PurchaseLineInput {
   product_id: number;
   packaging_id: number | null;
   quantity: number;
+  expected_quantity?: number | null;
   unit_cost: number;
   batch_number: string | null;
   expiry_date: string | null;

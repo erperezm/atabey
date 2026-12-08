@@ -5597,6 +5597,9 @@
                                 "quantity": {
                                   "type": "string"
                                 },
+                                "expected_quantity": {
+                                  "type": ["string", "null"]
+                                },
                                 "unit_cost": {
                                   "type": "string"
                                 },
@@ -5642,6 +5645,7 @@
                                 "product",
                                 "packaging",
                                 "quantity",
+                                "expected_quantity",
                                 "unit_cost",
                                 "line_total",
                                 "line_total_dop",
@@ -5941,6 +5945,9 @@
                           "quantity": {
                             "type": "string"
                           },
+                          "expected_quantity": {
+                            "type": ["string", "null"]
+                          },
                           "unit_cost": {
                             "type": "string"
                           },
@@ -5986,6 +5993,7 @@
                           "product",
                           "packaging",
                           "quantity",
+                          "expected_quantity",
                           "unit_cost",
                           "line_total",
                           "line_total_dop",
@@ -6264,6 +6272,9 @@
                           "quantity": {
                             "type": "string"
                           },
+                          "expected_quantity": {
+                            "type": ["string", "null"]
+                          },
                           "unit_cost": {
                             "type": "string"
                           },
@@ -6309,6 +6320,7 @@
                           "product",
                           "packaging",
                           "quantity",
+                          "expected_quantity",
                           "unit_cost",
                           "line_total",
                           "line_total_dop",
@@ -6592,6 +6604,9 @@
                           "quantity": {
                             "type": "string"
                           },
+                          "expected_quantity": {
+                            "type": ["string", "null"]
+                          },
                           "unit_cost": {
                             "type": "string"
                           },
@@ -6637,6 +6652,7 @@
                           "product",
                           "packaging",
                           "quantity",
+                          "expected_quantity",
                           "unit_cost",
                           "line_total",
                           "line_total_dop",
@@ -6955,6 +6971,9 @@
                           "quantity": {
                             "type": "string"
                           },
+                          "expected_quantity": {
+                            "type": ["string", "null"]
+                          },
                           "unit_cost": {
                             "type": "string"
                           },
@@ -7000,6 +7019,7 @@
                           "product",
                           "packaging",
                           "quantity",
+                          "expected_quantity",
                           "unit_cost",
                           "line_total",
                           "line_total_dop",
@@ -9336,7 +9356,12 @@
                   "type": ["integer", "null"]
                 },
                 "quantity": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "Zero is allowed while a container is still being received (ATB-5.6); confirming needs more than zero."
+                },
+                "expected_quantity": {
+                  "type": ["number", "null"],
+                  "description": "What the supplier's invoice says, to compare with what really arrived."
                 },
                 "unit_cost": {
                   "type": "number"

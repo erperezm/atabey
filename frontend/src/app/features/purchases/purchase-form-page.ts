@@ -54,6 +54,7 @@ type LineGroup = FormGroup<{
   product_id: FormControl<number | null>;
   packaging_id: FormControl<number | null>;
   quantity: FormControl<number | null>;
+  expected_quantity: FormControl<number | null>;
   unit_cost: FormControl<number | null>;
   batch_number: FormControl<string>;
   expiry_date: FormControl<string>;
@@ -329,6 +330,7 @@ export class PurchaseFormPage implements OnInit {
         product_id: line.product_id as number,
         packaging_id: line.packaging_id,
         quantity: line.quantity as number,
+        expected_quantity: line.expected_quantity,
         unit_cost: line.unit_cost as number,
         batch_number: line.batch_number.trim() || null,
         expiry_date: line.expiry_date || null,
@@ -378,7 +380,12 @@ export class PurchaseFormPage implements OnInit {
       packaging_id: [from?.packaging?.id ?? (null as number | null)],
       quantity: [
         from ? Number(from.quantity) : (null as number | null),
-        [Validators.required, Validators.min(0.001)],
+        // Zero is fine on a draft that is still being received (ATB-5.6).
+        [Validators.required, Validators.min(0)],
+      ],
+      expected_quantity: [
+        from?.expected_quantity != null ? Number(from.expected_quantity) : (null as number | null),
+        Validators.min(0),
       ],
       unit_cost: [
         from ? Number(from.unit_cost) : (null as number | null),

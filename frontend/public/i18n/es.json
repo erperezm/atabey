@@ -858,6 +858,31 @@
     "confirmed": "La compra fue confirmada y la mercancía entró al inventario.",
     "saveFirst": "Guarda los cambios antes de confirmar.",
     "suggestedPrice": "Precio sugerido por unidad",
-    "expectedMargin": "margen"
+    "expectedMargin": "margen",
+    "expected": "Esperado (factura)",
+    "receiveWithScanner": "Recibir con lector",
+    "receive": {
+      "title": "Recibir mercancía",
+      "scan": "Escanea un código de barras",
+      "scanPlaceholder": "Escanea o escribe un código y presiona Enter",
+      "scanError": "No se pudo leer el código. Intenta de nuevo.",
+      "unknown": "Código de barras desconocido",
+      "unknownHint": "Nada tiene el código {{code}}. Vincúlalo a un producto y presentación; lo que contaste se conserva.",
+      "link": "Vincular y contar",
+      "linkError": "No se pudo vincular el código.",
+      "newProduct": "Crear un producto nuevo",
+      "lastScan": "Último escaneo",
+      "saving": "Guardando…",
+      "saved": "Guardado en el borrador.",
+      "differences": "{{n}} línea(s) difieren de la factura. Revísalas antes de confirmar.",
+      "table": "Mercancía recibida",
+      "received": "Recibido",
+      "receivedOf": "Recibido de {{name}}",
+      "batchOf": "Lote de {{name}}",
+      "expiryOf": "Vencimiento de {{name}}",
+      "difference": "Diferencia: {{n}}",
+      "empty": "Nada contado todavía. Escanea la primera caja.",
+      "backToDraft": "Volver al borrador"
+    }
   }
 }

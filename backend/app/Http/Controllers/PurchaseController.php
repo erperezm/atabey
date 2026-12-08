@@ -133,6 +133,9 @@ class PurchaseController extends Controller
             $locked->load(['lines.product', 'lines.packaging', 'lines.location.warehouse', 'expenses']);
 
             foreach ($locked->lines as $line) {
+                abort_unless(BigDecimal::of($line->quantity)->isPositive(), 422, __('purchases.line_without_quantity'));
+                // A draft may lack the expiry while goods are still being received; the batch cannot.
+                abort_if($line->product->tracks_expiry && $line->expiry_date === null, 422, __('purchases.expiry_required'));
                 abort_unless($line->product->active, 422, __('purchases.product_inactive'));
                 abort_unless($line->location->active && $line->location->warehouse->active, 422, __('purchases.location_inactive'));
             }
@@ -257,6 +260,7 @@ class PurchaseController extends Controller
                 'product_id' => $data['product_id'],
                 'packaging_id' => $data['packaging_id'] ?? null,
                 'quantity' => $data['quantity'],
+                'expected_quantity' => $data['expected_quantity'] ?? null,
                 'unit_cost' => $data['unit_cost'],
                 'batch_number' => $data['batch_number'] ?? null,
                 'expiry_date' => $data['expiry_date'] ?? null,
@@ -377,6 +381,7 @@ class PurchaseController extends Controller
                 'product' => ['id' => $line->product->id, 'code' => $line->product->code, 'name' => $line->product->name, 'unit' => $line->product->unit->name],
                 'packaging' => $line->packaging === null ? null : ['id' => $line->packaging->id, 'name' => $line->packaging->name, 'factor' => $line->packaging->factor],
                 'quantity' => $line->quantity,
+                'expected_quantity' => $line->expected_quantity,
                 'unit_cost' => $line->unit_cost,
                 'line_total' => $this->lineTotal($line, $currency)->amount(Scale::TOTAL),
                 'line_total_dop' => $this->inPesos($this->lineTotal($line, $currency), $purchase)->amount(Scale::TOTAL),
