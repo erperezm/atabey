@@ -87,7 +87,10 @@ class PurchaseRequest extends FormRequest
             'lines.*.id' => ['nullable', 'integer'],
             'lines.*.product_id' => ['required', 'integer', new ExistsInProject('products')],
             'lines.*.packaging_id' => ['nullable', 'integer', new ExistsInProject('packagings')],
-            'lines.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999999999.999', 'decimal:0,3'],
+            // Zero is allowed while a container is still being received (ATB-5.6); confirming needs more than zero.
+            'lines.*.quantity' => ['required', 'numeric', 'min:0', 'max:999999999999.999', 'decimal:0,3'],
+            // What the supplier's invoice says, to compare with what really arrived.
+            'lines.*.expected_quantity' => ['nullable', 'numeric', 'min:0', 'max:999999999999.999', 'decimal:0,3'],
             'lines.*.unit_cost' => ['required', 'numeric', 'min:0', 'max:99999999999.9999', 'decimal:0,4'],
             'lines.*.batch_number' => ['nullable', 'string', 'max:60'],
             'lines.*.expiry_date' => ['nullable', 'date_format:Y-m-d'],
@@ -133,9 +136,6 @@ class PurchaseRequest extends FormRequest
                 $packaging = $line['packaging_id'] ?? null;
                 if ($packaging !== null && $packagings[$packaging]->product_id !== $product->id) {
                     $validator->errors()->add("lines.$i.packaging_id", __('purchases.packaging_of_other_product'));
-                }
-                if ($product->tracks_expiry && empty($line['expiry_date'])) {
-                    $validator->errors()->add("lines.$i.expiry_date", __('purchases.expiry_required'));
                 }
                 $location = $locations[$line['location_id']];
                 if (! $location->active || ! $location->warehouse->active) {

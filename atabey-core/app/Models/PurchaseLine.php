@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $product_id
  * @property int|null $packaging_id
  * @property numeric-string $quantity In packages, or in base units when there is no packaging
+ * @property numeric-string|null $expected_quantity What the supplier's invoice says, in the same unit as the quantity
  * @property numeric-string $unit_cost Per package (or base unit), in the purchase's currency
  * @property string|null $batch_number
  * @property Carbon|null $expiry_date
@@ -37,7 +38,7 @@ class PurchaseLine extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'position', 'product_id', 'packaging_id', 'quantity', 'unit_cost', 'batch_number',
+        'position', 'product_id', 'packaging_id', 'quantity', 'expected_quantity', 'unit_cost', 'batch_number',
         'expiry_date', 'location_id', 'proration_percent',
         'batch_id', 'final_unit_cost', 'suggested_price', 'expected_margin',
     ];
