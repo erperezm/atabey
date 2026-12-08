@@ -3,6 +3,7 @@
 namespace App\Audit;
 
 use App\Models\Barcode;
+use App\Models\Batch;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DailyRate;
@@ -37,6 +38,7 @@ final class AuditedModels
         'barcode' => Barcode::class,
         'supplier' => Supplier::class,
         'customer' => Customer::class,
+        'batch' => Batch::class,
         'warehouse' => Warehouse::class,
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,

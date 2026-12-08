@@ -1,0 +1,142 @@
+<h1>{{ 'stock.title' | transloco }}</h1>
+<p class="hint">{{ 'stock.hint' | transloco }}</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="load(1)" role="search">
+  <label class="visually-hidden" for="q">{{ 'stock.search' | transloco }}</label>
+  <input
+    pInputText
+    id="q"
+    type="search"
+    formControlName="q"
+    maxlength="100"
+    autocomplete="off"
+    [placeholder]="'stock.searchPlaceholder' | transloco"
+  />
+  <label class="visually-hidden" for="filter-warehouse">{{ 'stock.warehouse' | transloco }}</label>
+  <select id="filter-warehouse" formControlName="warehouse_id" (change)="load(1)">
+    <option [ngValue]="0">{{ 'stock.allWarehouses' | transloco }}</option>
+    @for (warehouse of warehouses(); track warehouse.id) {
+      <option [ngValue]="warehouse.id">{{ warehouse.name }}</option>
+    }
+  </select>
+  <button type="submit">{{ 'stock.searchButton' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.loadError' | transloco }}</p>
+} @else if (page(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ 'stock.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'stock.product' | transloco }}</th>
+          <th scope="col" class="number">{{ 'stock.quantity' | transloco }}</th>
+          <th scope="col">{{ 'stock.warehouses' | transloco }}</th>
+          <th scope="col">{{ 'stock.nextExpiry' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'stock.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of current.data; track row.product.id) {
+          <tr>
+            <th scope="row">
+              {{ row.product.name }}
+              <span class="code">{{ row.product.code }}</span>
+              @if (row.low) {
+                <span class="badge low">{{ 'stock.low' | transloco }}</span>
+              }
+            </th>
+            <td class="number">{{ row.quantity }} {{ row.product.unit }}</td>
+            <td>
+              @for (w of row.warehouses; track w.warehouse_id) {
+                <span class="chip">{{ w.warehouse }}: {{ w.quantity }}</span>
+              }
+            </td>
+            <td>{{ row.next_expiry || '—' }}</td>
+            <td class="actions">
+              <button
+                type="button"
+                [attr.aria-expanded]="open()?.product?.id === row.product.id"
+                [attr.aria-label]="'stock.batchesOf' | transloco: { name: row.product.name }"
+                (click)="toggle(row.product.id)"
+              >
+                {{ 'stock.batches' | transloco }}
+              </button>
+            </td>
+          </tr>
+          @if (open()?.product?.id === row.product.id) {
+            <tr class="detail">
+              <td colspan="5">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'stock.batch' | transloco }}</th>
+                      <th scope="col">{{ 'stock.expiry' | transloco }}</th>
+                      <th scope="col" class="number">{{ 'stock.quantity' | transloco }}</th>
+                      <th scope="col">{{ 'stock.locations' | transloco }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (batch of open()?.batches; track batch.id) {
+                      <tr [class.expired]="batch.expired">
+                        <th scope="row">{{ batch.batch_number || '—' }}</th>
+                        <td>
+                          {{ batch.expiry_date || '—' }}
+                          @if (batch.expired) {
+                            <span class="badge low">{{ 'stock.expired' | transloco }}</span>
+                          }
+                        </td>
+                        <td class="number">{{ batch.quantity }}</td>
+                        <td>
+                          @for (l of batch.locations; track l.location_id) {
+                            <span class="chip"
+                              >{{ l.warehouse }} / {{ l.location }}: {{ l.quantity }}</span
+                            >
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <nav class="pager" [attr.aria-label]="'stock.pages' | transloco">
+      <button
+        type="button"
+        [disabled]="current.meta.current_page <= 1"
+        (click)="load(current.meta.current_page - 1)"
+      >
+        {{ 'stock.previous' | transloco }}
+      </button>
+      <span>{{
+        'stock.pageOf'
+          | transloco
+            : {
+                page: current.meta.current_page,
+                pages: current.meta.last_page,
+                total: current.meta.total,
+              }
+      }}</span>
+      <button
+        type="button"
+        [disabled]="current.meta.current_page >= current.meta.last_page"
+        (click)="load(current.meta.current_page + 1)"
+      >
+        {{ 'stock.next' | transloco }}
+      </button>
+    </nav>
+  }
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'stock.back' | transloco }}</a>
+</p>

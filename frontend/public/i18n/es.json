@@ -202,7 +202,8 @@
     "locations": "Localizaciones del almacén",
     "expenses": "Gastos",
     "expenseCategories": "Categorías de gasto",
-    "warehouses": "Almacenes"
+    "warehouses": "Almacenes",
+    "stock": "Existencia"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -720,5 +721,33 @@
     "loadError": "No se pudieron cargar los almacenes.",
     "back": "Volver al proyecto",
     "toLocations": "Administrar localizaciones"
+  },
+  "stock": {
+    "title": "Existencia",
+    "hint": "Lo que hay de cada producto, en qué almacén y en qué lote. Abre un producto para ver sus lotes con las fechas de vencimiento.",
+    "search": "Buscar existencia",
+    "searchPlaceholder": "Buscar por código o nombre",
+    "searchButton": "Buscar",
+    "warehouse": "Almacén",
+    "allWarehouses": "Todos los almacenes",
+    "product": "Producto",
+    "quantity": "Cantidad",
+    "warehouses": "Por almacén",
+    "nextExpiry": "Próximo vencimiento",
+    "actions": "Acciones",
+    "batches": "Lotes",
+    "batchesOf": "Lotes de {{ name }}",
+    "batch": "Lote",
+    "expiry": "Vencimiento",
+    "expired": "Vencido",
+    "locations": "Localizaciones",
+    "low": "Existencia baja",
+    "empty": "Todavía no hay existencia.",
+    "loadError": "No se pudo cargar la existencia.",
+    "pages": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{ page }} de {{ pages }} ({{ total }} productos)",
+    "back": "Volver al proyecto"
   }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Warehouse\LocationRequest;
 use App\Models\Location;
 use App\Models\Project;
+use App\Stock\StockLedger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,6 +19,8 @@ use Illuminate\Http\Response;
  */
 class LocationController extends Controller
 {
+    public function __construct(private readonly StockLedger $ledger) {}
+
     /** All locations (or those of `warehouse_id`): per warehouse, the general one first, then alphabetical. */
     public function index(Request $request, Project $project): JsonResponse
     {
@@ -42,6 +45,10 @@ class LocationController extends Controller
         if ($location->is_default) {
             $data['active'] = true;
         }
+        // A location with stock cannot be switched off: nothing could be taken from it any more.
+        if (($data['active'] ?? true) === false && $this->ledger->holdsStock(locationId: $location->id)) {
+            return response()->json(['message' => __('stock.location_has_stock')], 409);
+        }
         $location->update($data);
 
         return response()->json($this->present($location->refresh()));
@@ -51,6 +58,10 @@ class LocationController extends Controller
     {
         if ($location->is_default) {
             return response()->json(['message' => __('locations.default_protected')], 409);
+        }
+
+        if ($this->ledger->holdsStock(locationId: $location->id)) {
+            return response()->json(['message' => __('stock.location_has_stock')], 409);
         }
 
         $location->delete();
