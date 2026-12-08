@@ -119,6 +119,26 @@ describe('SalePage', () => {
     expect(root().querySelector<HTMLInputElement>('#qty-1')!.value).toBe('2');
   });
 
+  it('sells a package when its button is tapped', async () => {
+    http.verify();
+    fixture.componentInstance['products'].update((all) => [
+      { ...all[0], packagings: [{ id: 9, name: 'Box of 10', factor: '10', sale_price: null }] },
+      ...all.slice(1),
+    ]);
+    fixture.detectChanges();
+
+    [...root().querySelectorAll<HTMLButtonElement>('.packagings button')]
+      .find((b) => b.textContent!.includes('Box of 10'))!
+      .click();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(http.expectOne((r) => r.url.endsWith('sales/preview')).request.body).toEqual({
+      lines: [{ product_id: 1, packaging_id: 9, quantity: '1' }],
+    });
+    expect(root().querySelector('.packagings .count')!.textContent).toContain('1');
+  });
+
   it('clears the search on the first tap and brings back the full grid', async () => {
     const search = root().querySelector<HTMLInputElement>('#search')!;
     search.value = 'compost';

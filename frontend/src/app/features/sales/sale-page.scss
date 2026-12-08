@@ -167,3 +167,20 @@
   border: 1px solid var(--p-primary-color);
   border-radius: 0.5rem;
 }
+
+.packagings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  button {
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    cursor: pointer;
+  }
+}
+
+.count {
+  margin-left: 0.25rem;
+  font-weight: 700;
+}

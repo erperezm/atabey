@@ -18,7 +18,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { EMPTY, Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
 import { Notifier } from '../../core/notifications/notifier';
-import { Product, ProductsApi } from '../catalog/products-api';
+import { Packaging, Product, ProductsApi } from '../catalog/products-api';
 import { PAYMENT_METHODS, PaymentMethod } from '../receivables/customer-payments-api';
 import { Customer, CustomersApi } from '../parties/customers-api';
 import { Sale, SaleLineInput, SalePreview, SalesApi } from './sales-api';
@@ -140,7 +140,13 @@ export class SalePage implements OnInit {
   /** Active products, a page of 100 at a time, until all are here. */
   private loadProducts(page: number): void {
     this.productsApi
-      .list(this.projectId, { status: 'active', per_page: 100, page, sort: 'name' })
+      .list(this.projectId, {
+        status: 'active',
+        per_page: 100,
+        page,
+        sort: 'name',
+        with_packagings: true,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -167,6 +173,19 @@ export class SalePage implements OnInit {
           ?.scrollIntoView({ block: 'center' }),
       );
     }
+  }
+
+  /** A tap on a package (a box of 10) adds one package, priced as the project says. */
+  protected tapPackaging(product: Product, packaging: Packaging): void {
+    this.add(product, packaging.id, packaging.name);
+  }
+
+  /** How many of a package are on the invoice. */
+  protected packagesOf(product: Product, packaging: Packaging): number {
+    const line = this.lines().find(
+      (l) => l.product.id === product.id && l.packagingId === packaging.id,
+    );
+    return line ? Number(line.quantity) : 0;
   }
 
   private add(product: Product, packagingId: number | null, packagingName: string | null): void {

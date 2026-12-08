@@ -62,6 +62,18 @@
               }}
             </span>
           </button>
+          @if (product.packagings?.length) {
+            <div class="packagings">
+              @for (packaging of product.packagings; track packaging.id) {
+                <button type="button" (click)="tapPackaging(product, packaging)">
+                  + {{ packaging.name }}
+                  @if (packagesOf(product, packaging) > 0) {
+                    <span class="count">×{{ packagesOf(product, packaging) }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
           @if (quantityOf(product); as quantity) {
             <label class="visually-hidden" [for]="'qty-' + product.id">{{
               'sale.quantityOf' | transloco: { name: product.name }
