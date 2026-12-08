@@ -3,6 +3,7 @@
 namespace Tests\Feature\Purchasing;
 
 use App\Audit\Activity;
+use App\Models\Batch;
 use App\Models\Category;
 use App\Models\ExpenseCategory;
 use App\Models\Location;
@@ -20,6 +21,7 @@ use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
 use App\Purchasing\PurchaseStatus;
+use App\Stock\StockLedger;
 use App\Warehouse\DefaultLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -587,6 +589,90 @@ class PurchaseTest extends TestCase
     {
         $this->shared('quantity', [$this->cost(['currency' => 'USD', 'amount' => '100'])])->assertCreated()
             ->assertJsonPath('lines.0.allocated_dop', '5707.32')->assertJsonPath('lines.1.allocated_dop', '142.68');
+    }
+
+    public function test_confirming_receives_each_line_as_a_batch_at_its_final_cost(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['expenses' => [$this->cost(['amount' => '2000.00'])]]);
+
+        // 20 boxes of 10 = 200 units; 3010.00 + 2000.00 = 5010.00, so 25.0500 a unit.
+        $response = $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+
+        $response->assertJsonPath('status', 'confirmed')->assertJsonPath('number', 'PUR-000001')
+            ->assertJsonPath('editable', false)
+            ->assertJsonPath('lines.0.final_unit_cost_dop', '25.0500')
+            // The project's default margin of 30% over that cost.
+            ->assertJsonPath('lines.0.suggested_price', '35.7857')->assertJsonPath('lines.0.expected_margin', '30.00');
+        $batch = Batch::query()->firstOrFail();
+        $this->assertSame('25.0500', $batch->unit_cost);
+        $this->assertSame('L-2026-1', $batch->batch_number);
+        $this->assertSame('200.000', app(StockLedger::class)->balance($batch, $this->location));
+        $this->assertSame('confirmed', Purchase::query()->find($id)->status->value);
+    }
+
+    public function test_a_dollar_purchase_enters_inventory_in_pesos(): void
+    {
+        $this->setRate('58.500000');
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['currency' => 'USD', 'lines' => [$this->line(['packaging_id' => null, 'quantity' => '4', 'unit_cost' => '10'])]]);
+
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk()->assertJsonPath('lines.0.final_unit_cost_dop', '585.0000');
+        $this->assertSame('585.0000', Batch::query()->firstOrFail()->unit_cost);
+    }
+
+    public function test_the_product_percent_wins_over_the_default_of_the_project(): void
+    {
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->update(['profit_percent' => '50']));
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['lines' => [$this->line(['packaging_id' => null, 'quantity' => '1', 'unit_cost' => '10'])]]);
+
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk()
+            ->assertJsonPath('lines.0.suggested_price', '20.0000')->assertJsonPath('lines.0.expected_margin', '50.00');
+    }
+
+    public function test_a_purchase_is_confirmed_once_and_then_nobody_edits_it(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+
+        $this->postJson($this->url("/{$id}/confirm"))->assertStatus(409);
+        $this->putJson($this->url("/{$id}"), $this->data())->assertStatus(409);
+        $this->as(ProjectRole::Admin)->putJson($this->url("/{$id}"), $this->data())->assertStatus(409);
+        $this->deleteJson($this->url("/{$id}"))->assertStatus(409);
+        $this->assertSame(1, Batch::query()->count());
+    }
+
+    public function test_numbers_are_handed_out_on_confirming_in_order(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $first = $this->draft();
+        $second = $this->draft();
+
+        $this->postJson($this->url("/{$second}/confirm"))->assertJsonPath('number', 'PUR-000001');
+        $this->postJson($this->url("/{$first}/confirm"))->assertJsonPath('number', 'PUR-000002');
+    }
+
+    public function test_a_line_whose_location_was_switched_off_stops_the_confirmation(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->location->update(['active' => false]));
+
+        $this->postJson($this->url("/{$id}/confirm"))->assertUnprocessable();
+        $this->assertSame(0, Batch::query()->count());
+        $this->assertSame(PurchaseStatus::Draft, Purchase::query()->find($id)->status);
+    }
+
+    public function test_only_who_may_edit_the_draft_confirms_it_and_viewers_cannot(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft();
+
+        $this->as(ProjectRole::Operator)->postJson($this->url("/{$id}/confirm"))->assertForbidden();
+        $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/confirm"))->assertForbidden();
+        $this->as(ProjectRole::Admin)->postJson($this->url("/{$id}/confirm"))->assertOk();
     }
 
     public function test_every_endpoint_is_closed_to_outsiders(): void

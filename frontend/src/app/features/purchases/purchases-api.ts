@@ -35,6 +35,10 @@ export interface PurchaseLine {
   /** Cost of one base unit before and after the expenses, in pesos. */
   original_unit_cost_dop: string;
   final_unit_cost_dop: string;
+  /** Set when the purchase is confirmed: price and profit percent the project suggests, per base unit. */
+  suggested_price: string | null;
+  expected_margin: string | null;
+  batch_id: number | null;
 }
 
 /** A cost that comes with a purchase, such as freight (ATB-5.3). */
@@ -163,6 +167,11 @@ export class PurchasesApi {
 
   update(projectId: number, id: number, purchase: PurchaseInput): Observable<Purchase> {
     return this.api.put<Purchase>(`projects/${projectId}/purchases/${id}`, purchase);
+  }
+
+  /** Confirms the saved draft: the goods enter inventory. */
+  confirm(projectId: number, id: number): Observable<Purchase> {
+    return this.api.post<Purchase>(`projects/${projectId}/purchases/${id}/confirm`, {});
   }
 
   remove(projectId: number, id: number): Observable<void> {

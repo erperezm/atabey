@@ -6,6 +6,7 @@ use App\Expenses\ExpenseAmounts;
 use App\Expenses\PaymentTerms;
 use App\Http\Requests\Purchasing\PurchaseListRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
+use App\Models\Batch;
 use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
@@ -16,8 +17,12 @@ use App\Money\Currency;
 use App\Money\DailyRates;
 use App\Money\Money;
 use App\Money\Scale;
+use App\Numbering\DocumentNumbering;
+use App\Numbering\DocumentType;
+use App\Purchasing\PriceSuggester;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
+use App\Stock\StockLedger;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Http\JsonResponse;
@@ -39,6 +44,9 @@ class PurchaseController extends Controller
         private readonly DailyRates $rates,
         private readonly ExpenseAmounts $amounts,
         private readonly PurchaseCosting $costing,
+        private readonly PriceSuggester $prices,
+        private readonly StockLedger $ledger,
+        private readonly DocumentNumbering $numbering,
     ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
@@ -103,6 +111,59 @@ class PurchaseController extends Controller
             $purchase->update($this->header($request, $project, $purchase));
             $this->saveLines($purchase, $request->validated('lines'));
             $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
+        });
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    /**
+     * Confirms a draft (ATB-5.5): it gets its number, each line becomes a batch in its location
+     * at the final cost of one base unit in pesos (expenses included), and the price and margin
+     * the project would suggest are kept on the line. From then on an operator cannot change it;
+     * voiding (ATB-9.1) and correcting (ATB-9.5) come later.
+     */
+    public function confirm(Request $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        $this->assertEditable($purchase, $request->user());
+
+        DB::transaction(function () use ($request, $project, $purchase): void {
+            // Lock the row so two confirmations of the same draft cannot both receive the goods.
+            $locked = Purchase::query()->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === PurchaseStatus::Draft, 409, __('purchases.already_confirmed'));
+            $locked->load(['lines.product', 'lines.packaging', 'lines.location.warehouse', 'expenses']);
+
+            foreach ($locked->lines as $line) {
+                abort_unless($line->product->active, 422, __('purchases.product_inactive'));
+                abort_unless($line->location->active && $line->location->warehouse->active, 422, __('purchases.location_inactive'));
+            }
+
+            $costs = [];
+            foreach ($this->costing->for($locked) as $row) {
+                $costs[$row['line_id']] = $row;
+            }
+            foreach ($locked->lines as $line) {
+                $cost = $costs[$line->id];
+                $percent = $line->product->profit_percent ?? $project->profit_percent;
+                $suggestion = $this->prices->suggest($cost['final_unit_cost'], $percent, $project->profit_method);
+
+                $batch = new Batch([
+                    'product_id' => $line->product_id, 'batch_number' => $line->batch_number,
+                    'expiry_date' => $line->expiry_date, 'unit_cost' => $cost['final_unit_cost'],
+                ]);
+                $batch->save();
+                $this->ledger->receive($batch, $line->location, $cost['base_quantity'], $locked, $request->user()?->id, null);
+
+                $line->update([
+                    'batch_id' => $batch->id, 'final_unit_cost' => $cost['final_unit_cost'],
+                    'suggested_price' => $suggestion['price'], 'expected_margin' => $suggestion['margin'],
+                ]);
+            }
+
+            $locked->forceFill([
+                'status' => PurchaseStatus::Confirmed,
+                'number' => $this->numbering->next($project, DocumentType::Purchase),
+                'confirmed_at' => Carbon::now(),
+            ])->save();
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
@@ -336,6 +397,9 @@ class PurchaseController extends Controller
                 $row = $costing[$line['id']];
                 $data['lines'][$i] += [
                     'proration_percent' => $purchase->lines[$i]->proration_percent,
+                    'suggested_price' => $purchase->lines[$i]->suggested_price,
+                    'expected_margin' => $purchase->lines[$i]->expected_margin,
+                    'batch_id' => $purchase->lines[$i]->batch_id,
                     'base_quantity' => $row['base_quantity'],
                     'share' => $row['share'],
                     'allocated_dop' => $row['allocated'],

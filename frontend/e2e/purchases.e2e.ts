@@ -166,4 +166,134 @@ test.describe('purchases', () => {
     ]);
     expect(sent!.lines[1]).toMatchObject({ product_id: 6, packaging_id: null, location_id: 20 });
   });
+
+  test('confirms a saved draft so the goods enter inventory', async ({ page }) => {
+    let confirmed = false;
+    const draft = {
+      id: 9,
+      number: null,
+      status: 'draft',
+      purchase_date: '2026-12-05',
+      supplier: { id: 7, name: 'Agro Import SRL' },
+      supplier_invoice: 'A-1001',
+      kind: 'batch',
+      payment_terms: 'cash',
+      due_date: null,
+      origin: null,
+      currency: 'DOP',
+      exchange_rate: '1.000000',
+      rate_overridden: false,
+      proration_method: 'quantity',
+      line_count: 1,
+      total: '60.00',
+      total_dop: '60.00',
+      expenses_total_dop: '0.00',
+      created_by: { id: 1, name: 'Ana' },
+      confirmed_at: null,
+      editable: true,
+      lines: [
+        {
+          id: 31,
+          product: { id: 6, code: 'SOA-001', name: 'Soap', unit: 'Bottle' },
+          packaging: null,
+          quantity: '5.000',
+          unit_cost: '12.0000',
+          line_total: '60.00',
+          line_total_dop: '60.00',
+          batch_number: null,
+          expiry_date: null,
+          location: { id: 10, name: 'General' },
+          warehouse: { id: 1, name: 'Main warehouse' },
+          proration_percent: null,
+          base_quantity: '5.000',
+          share: '100.00',
+          allocated_dop: '0.00',
+          original_unit_cost_dop: '12.0000',
+          final_unit_cost_dop: '12.0000',
+          suggested_price: null,
+          expected_margin: null,
+          batch_id: null,
+        },
+      ],
+      expenses: [],
+    };
+    await page.route('**/api/user', (route) => route.fulfill({ json: user }));
+    await page.route('**/api/projects/4', (route) =>
+      route.fulfill({
+        json: {
+          id: 4,
+          name: 'Cibao',
+          role: 'operator',
+          permissions: ['purchases.view', 'purchases.create', 'purchases.update'],
+        },
+      }),
+    );
+    await page.route('**/api/projects/4/exchange-rates/today', (route) =>
+      route.fulfill({ json: { date: '2026-12-08', rate: '58', missing: false } }),
+    );
+    await page.route('**/api/projects/4/suppliers?**', (route) =>
+      route.fulfill({
+        json: {
+          data: [{ id: 7, name: 'Agro Import SRL' }],
+          meta: { current_page: 1, last_page: 1, per_page: 100, total: 1 },
+        },
+      }),
+    );
+    await page.route('**/api/projects/4/products?**', (route) =>
+      route.fulfill({
+        json: { data: products, meta: { current_page: 1, last_page: 1, per_page: 100, total: 2 } },
+      }),
+    );
+    await page.route('**/api/projects/4/products/*', (route) =>
+      route.fulfill({ json: products[1] }),
+    );
+    await page.route('**/api/projects/4/warehouses', (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 1,
+            name: 'Main warehouse',
+            description: null,
+            is_default: true,
+            active: true,
+            is_mine: true,
+          },
+        ],
+      }),
+    );
+    await page.route('**/api/projects/4/locations', (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 10,
+            warehouse_id: 1,
+            name: 'General',
+            description: null,
+            is_default: true,
+            active: true,
+          },
+        ],
+      }),
+    );
+    await page.route('**/api/projects/4/expense-categories', (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await page.route('**/api/projects/4/purchases?**', (route) =>
+      route.fulfill({
+        json: { data: [], meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 } },
+      }),
+    );
+    await page.route('**/api/projects/4/purchases/9/confirm', (route) => {
+      confirmed = true;
+      return route.fulfill({ json: { ...draft, status: 'confirmed', number: 'PUR-000001' } });
+    });
+    await page.route('**/api/projects/4/purchases/9', (route) => route.fulfill({ json: draft }));
+
+    await page.goto('/projects/4/purchases/9');
+    await expect(page.locator('#quantity-0')).toHaveValue('5');
+    await page.getByRole('button', { name: 'Confirm purchase' }).click();
+
+    await expect(page).toHaveURL(/\/projects\/4\/purchases$/);
+    expect(confirmed).toBe(true);
+  });
 });

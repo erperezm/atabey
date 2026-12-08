@@ -6791,6 +6791,327 @@
         }
       }
     },
+    "/projects/{project}/purchases/{purchase}/confirm": {
+      "post": {
+        "operationId": "projects.purchases.confirm",
+        "summary": "Confirms a draft (ATB-5.5): it gets its number, each line becomes a batch in its location\nat the final cost of one base unit in pesos (expenses included), and the price and margin\nthe project would suggest are kept on the line. From then on an operator cannot change it;\nvoiding (ATB-9.1) and correcting (ATB-9.5) come later",
+        "tags": ["Purchase"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "purchase",
+            "in": "path",
+            "required": true,
+            "description": "The purchase ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["draft", "confirmed", "voided"]
+                    },
+                    "purchase_date": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "supplier_invoice": {
+                      "type": ["string", "null"]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["batch", "container"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "due_date": {
+                      "type": ["string", "null"]
+                    },
+                    "origin": {
+                      "type": ["string", "null"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "exchange_rate": {
+                      "type": "string"
+                    },
+                    "rate_overridden": {
+                      "type": "boolean"
+                    },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
+                    "line_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expenses_total_dop": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    },
+                    "total_dop": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "confirmed_at": {
+                      "type": ["string", "null"]
+                    },
+                    "editable": {
+                      "type": "boolean",
+                      "description": "Whether the person asking may change it, so the screen can offer it."
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name", "unit"]
+                          },
+                          "packaging": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "factor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "factor"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "unit_cost": {
+                            "type": "string"
+                          },
+                          "line_total": {
+                            "type": "string"
+                          },
+                          "line_total_dop": {
+                            "type": "string"
+                          },
+                          "batch_number": {
+                            "type": ["string", "null"]
+                          },
+                          "expiry_date": {
+                            "type": ["string", "null"]
+                          },
+                          "location": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "warehouse": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "product",
+                          "packaging",
+                          "quantity",
+                          "unit_cost",
+                          "line_total",
+                          "line_total_dop",
+                          "batch_number",
+                          "expiry_date",
+                          "location",
+                          "warehouse"
+                        ]
+                      }
+                    },
+                    "expenses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "amount_dop": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "currency",
+                          "exchange_rate",
+                          "amount",
+                          "amount_dop"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "purchase_date",
+                    "supplier",
+                    "supplier_invoice",
+                    "kind",
+                    "payment_terms",
+                    "due_date",
+                    "origin",
+                    "currency",
+                    "exchange_rate",
+                    "rate_overridden",
+                    "proration_method",
+                    "line_count",
+                    "expenses_total_dop",
+                    "total",
+                    "total_dop",
+                    "created_by",
+                    "confirmed_at",
+                    "editable",
+                    "lines",
+                    "expenses"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/login": {
       "post": {
         "operationId": "login",

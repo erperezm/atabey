@@ -853,6 +853,11 @@
     "percent": "Percent of the expenses",
     "percentTotal": "Percentages add up to",
     "costPerUnit": "Cost per unit",
-    "expensePart": "expenses"
+    "expensePart": "expenses",
+    "confirm": "Confirm purchase",
+    "confirmed": "The purchase was confirmed and the goods are in inventory.",
+    "saveFirst": "Save your changes before confirming.",
+    "suggestedPrice": "Suggested price per unit",
+    "expectedMargin": "margin"
   }
 }

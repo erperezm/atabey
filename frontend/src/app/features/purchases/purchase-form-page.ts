@@ -282,6 +282,27 @@ export class PurchaseFormPage implements OnInit {
     return this.lines.controls.reduce((sum, line) => sum + this.lineTotal(line), 0);
   }
 
+  /** Confirms the draft as saved: the goods enter inventory at their final cost. */
+  protected confirm(): void {
+    if (this.purchaseId === null || this.busy() || this.readOnly() || this.form.dirty) return;
+    this.busy.set(true);
+    this.errors.set({});
+    this.purchases
+      .confirm(this.projectId, this.purchaseId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.notifier.success(this.transloco.translate('purchases.confirmed'));
+          void this.router.navigate(this.listLink);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.busy.set(false);
+          const body = err.error as { message?: string } | null;
+          this.errors.set({ _: body?.message ?? this.transloco.translate('purchases.error') });
+        },
+      });
+  }
+
   protected save(): void {
     if (this.form.invalid || this.busy() || this.readOnly()) {
       this.form.markAllAsTouched();

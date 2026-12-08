@@ -22,6 +22,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $batch_number
  * @property Carbon|null $expiry_date
  * @property int $location_id
+ * @property int|null $batch_id The batch confirming created
+ * @property numeric-string|null $final_unit_cost Pesos per base unit, expenses included
+ * @property numeric-string|null $suggested_price Pesos per base unit, before ITBIS
+ * @property numeric-string|null $expected_margin Percent of the suggested price that is profit
  * @property numeric-string|null $proration_percent Share of the expenses, for the manual method
  * @property-read Product $product
  * @property-read Packaging|null $packaging
@@ -35,6 +39,7 @@ class PurchaseLine extends Model
     protected $fillable = [
         'position', 'product_id', 'packaging_id', 'quantity', 'unit_cost', 'batch_number',
         'expiry_date', 'location_id', 'proration_percent',
+        'batch_id', 'final_unit_cost', 'suggested_price', 'expected_margin',
     ];
 
     protected function auditLogName(): string
