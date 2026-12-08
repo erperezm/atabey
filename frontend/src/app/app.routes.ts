@@ -38,6 +38,12 @@ export const routes: Routes = [
       import('./features/auth/reset-password-page').then((m) => m.ResetPasswordPage),
   },
   {
+    // Defaults of a project (ATB-2.6). The API lets in the project admin and the platform admin.
+    path: 'projects/:id/settings',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/projects/settings-page').then((m) => m.SettingsPage),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),

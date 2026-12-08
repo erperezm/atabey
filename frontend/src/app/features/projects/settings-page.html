@@ -1,0 +1,108 @@
+<h1>{{ 'settings.title' | transloco }}</h1>
+<p class="hint">{{ 'settings.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'settings.loadError' | transloco }}</p>
+} @else if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <fieldset>
+      <legend>{{ 'settings.pricing' | transloco }}</legend>
+
+      <div class="field">
+        <label for="profit-method">{{ 'settings.profitMethod' | transloco }}</label>
+        <select id="profit-method" formControlName="profit_method">
+          @for (method of profitMethods; track method) {
+            <option [value]="method">{{ 'settings.profitMethods.' + method | transloco }}</option>
+          }
+        </select>
+        <span class="hint">{{ 'settings.profitHint' | transloco }}</span>
+      </div>
+
+      <div class="field">
+        <label for="profit-percent">{{ 'settings.profitPercent' | transloco }}</label>
+        <input
+          pInputText
+          id="profit-percent"
+          type="number"
+          step="0.01"
+          min="0"
+          formControlName="profit_percent"
+          inputmode="decimal"
+        />
+        @if (errors()['profit_percent']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="itbis-rate">{{ 'settings.itbisRate' | transloco }}</label>
+        <input
+          pInputText
+          id="itbis-rate"
+          type="number"
+          step="0.01"
+          min="0"
+          max="100"
+          formControlName="itbis_rate"
+          inputmode="decimal"
+        />
+        @if (errors()['itbis_rate']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <label class="check">
+        <input type="checkbox" formControlName="prices_include_itbis" />
+        {{ 'settings.pricesIncludeItbis' | transloco }}
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'settings.stock' | transloco }}</legend>
+
+      <div class="field">
+        <label for="proration-method">{{ 'settings.prorationMethod' | transloco }}</label>
+        <select id="proration-method" formControlName="proration_method">
+          @for (method of prorationMethods; track method) {
+            <option [value]="method">
+              {{ 'settings.prorationMethods.' + method | transloco }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="expiry-days">{{ 'settings.expiryDays' | transloco }}</label>
+        <input
+          pInputText
+          id="expiry-days"
+          type="number"
+          step="1"
+          min="0"
+          formControlName="expiry_warning_days"
+          inputmode="numeric"
+        />
+        @if (errors()['expiry_warning_days']; as message) {
+          <span class="error" role="alert">{{ message }}</span>
+        }
+      </div>
+    </fieldset>
+
+    <p-button
+      type="submit"
+      [label]="'settings.save' | transloco"
+      [loading]="busy()"
+      [disabled]="busy()"
+    />
+  </form>
+
+  <section class="backup">
+    <h2>{{ 'settings.backupTitle' | transloco }}</h2>
+    <p class="hint">{{ 'settings.backupHint' | transloco }}</p>
+    <a [href]="backupUrl" download>{{ 'settings.backupDownload' | transloco }}</a>
+  </section>
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'settings.back' | transloco }}</a>
+</p>

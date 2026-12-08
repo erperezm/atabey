@@ -97,3 +97,24 @@ Rules: nobody deactivates their own account, and the last active platform admin 
 Sessions: sign-in already refused inactive users; the `user.active` middleware (`EnsureUserIsActive`, after `auth:sanctum` on every authenticated route) answers 401 and closes the session of someone deactivated while signed in, so it stops on their next request.
 
 Angular: `/admin/users` (menu "Users", platform admin only) and a "Remove" button per row in the members page, which asks for a second click. Tests: `UserDeactivationTest`, the specs of `UsersPage` and `MembersPage`, and `e2e/users.e2e.ts`.
+
+## Project settings (ATB-2.6)
+
+Defaults of the business, stored as columns of `projects` (one set per project). They are what prices, taxes, expense proration and expiry alerts will read as those modules arrive.
+
+| Setting                | Values                                  | Default    |
+| ---------------------- | --------------------------------------- | ---------- |
+| `profit_method`        | `margin` or `markup`                    | `margin`   |
+| `profit_percent`       | 0 to 1000 (margin: below 100)           | 30.00      |
+| `itbis_rate`           | 0 to 100                                | 18.00      |
+| `prices_include_itbis` | true or false                           | false      |
+| `proration_method`     | `quantity`, `value`, `weight`, `manual` | `quantity` |
+| `expiry_warning_days`  | 0 to 3650                               | 30         |
+
+Margin is a share of the price (cost 70 and margin 30% give 100); markup is added to the cost (cost 70 and markup 30% give 91). A margin of 100% or more is refused because it would need an infinite price, also when switching back from a markup that was stored with a larger percentage.
+
+API: `GET /api/projects/{project}/settings` for every member; `PATCH` for the project admin or the platform admin (`project.manager`, permission `settings.manage`), and only the fields sent change. An archived project answers 423. Percentages are returned as strings (`"30.00"`) to avoid float drift.
+
+Angular: `/projects/:id/settings`, linked from the project home to those who hold `settings.manage`, with the project backup download. The logo upload arrives with ATB-3.5.
+
+Tests: `ProjectSettingsTest`, the specs of `SettingsPage` and `ProjectHomePage`, and `e2e/settings.e2e.ts`.

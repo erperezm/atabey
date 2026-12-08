@@ -30,7 +30,7 @@ class PermissionsTest extends TestCase
         'operator' => ['stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give'],
         'admin' => [
             'stats.sales.view', 'stats.purchases.view', 'stats.inventory.view', 'cost.view', 'discount.give',
-            'stats.finance.view', 'members.manage',
+            'stats.finance.view', 'members.manage', 'settings.manage',
         ],
     ];
 
