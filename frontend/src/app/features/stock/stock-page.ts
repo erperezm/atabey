@@ -12,6 +12,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { InputTextModule } from 'primeng/inputtext';
 
+import { CanDirective } from '../../core/projects/can.directive';
 import { Warehouse, WarehousesApi } from '../warehouse/warehouses-api';
 import { StockApi, StockDetail, StockPage as Page } from './stock-api';
 
@@ -22,7 +23,7 @@ import { StockApi, StockDetail, StockPage as Page } from './stock-api';
  */
 @Component({
   selector: 'app-stock-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, InputTextModule],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, InputTextModule, CanDirective],
   templateUrl: './stock-page.html',
   styleUrl: './stock-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

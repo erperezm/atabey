@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
+import { ProjectPermissions } from '../../core/projects/project-permissions';
 import { StockDetail, StockPage as Page } from './stock-api';
 import { StockPage } from './stock-page';
 
@@ -62,6 +63,7 @@ describe('StockPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: ProjectPermissions, useValue: { can: () => false } },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '4' }) } },

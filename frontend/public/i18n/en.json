@@ -813,7 +813,31 @@
     },
     "moveStock": "Move stock",
     "writeOff": "Write off goods",
-    "expiryLink": "Expiring batches"
+    "expiryLink": "Expiring batches",
+    "count": {
+      "title": "Physical count",
+      "hint": "Type what you found on the shelves. Rows left empty were not counted and stay as they are. Differences adjust the stock and go to the audit log.",
+      "warehouse": "Warehouse",
+      "choose": "Choose a warehouse…",
+      "empty": "This warehouse holds no stock.",
+      "product": "Product",
+      "batch": "Batch",
+      "location": "Location",
+      "system": "System",
+      "counted": "Counted",
+      "countedOf": "Counted of {{ name }}",
+      "difference": "Difference",
+      "cost": "Cost (RD$)",
+      "summary": "{{ n }} rows counted, {{ d }} with a difference.",
+      "reason": "Reason for the adjustment",
+      "apply": "Apply count",
+      "saved": "The count was applied and the stock adjusted.",
+      "error": "The count could not be applied. Try again.",
+      "history": "Counts made",
+      "noHistory": "No count has been made yet.",
+      "back": "Back to stock"
+    },
+    "countLink": "Physical count"
   },
   "purchases": {
     "title": "Purchases",

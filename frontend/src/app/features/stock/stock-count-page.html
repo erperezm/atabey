@@ -1,0 +1,128 @@
+<h1>{{ 'stock.count.title' | transloco }}</h1>
+<p class="hint">{{ 'stock.count.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.loadError' | transloco }}</p>
+}
+
+<div class="filter">
+  <label for="warehouse">{{ 'stock.count.warehouse' | transloco }}</label>
+  <select id="warehouse" (change)="pick($any($event.target).value)">
+    <option value="">{{ 'stock.count.choose' | transloco }}</option>
+    @for (w of warehouses(); track w.id) {
+      <option [value]="w.id">{{ w.name }}</option>
+    }
+  </select>
+</div>
+
+@if (sheet(); as current) {
+  @if (current.data.length === 0) {
+    <p class="hint">{{ 'stock.count.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'stock.count.product' | transloco }}</th>
+          <th scope="col">{{ 'stock.count.batch' | transloco }}</th>
+          <th scope="col">{{ 'stock.count.location' | transloco }}</th>
+          <th scope="col">{{ 'stock.count.system' | transloco }}</th>
+          <th scope="col">{{ 'stock.count.counted' | transloco }}</th>
+          <th scope="col">{{ 'stock.count.difference' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of current.data; track key(row)) {
+          <tr>
+            <th scope="row">{{ row.product.code }} · {{ row.product.name }}</th>
+            <td>{{ row.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
+            <td>{{ row.location.name }}</td>
+            <td>{{ row.system }}</td>
+            <td>
+              <input
+                type="number"
+                step="0.001"
+                min="0"
+                inputmode="decimal"
+                [attr.aria-label]="'stock.count.countedOf' | transloco: { name: row.product.name }"
+                [ngModel]="counted()[key(row)] ?? ''"
+                (ngModelChange)="type(row, $event)"
+              />
+            </td>
+            <td [class.gap]="differenceOf(row) !== '' && differenceOf(row) !== '0'">
+              {{ differenceOf(row) }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <p class="hint">
+      {{ 'stock.count.summary' | transloco: { n: entries().length, d: differences() } }}
+    </p>
+
+    <div class="field">
+      <label for="reason">{{ 'stock.count.reason' | transloco }}</label>
+      <input
+        id="reason"
+        maxlength="255"
+        autocomplete="off"
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+      />
+    </div>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <button type="button" [disabled]="!canApply()" (click)="apply()">
+      {{ 'stock.count.apply' | transloco }}
+    </button>
+  }
+}
+
+<h2>{{ 'stock.count.history' | transloco }}</h2>
+@if (history(); as page) {
+  @if (page.data.length === 0) {
+    <p class="hint">{{ 'stock.count.noHistory' | transloco }}</p>
+  } @else {
+    @for (c of page.data; track c.id) {
+      <details>
+        <summary>
+          {{ c.created_at.slice(0, 10) }} · {{ c.warehouse.name }} · {{ c.reason }} ·
+          {{ c.created_by }}
+        </summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'stock.count.product' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.batch' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.location' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.system' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.counted' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.difference' | transloco }}</th>
+              <th scope="col">{{ 'stock.count.cost' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of c.lines; track $index) {
+              <tr>
+                <th scope="row">{{ l.product.code }} · {{ l.product.name }}</th>
+                <td>{{ l.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
+                <td>{{ l.location.name }}</td>
+                <td>{{ l.system }}</td>
+                <td>{{ l.counted }}</td>
+                <td>{{ l.difference }}</td>
+                <td>{{ l.difference_cost }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </details>
+    }
+  }
+}
+
+<p>
+  <a [routerLink]="stockLink">{{ 'stock.count.back' | transloco }}</a>
+</p>

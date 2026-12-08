@@ -91,7 +91,9 @@
                 "purchase_expense",
                 "stock_transfer",
                 "shrinkage_reason",
-                "shrinkage"
+                "shrinkage",
+                "stock_count",
+                "stock_count_line"
               ]
             }
           },
@@ -8036,6 +8038,448 @@
         }
       }
     },
+    "/projects/{project}/stock/counts/sheet": {
+      "get": {
+        "operationId": "projects.stock.counts.sheet",
+        "summary": "What the system holds in a warehouse, by batch and location: the sheet to count against",
+        "tags": ["StockCount"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "warehouse": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "batch": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "batch_number": {
+                                "type": ["string", "null"]
+                              },
+                              "expiry_date": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["id", "batch_number", "expiry_date"]
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name", "unit"]
+                          },
+                          "location": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "system": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["batch", "product", "location", "system"]
+                      }
+                    }
+                  },
+                  "required": ["warehouse", "data"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/counts": {
+      "get": {
+        "operationId": "projects.stock.counts.index",
+        "summary": "The counts made, newest first",
+        "tags": ["StockCount"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": ["string", "null"]
+                          },
+                          "warehouse": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "created_by": {
+                            "type": ["string", "null"]
+                          },
+                          "lines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "batch": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "batch_number": {
+                                      "type": ["string", "null"]
+                                    }
+                                  },
+                                  "required": ["id", "batch_number"]
+                                },
+                                "product": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "code": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["id", "code", "name"]
+                                },
+                                "location": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["id", "name"]
+                                },
+                                "system": {
+                                  "type": "string"
+                                },
+                                "counted": {
+                                  "type": "string"
+                                },
+                                "difference": {
+                                  "type": "string"
+                                },
+                                "difference_cost": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "batch",
+                                "product",
+                                "location",
+                                "system",
+                                "counted",
+                                "difference",
+                                "difference_cost"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "created_at",
+                          "warehouse",
+                          "reason",
+                          "created_by",
+                          "lines"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.stock.counts.store",
+        "tags": ["StockCount"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockCountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "warehouse": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "created_by": {
+                      "type": ["string", "null"]
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "batch": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "batch_number": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["id", "batch_number"]
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name"]
+                          },
+                          "location": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "system": {
+                            "type": "string"
+                          },
+                          "counted": {
+                            "type": "string"
+                          },
+                          "difference": {
+                            "type": "string"
+                          },
+                          "difference_cost": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "batch",
+                          "product",
+                          "location",
+                          "system",
+                          "counted",
+                          "difference",
+                          "difference_cost"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["id", "created_at", "warehouse", "reason", "created_by", "lines"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/stock/expiry": {
       "get": {
         "operationId": "projects.stock.expiry",
@@ -11156,6 +11600,41 @@
         },
         "required": ["batch_id", "location_id", "shrinkage_reason_id", "quantity"],
         "title": "ShrinkageRequest"
+      },
+      "StockCountRequest": {
+        "type": "object",
+        "description": "Applying a physical count of one warehouse (ATB-7.6): what was counted, and why it is adjusted.",
+        "properties": {
+          "warehouse_id": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "batch_id": {
+                  "type": "integer"
+                },
+                "location_id": {
+                  "type": "integer"
+                },
+                "counted": {
+                  "type": "number"
+                }
+              },
+              "required": ["batch_id", "location_id", "counted"]
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": ["warehouse_id", "reason", "lines"],
+        "title": "StockCountRequest"
       },
       "StockShipmentRequest": {
         "type": "object",
