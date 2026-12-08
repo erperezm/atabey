@@ -38,7 +38,13 @@ class AuditLogTest extends TestCase
     }
 
     /** Runs the callback as the admin, inside the project, as a request would. */
-    private function asAdmin(callable $callback): mixed
+    /**
+     * @template T
+     *
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    private function asAdmin(\Closure $callback): mixed
     {
         $this->actingAs($this->admin, 'web');
 
@@ -167,7 +173,8 @@ class AuditLogTest extends TestCase
         $entry = $this->entries()->first();
 
         $this->expectException(AuditLogIsAppendOnly::class);
-        app(CurrentProject::class)->runAs($this->project, fn () => $entry->update(['description' => 'tampered']));
+        app(CurrentProject::class)->set($this->project);
+        $entry->update(['description' => 'tampered']);
     }
 
     public function test_an_entry_cannot_be_deleted(): void
@@ -175,7 +182,8 @@ class AuditLogTest extends TestCase
         $entry = $this->entries()->first();
 
         $this->expectException(AuditLogIsAppendOnly::class);
-        app(CurrentProject::class)->runAs($this->project, fn () => $entry->delete());
+        app(CurrentProject::class)->set($this->project);
+        $entry->delete();
     }
 
     public function test_mass_updates_and_deletes_are_refused(): void
@@ -211,15 +219,13 @@ class AuditLogTest extends TestCase
 
     public function test_every_project_owned_model_is_audited_or_listed_here_as_exempt(): void
     {
-        // Models that hold no business data of their own and so need no history.
-        $exempt = [];
         $offenders = [];
 
         foreach (glob(app_path('Models/*.php')) as $file) {
             $class = 'App\\Models\\'.basename($file, '.php');
             $reflection = new ReflectionClass($class);
 
-            if (! $reflection->isSubclassOf(Model::class) || $reflection->isAbstract() || in_array($class, $exempt, true)) {
+            if (! $reflection->isSubclassOf(Model::class) || $reflection->isAbstract()) {
                 continue;
             }
 
