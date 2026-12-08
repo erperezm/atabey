@@ -1,0 +1,129 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+
+import { CanDirective } from '../../core/projects/can.directive';
+import { Category, CategoriesApi } from './categories-api';
+
+/**
+ * Product categories (ATB-3.1): everyone reads the list; the buttons to add, rename and delete
+ * show only to those whose role allows it. The API enforces the same rules.
+ */
+@Component({
+  selector: 'app-categories-page',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    CanDirective,
+  ],
+  templateUrl: './categories-page.html',
+  styleUrl: './categories-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CategoriesPage implements OnInit {
+  private readonly api = inject(CategoriesApi);
+  private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly projectId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
+  protected readonly categories = signal<Category[] | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly error = signal<string | null>(null);
+  /** The category being renamed, and the one asking to be deleted. */
+  protected readonly editing = signal<number | null>(null);
+  protected readonly deleting = signal<number | null>(null);
+  protected readonly homeLink = ['/projects', this.projectId];
+
+  private readonly fb = inject(FormBuilder).nonNullable;
+  protected readonly addForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(80)]],
+  });
+  protected readonly renameForm = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(80)]],
+  });
+
+  ngOnInit(): void {
+    this.reload();
+  }
+
+  protected add(): void {
+    if (this.addForm.invalid || this.busy()) {
+      this.addForm.markAllAsTouched();
+      return;
+    }
+    this.run(this.api.create(this.projectId, this.addForm.getRawValue().name.trim()), () =>
+      this.addForm.reset(),
+    );
+  }
+
+  protected startRename(category: Category): void {
+    this.deleting.set(null);
+    this.error.set(null);
+    this.renameForm.setValue({ name: category.name });
+    this.editing.set(category.id);
+  }
+
+  protected rename(category: Category): void {
+    if (this.renameForm.invalid || this.busy()) {
+      this.renameForm.markAllAsTouched();
+      return;
+    }
+    this.run(
+      this.api.rename(this.projectId, category.id, this.renameForm.getRawValue().name.trim()),
+      () => this.editing.set(null),
+    );
+  }
+
+  protected remove(category: Category): void {
+    this.run(this.api.remove(this.projectId, category.id), () => this.deleting.set(null));
+  }
+
+  /** Runs a change, then shows the fresh list; shows the server's reason when it refuses. */
+  private run(request: Observable<unknown>, done: () => void): void {
+    this.busy.set(true);
+    this.error.set(null);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        done();
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        const fields = (err.error as { errors?: Record<string, string[]> } | null)?.errors;
+        this.error.set(
+          (err.status === 422 ? Object.values(fields ?? {})[0]?.[0] : undefined) ??
+            this.transloco.translate('categories.error'),
+        );
+      },
+    });
+  }
+
+  private reload(): void {
+    this.failed.set(false);
+    this.api
+      .list(this.projectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (categories) => this.categories.set(categories),
+        error: () => this.failed.set(true),
+      });
+  }
+}

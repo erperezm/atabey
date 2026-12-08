@@ -193,7 +193,8 @@
     "loadError": "We could not load the projects. Try again.",
     "settings": "Settings",
     "exchangeRates": "USD rate",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "categories": "Categories"
   },
   "members": {
     "title": "Project members",
@@ -317,5 +318,23 @@
     "back": "Back to the project",
     "historyTitle": "History of changes",
     "noHistory": "No changes recorded yet."
+  },
+  "categories": {
+    "title": "Categories",
+    "hint": "Group products (fertilizers, fungicides…) so you can filter and report by them.",
+    "name": "Name",
+    "add": "Add category",
+    "empty": "There are no categories yet.",
+    "actions": "Actions",
+    "rename": "Rename",
+    "renameOf": "Rename {{ name }}",
+    "delete": "Delete",
+    "deleteOf": "Delete {{ name }}",
+    "confirmDelete": "Confirm delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The change could not be saved.",
+    "loadError": "The categories could not be loaded.",
+    "back": "Back to the project"
   }
 }
