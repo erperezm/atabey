@@ -206,7 +206,8 @@
     "stock": "Stock",
     "purchases": "Purchases",
     "shrinkageReasons": "Shrinkage reasons",
-    "shrinkage": "Write off goods"
+    "shrinkage": "Write off goods",
+    "payables": "Accounts payable"
   },
   "members": {
     "title": "Project members",
@@ -1089,5 +1090,42 @@
     "voidedBy": "Voided: {{ reason }}",
     "delete": "Delete",
     "confirmDelete": "Confirm delete"
+  },
+  "payables": {
+    "title": "Accounts payable",
+    "hint": "What the business owes its suppliers for purchases and expenses bought on credit. A debt is created when the document is confirmed and falls due after the supplier's credit days.",
+    "search": "Search debts",
+    "searchPlaceholder": "Supplier name or tax id",
+    "searchButton": "Search",
+    "clear": "Clear",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "statuses": {
+      "open": "Owed",
+      "paid": "Paid",
+      "voided": "Cancelled"
+    },
+    "onlyOverdue": "Only overdue",
+    "supplier": "Supplier",
+    "document": "Document",
+    "issued": "Issued",
+    "due": "Due date",
+    "amount": "Amount",
+    "balance": "Balance",
+    "daysOverdue": "{{ days }} days overdue",
+    "actions": "Actions",
+    "changeDue": "Change due date",
+    "changeDueOf": "Change the due date of {{ name }}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "error": "The due date could not be changed. Try again.",
+    "loadError": "The debts could not be loaded.",
+    "empty": "Nothing is owed yet. Credit purchases and expenses appear here once confirmed.",
+    "noMatches": "No debt matches the search.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{ page }} of {{ pages }} ({{ total }} debts)",
+    "back": "Back to the project"
   }
 }

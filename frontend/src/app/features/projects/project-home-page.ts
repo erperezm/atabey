@@ -121,6 +121,13 @@ interface ExpirySummary {
           }}</a>
         </p>
       }
+      @if (current.permissions.includes('payables.view')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'payables']">{{
+            'projects.payables' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('audit.view')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'audit-log']">{{
