@@ -322,4 +322,17 @@ class ExpenseTest extends TestCase
 
         $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
     }
+
+    public function test_an_admin_deletes_a_voided_expense_but_not_a_confirmed_one(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->postJson($this->url(), $this->data())->assertCreated()->json('id');
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/{$id}"))->assertStatus(409);
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Paid twice'])->assertOk();
+        $this->deleteJson($this->url("/{$id}"))->assertNoContent();
+
+        $this->assertSame(0, Expense::query()->count());
+    }
 }

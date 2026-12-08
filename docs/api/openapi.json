@@ -2292,7 +2292,7 @@
       },
       "delete": {
         "operationId": "projects.expenses.destroy",
-        "summary": "Only a draft is deleted here; removing confirmed records is ATB-9.2",
+        "summary": "A draft, or an expense voided and then reviewed (ATB-9.2), is deleted; a confirmed one is voided first",
         "tags": ["Expense"],
         "parameters": [
           {
@@ -7182,7 +7182,7 @@
       },
       "delete": {
         "operationId": "projects.purchases.destroy",
-        "summary": "Only a draft is deleted here; removing confirmed records is ATB-9.2",
+        "summary": "A draft is deleted by anyone who may delete; a voided purchase is deleted after review\n(ATB-9.2). A confirmed one stands: it is voided first. Its batches and stock movements stay,\nsince they are the history of the stock",
         "tags": ["Purchase"],
         "parameters": [
           {
@@ -8522,6 +8522,63 @@
       }
     },
     "/projects/{project}/sales/{sale}": {
+      "delete": {
+        "operationId": "projects.sales.destroy",
+        "summary": "Deletes a voided sale after review (ATB-9.2), with its lines. A sale that stands is voided\nfirst. The stock movements stay: they are the history, and the void already balanced them",
+        "tags": ["Sale"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": ["Only a voided sale can be deleted. Void it first."]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
       "get": {
         "operationId": "projects.sales.show",
         "tags": ["Sale"],
@@ -9388,6 +9445,65 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/shrinkages/{shrinkage}": {
+      "delete": {
+        "operationId": "projects.stock.shrinkages.destroy",
+        "summary": "Deletes a voided write-off after review (ATB-9.2). The stock movements stay as history",
+        "tags": ["Shrinkage"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "shrinkage",
+            "in": "path",
+            "required": true,
+            "description": "The shrinkage ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": ["Only a voided write-off can be deleted. Void it first."]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
           }
         }
       }
@@ -11674,6 +11790,65 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stock/transfers/{transfer}": {
+      "delete": {
+        "operationId": "projects.stock.transfers.destroy",
+        "summary": "Deletes a voided transfer after review (ATB-9.2). The stock movements stay as history",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "description": "The transfer ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "409": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": ["Only a voided transfer can be deleted. Void it first."]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
           }
         }
       }

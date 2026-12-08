@@ -263,6 +263,11 @@ export class StockApi {
     });
   }
 
+  /** Deletes a voided transfer after review. */
+  removeTransfer(projectId: number, id: number): Observable<void> {
+    return this.api.delete<void>(`projects/${projectId}/stock/transfers/${id}`);
+  }
+
   /** Calls goods in transit back to the origin warehouse. */
   cancel(projectId: number, id: number, locationId: number | null): Observable<StockTransfer> {
     return this.api.post<StockTransfer>(`projects/${projectId}/stock/transfers/${id}/cancel`, {

@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -73,6 +74,8 @@ export class StockTransfersPage implements OnInit {
   protected readonly busy = signal(false);
   /** Messages of the server by field, plus `_` for a failure without one. */
   protected readonly errors = signal<Record<string, string>>({});
+  /** The voided transfer asking to be deleted. */
+  protected readonly deleting = signal<number | null>(null);
   /** What went wrong with a void, shown next to its reason. */
   protected readonly voidError = computed(() => this.errors()['_'] ?? null);
   protected readonly stockLink = ['/projects', this.projectId, 'stock'];
@@ -279,12 +282,18 @@ export class StockTransfersPage implements OnInit {
     this.land(move, this.api.voidTransfer(this.projectId, move.id, reason), 'voided');
   }
 
+  /** Deletes a voided transfer after review; its stock movements stay as history. */
+  protected remove(move: StockTransfer): void {
+    this.deleting.set(null);
+    this.land(move, this.api.removeTransfer(this.projectId, move.id), 'deleted');
+  }
+
   /** Calls goods in transit back to their origin warehouse. */
   protected callBack(move: StockTransfer): void {
     this.land(move, this.api.cancel(this.projectId, move.id, null), 'cancelled');
   }
 
-  private land(move: StockTransfer, request: ReturnType<StockApi['receive']>, done: string): void {
+  private land(move: StockTransfer, request: Observable<unknown>, done: string): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.errors.set({});

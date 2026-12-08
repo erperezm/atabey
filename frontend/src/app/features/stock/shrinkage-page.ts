@@ -61,6 +61,8 @@ export class ShrinkagePage implements OnInit {
   /** Messages of the server by field, plus `_` for a failure without one. */
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly voidError = signal<string | null>(null);
+  /** The voided write-off asking to be deleted. */
+  protected readonly deleting = signal<number | null>(null);
   protected readonly stockLink = ['/projects', this.projectId, 'stock'];
   protected readonly reasonsLink = ['/projects', this.projectId, 'shrinkage-reasons'];
 
@@ -192,6 +194,28 @@ export class ShrinkagePage implements OnInit {
           this.busy.set(false);
           this.notifier.success(this.transloco.translate('shrinkage.voided'));
           this.reloadBatches();
+          this.loadHistory(page);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.busy.set(false);
+          const body = err.error as { message?: string } | null;
+          this.voidError.set(body?.message ?? this.transloco.translate('shrinkage.error'));
+        },
+      });
+  }
+
+  /** Deletes a voided write-off after review; its stock movements stay as history. */
+  protected remove(row: Shrinkage, page: number): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.voidError.set(null);
+    this.api
+      .remove(this.projectId, row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.deleting.set(null);
           this.loadHistory(page);
         },
         error: (err: HttpErrorResponse) => {

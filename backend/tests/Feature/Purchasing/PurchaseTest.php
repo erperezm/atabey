@@ -767,4 +767,21 @@ class PurchaseTest extends TestCase
         $this->postJson($this->url("/{$id}/confirm"))->assertOk();
         $this->as(ProjectRole::Viewer)->postJson($this->url("/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
     }
+
+    public function test_an_admin_deletes_a_voided_purchase_but_never_a_confirmed_one(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $id = $this->draft(['expenses' => [$this->cost(['amount' => '2000.00'])]]);
+        $this->postJson($this->url("/{$id}/confirm"))->assertOk();
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/{$id}"))->assertStatus(409);
+        $this->postJson($this->url("/{$id}/void"), ['reason' => 'Wrong supplier'])->assertOk();
+        $this->as(ProjectRole::Operator)->deleteJson($this->url("/{$id}"))->assertForbidden();
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/{$id}"))->assertNoContent();
+
+        $this->assertSame(0, Purchase::query()->count());
+        $this->assertSame(0, PurchaseExpense::query()->count());
+        // The stock history stays: the receipt and its reversal.
+        $this->assertSame('0.000', app(StockLedger::class)->balance(Batch::query()->firstOrFail(), $this->location));
+    }
 }

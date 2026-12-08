@@ -830,7 +830,8 @@
         "cancelled": "Devuelto",
         "voided": "Anulado"
       },
-      "voided": "El traslado fue anulado. La mercancía volvió a donde estaba."
+      "voided": "El traslado fue anulado. La mercancía volvió a donde estaba.",
+      "deleted": "El traslado fue eliminado."
     },
     "moveStock": "Mover existencias",
     "writeOff": "Dar de baja mercancía",
@@ -1050,7 +1051,8 @@
     "back": "Volver al stock",
     "actions": "Acciones",
     "voided": "Merma anulada. Los productos volvieron al stock.",
-    "voidedBy": "Anulada: {{ reason }}"
+    "voidedBy": "Anulada: {{ reason }}",
+    "deleted": "Merma eliminada."
   },
   "shrinkageReasons": {
     "title": "Motivos de merma",
@@ -1076,6 +1078,8 @@
     "reasonRequired": "Di por qué la anulas (al menos 3 caracteres).",
     "confirm": "Confirmar anulación",
     "cancel": "Cancelar",
-    "voidedBy": "Anulado: {{ reason }}"
+    "voidedBy": "Anulado: {{ reason }}",
+    "delete": "Eliminar",
+    "confirmDelete": "Confirmar eliminación"
   }
 }

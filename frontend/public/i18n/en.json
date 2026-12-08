@@ -830,7 +830,8 @@
         "cancelled": "Called back",
         "voided": "Voided"
       },
-      "voided": "The transfer was voided. The goods are back where they were."
+      "voided": "The transfer was voided. The goods are back where they were.",
+      "deleted": "The transfer was deleted."
     },
     "moveStock": "Move stock",
     "writeOff": "Write off goods",
@@ -1050,7 +1051,8 @@
     "back": "Back to stock",
     "actions": "Actions",
     "voided": "Write-off voided. The goods are back in the stock.",
-    "voidedBy": "Voided: {{ reason }}"
+    "voidedBy": "Voided: {{ reason }}",
+    "deleted": "Write-off deleted."
   },
   "shrinkageReasons": {
     "title": "Shrinkage reasons",
@@ -1076,6 +1078,8 @@
     "reasonRequired": "Say why you void it (at least 3 characters).",
     "confirm": "Confirm void",
     "cancel": "Cancel",
-    "voidedBy": "Voided: {{ reason }}"
+    "voidedBy": "Voided: {{ reason }}",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete"
   }
 }

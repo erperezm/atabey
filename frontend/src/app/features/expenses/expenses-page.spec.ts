@@ -189,4 +189,17 @@ describe('ExpensesPage', () => {
     fixture.detectChanges();
     expect(root().textContent).toContain('No expense matches the search.');
   });
+
+  it('offers to delete a voided expense, after asking to confirm', () => {
+    open(['expenses.view', 'expenses.delete'], [expense(7, { status: 'voided', editable: false })]);
+
+    (root().querySelector('button[aria-label="Delete Expense 7"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    button('Confirm delete')!.click();
+
+    http
+      .expectOne({ method: 'DELETE', url: 'api/projects/4/expenses/7' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne(listUrl()).flush(page([]));
+  });
 });

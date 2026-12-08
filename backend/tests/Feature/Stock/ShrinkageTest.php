@@ -192,4 +192,17 @@ class ShrinkageTest extends TestCase
         $this->assertSame('50.000', app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($this->batch, $this->general)));
         $this->as(ProjectRole::Viewer)->postJson($this->url("/stock/shrinkages/{$id}/void"), ['reason' => 'No right'])->assertForbidden();
     }
+
+    public function test_an_admin_deletes_only_a_voided_write_off(): void
+    {
+        $id = $this->as(ProjectRole::Operator)->postJson($this->url(), $this->data())->assertCreated()->json('id');
+
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/stock/shrinkages/{$id}"))->assertStatus(409);
+        $this->postJson($this->url("/stock/shrinkages/{$id}/void"), ['reason' => 'Mistake'])->assertOk();
+        $this->as(ProjectRole::Operator)->deleteJson($this->url("/stock/shrinkages/{$id}"))->assertForbidden();
+        $this->as(ProjectRole::Admin)->deleteJson($this->url("/stock/shrinkages/{$id}"))->assertNoContent();
+
+        $this->assertSame(0, app(CurrentProject::class)->runAs($this->project, fn () => Shrinkage::query()->count()));
+        $this->assertSame('50.000', app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($this->batch, $this->general)));
+    }
 }

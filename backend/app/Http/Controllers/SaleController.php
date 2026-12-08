@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\Sale;
 use App\Models\SaleLine;
+use App\Models\SaleLineBatch;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
@@ -19,7 +20,9 @@ use App\Warehouse\UserWarehouse;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Invoices of goods sold (ATB-8.1, ATB-8.2). A sale is processed at once: stock, cost and profit included. */
@@ -85,6 +88,25 @@ class SaleController extends Controller
         $this->voider->void($sale, $request->user()?->id, $request->string('reason')->toString());
 
         return response()->json($this->present($this->loaded($sale), $request->user()?->can('cost.view') === true, true));
+    }
+
+    /**
+     * Deletes a voided sale after review (ATB-9.2), with its lines. A sale that stands is voided
+     * first. The stock movements stay: they are the history, and the void already balanced them.
+     */
+    public function destroy(Project $project, Sale $sale): Response
+    {
+        abort_unless($sale->isVoided(), 409, __('sales.delete_only_voided'));
+
+        DB::transaction(function () use ($sale): void {
+            $sale->lines()->get()->each(function (SaleLine $line): void {
+                $line->batches()->get()->each(fn (SaleLineBatch $batch) => $batch->delete());
+                $line->delete();
+            });
+            $sale->delete();
+        });
+
+        return response()->noContent();
     }
 
     /**

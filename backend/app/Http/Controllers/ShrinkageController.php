@@ -15,6 +15,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -101,6 +102,15 @@ class ShrinkageController extends Controller
         $fresh = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])->findOrFail($shrinkage->id);
 
         return response()->json($this->present($fresh, $request->user()?->can('cost.view') === true));
+    }
+
+    /** Deletes a voided write-off after review (ATB-9.2). The stock movements stay as history. */
+    public function destroy(Project $project, Shrinkage $shrinkage): Response
+    {
+        abort_unless($shrinkage->isVoided(), 409, __('shrinkage.delete_only_voided'));
+        $shrinkage->delete();
+
+        return response()->noContent();
     }
 
     /**

@@ -14,4 +14,5 @@ return [
     'count_duplicate_line' => 'Each batch can be counted only once per location.',
     'void_not_possible' => 'Only a transfer that was made or received can be voided. Goods in transit are called back instead.',
     'void_goods_moved' => 'The goods are no longer where they arrived. Void what was done with them first.',
+    'delete_only_voided' => 'Only a voided transfer can be deleted. Void it first.',
 ];
