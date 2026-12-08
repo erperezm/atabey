@@ -88,7 +88,8 @@
                 "expense",
                 "purchase",
                 "purchase_line",
-                "purchase_expense"
+                "purchase_expense",
+                "stock_transfer"
               ]
             }
           },
@@ -7453,6 +7454,323 @@
         }
       }
     },
+    "/projects/{project}/stock/transfers": {
+      "get": {
+        "operationId": "projects.stock.transfers.index",
+        "summary": "The moves made, newest first",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": ["string", "null"]
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name"]
+                          },
+                          "batch": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "batch_number": {
+                                "type": ["string", "null"]
+                              },
+                              "expiry_date": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["id", "batch_number", "expiry_date"]
+                          },
+                          "from": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "warehouse": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "warehouse"]
+                          },
+                          "to": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "warehouse": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "warehouse"]
+                          },
+                          "quantity": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "created_by": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "created_at",
+                          "product",
+                          "batch",
+                          "from",
+                          "to",
+                          "quantity",
+                          "note",
+                          "created_by"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.stock.transfers.store",
+        "tags": ["StockTransfer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "code", "name"]
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "batch_number": {
+                          "type": ["string", "null"]
+                        },
+                        "expiry_date": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["id", "batch_number", "expiry_date"]
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "to": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "warehouse": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "warehouse"]
+                    },
+                    "quantity": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at",
+                    "product",
+                    "batch",
+                    "from",
+                    "to",
+                    "quantity",
+                    "note",
+                    "created_by"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/suppliers": {
       "get": {
         "operationId": "projects.suppliers.index",
@@ -9446,6 +9764,30 @@
         },
         "required": ["token", "email", "password", "password_confirmation"],
         "title": "ResetPasswordRequest"
+      },
+      "StockTransferRequest": {
+        "type": "object",
+        "description": "Moving a batch from one location to another inside a warehouse (ATB-7.3).",
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          },
+          "from_location_id": {
+            "type": "integer"
+          },
+          "to_location_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          }
+        },
+        "required": ["batch_id", "from_location_id", "to_location_id", "quantity"],
+        "title": "StockTransferRequest"
       },
       "SupplierRequest": {
         "type": "object",

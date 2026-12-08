@@ -1,5 +1,10 @@
 <h1>{{ 'stock.title' | transloco }}</h1>
 <p class="hint">{{ 'stock.hint' | transloco }}</p>
+<p>
+  <a [routerLink]="['/projects', projectId, 'stock', 'transfers']">{{
+    'stock.moveStock' | transloco
+  }}</a>
+</p>
 
 <form class="filters" [formGroup]="filters" (ngSubmit)="load(1)" role="search">
   <label class="visually-hidden" for="q">{{ 'stock.search' | transloco }}</label>

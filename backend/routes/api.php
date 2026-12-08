@@ -24,6 +24,7 @@ use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\WarehouseController;
@@ -136,6 +137,8 @@ Route::prefix('projects/{project}')
         Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->middleware('can:customers.update')->name('projects.customers.update');
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('can:customers.delete')->name('projects.customers.destroy');
         Route::get('/stock', [StockController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.index');
+        Route::get('/stock/transfers', [StockTransferController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.transfers.index');
+        Route::post('/stock/transfers', [StockTransferController::class, 'store'])->middleware('can:stock.transfer')->name('projects.stock.transfers.store');
         Route::get('/stock/products/{product}', [StockController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.show');
         Route::get('/warehouses', [WarehouseController::class, 'index'])->name('projects.warehouses.index');
         Route::post('/warehouses', [WarehouseController::class, 'store'])->middleware('can:warehouses.manage')->name('projects.warehouses.store');

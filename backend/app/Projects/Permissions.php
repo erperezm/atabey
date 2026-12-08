@@ -42,6 +42,7 @@ final class Permissions
         'exchange_rate.set' => ProjectRole::Admin,
         'audit.view' => ProjectRole::Admin,
         'stock.view' => ProjectRole::Viewer,       // see what there is and where (ATB-7.2)
+        'stock.transfer' => ProjectRole::Operator, // move stock between locations of a warehouse (ATB-7.3)
         'warehouses.manage' => ProjectRole::Admin, // define the warehouses of the project (ATB-7.1)
         'locations.manage' => ProjectRole::Admin,  // define where in the warehouse batches are kept (ATB-7.1)
     ];

@@ -16,6 +16,7 @@ use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
+use App\Models\StockTransfer;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
@@ -49,5 +50,6 @@ final class AuditedModels
         'purchase' => Purchase::class,
         'purchase_line' => PurchaseLine::class,
         'purchase_expense' => PurchaseExpense::class,
+        'stock_transfer' => StockTransfer::class,
     ];
 }

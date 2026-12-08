@@ -123,6 +123,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/stock/stock-page').then((m) => m.StockPage),
   },
   {
+    // Moving a batch between locations of a warehouse (ATB-7.3). Members read; operators move.
+    path: 'projects/:id/stock/transfers',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stock/stock-transfers-page').then((m) => m.StockTransfersPage),
+  },
+  {
     // Warehouses of the project (ATB-7.1). Members read and pick theirs; the project admin defines them.
     path: 'projects/:id/warehouses',
     canActivate: [authGuard],
