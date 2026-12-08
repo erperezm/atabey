@@ -40,6 +40,221 @@
         }
       }
     },
+    "/projects/{project}/exchange-rates/{date}": {
+      "put": {
+        "operationId": "projects.exchange-rates.update",
+        "tags": ["ExchangeRate"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "rate": {
+                          "type": ["string", "null"]
+                        },
+                        "missing": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["date", "rate", "missing"]
+                    }
+                  },
+                  "required": ["date", "rate", "today"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/exchange-rates": {
+      "get": {
+        "operationId": "projects.exchange-rates.index",
+        "summary": "The most recent rates and the history of changes",
+        "tags": ["ExchangeRate"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "today": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "rate": {
+                          "type": ["string", "null"]
+                        },
+                        "missing": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["date", "rate", "missing"]
+                    },
+                    "rates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "set_by": {}
+                        },
+                        "required": ["date", "rate", "set_by"]
+                      }
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "old_rate": {
+                            "type": ["string", "null"]
+                          },
+                          "new_rate": {
+                            "type": "string"
+                          },
+                          "changed_by": {},
+                          "changed_at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["date", "old_rate", "new_rate", "changed_by", "changed_at"]
+                      }
+                    }
+                  },
+                  "required": ["today", "rates", "changes"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/exchange-rates/today": {
+      "get": {
+        "operationId": "projects.exchange-rates.today",
+        "tags": ["ExchangeRate"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": ["string", "null"]
+                    },
+                    "missing": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["date", "rate", "missing"]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health",
@@ -1517,6 +1732,19 @@
         },
         "required": ["host", "port", "database", "username", "password"],
         "title": "DatabaseRequest"
+      },
+      "ExchangeRateRequest": {
+        "type": "object",
+        "description": "The rate a project admin types for a day (ATB-2.7): pesos per US dollar.",
+        "properties": {
+          "rate": {
+            "type": "number",
+            "description": "Wide enough for any real rate, narrow enough for DECIMAL(15,6).",
+            "maximum": 999999
+          }
+        },
+        "required": ["rate"],
+        "title": "ExchangeRateRequest"
       },
       "ForgotPasswordRequest": {
         "type": "object",

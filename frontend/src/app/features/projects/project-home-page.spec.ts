@@ -60,7 +60,10 @@ describe('ProjectHomePage', () => {
       .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: [] });
     fixture.detectChanges();
 
-    expect(root().querySelector('a')).toBeNull();
+    expect(root().querySelector('a[href="/projects/1/members"]')).toBeNull();
+    expect(root().querySelector('a[href="/projects/1/settings"]')).toBeNull();
+    // Everyone can read the rate.
+    expect(root().querySelector('a[href="/projects/1/exchange-rates"]')).not.toBeNull();
   });
 
   it('drops the old project at once and never shows its late answer in the new one', () => {

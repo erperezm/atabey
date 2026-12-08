@@ -1,0 +1,101 @@
+<h1>{{ 'rates.title' | transloco }}</h1>
+<p class="hint">{{ 'rates.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'rates.loadError' | transloco }}</p>
+} @else if (data(); as current) {
+  <section class="today" aria-labelledby="today-title">
+    <h2 id="today-title">{{ 'rates.today' | transloco: { date: current.today.date } }}</h2>
+    @if (current.today.missing) {
+      <p class="warning">{{ 'rates.todayMissing' | transloco }}</p>
+    } @else {
+      <p class="rate">
+        {{ 'rates.todayValue' | transloco: { rate: current.today.rate } }}
+      </p>
+    }
+
+    @if (canSet()) {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <label for="rate">{{ 'rates.rateLabel' | transloco }}</label>
+          <input
+            pInputText
+            id="rate"
+            type="number"
+            step="0.000001"
+            min="0"
+            formControlName="rate"
+            inputmode="decimal"
+          />
+        </div>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <p-button
+          type="submit"
+          [label]="'rates.save' | transloco"
+          [loading]="busy()"
+          [disabled]="busy()"
+        />
+      </form>
+    }
+  </section>
+
+  <section aria-labelledby="latest-title">
+    <h2 id="latest-title">{{ 'rates.latest' | transloco }}</h2>
+    @if (current.rates.length === 0) {
+      <p class="hint">{{ 'rates.empty' | transloco }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'rates.date' | transloco }}</th>
+            <th scope="col">{{ 'rates.rate' | transloco }}</th>
+            <th scope="col">{{ 'rates.setBy' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of current.rates; track row.date) {
+            <tr>
+              <th scope="row">{{ row.date }}</th>
+              <td>{{ row.rate }}</td>
+              <td>{{ row.set_by ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">{{ 'rates.history' | transloco }}</h2>
+    @if (current.changes.length === 0) {
+      <p class="hint">{{ 'rates.noHistory' | transloco }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'rates.date' | transloco }}</th>
+            <th scope="col">{{ 'rates.from' | transloco }}</th>
+            <th scope="col">{{ 'rates.to' | transloco }}</th>
+            <th scope="col">{{ 'rates.changedBy' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (change of current.changes; track change.changed_at + change.date) {
+            <tr>
+              <th scope="row">{{ change.date }}</th>
+              <td>{{ change.old_rate ?? '—' }}</td>
+              <td>{{ change.new_rate }}</td>
+              <td>{{ change.changed_by ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}
+
+<p>
+  <a [routerLink]="homeLink">{{ 'rates.back' | transloco }}</a>
+</p>

@@ -44,6 +44,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/projects/settings-page').then((m) => m.SettingsPage),
   },
   {
+    // The daily USD rate (ATB-2.7). Members read it; the API lets only admins set it.
+    path: 'projects/:id/exchange-rates',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/projects/exchange-rates-page').then((m) => m.ExchangeRatesPage),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
