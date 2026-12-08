@@ -24,7 +24,11 @@ final class TaxId
     /** @var list<int> */
     private const RNC_WEIGHTS = [7, 9, 8, 6, 5, 4, 3, 2];
 
-    /** The kinds a supplier or customer may have. */
+    /**
+     * The kinds a supplier or customer may have.
+     *
+     * @return list<string>
+     */
     public static function types(): array
     {
         return array_keys(self::LENGTHS);
