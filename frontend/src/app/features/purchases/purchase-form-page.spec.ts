@@ -72,6 +72,7 @@ const existing: Purchase = {
   currency: 'USD',
   exchange_rate: '58.500000',
   rate_overridden: false,
+  proration_method: 'quantity',
   line_count: 1,
   total: '3010.00',
   total_dop: '176085.00',
@@ -92,6 +93,12 @@ const existing: Purchase = {
       expiry_date: '2027-12-01',
       location: { id: 21, name: 'Aisle 1' },
       warehouse: { id: 2, name: 'Annex' },
+      proration_percent: null,
+      base_quantity: '200.000',
+      share: '100.00',
+      allocated_dop: '12500.00',
+      original_unit_cost_dop: '881.2500',
+      final_unit_cost_dop: '943.7500',
     },
   ],
   expenses: [
@@ -241,6 +248,7 @@ describe('PurchaseFormPage', () => {
           location_id: 20,
         },
       ],
+      proration_method: null,
       expenses: [],
     });
     request.flush({ ...existing, id: 10 });
@@ -279,6 +287,27 @@ describe('PurchaseFormPage', () => {
     ]);
     request.flush(existing);
     expect(navigate).toHaveBeenCalled();
+  });
+
+  it('shows what a line costs once the expenses are shared, and asks for percentages when manual', () => {
+    open(existing);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(root().textContent).toContain('RD$ 881.2500 → RD$ 943.7500');
+    expect(root().textContent).toContain('100.00%');
+    expect(field('percent-0')).toBeNull();
+
+    choose('method', 'Manual percentages');
+    fixture.detectChanges();
+    type('percent-0', '100');
+    fixture.detectChanges();
+    expect(root().textContent).toContain('Percentages add up to: 100%');
+    submit();
+
+    const request = http.expectOne({ method: 'PUT', url: 'api/projects/4/purchases/9' });
+    expect(request.request.body.proration_method).toBe('manual');
+    expect(request.request.body.lines[0].proration_percent).toBe(100);
+    request.flush(existing);
   });
 
   it('does not send a form that is incomplete', () => {

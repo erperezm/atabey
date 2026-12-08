@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $batch_number
  * @property Carbon|null $expiry_date
  * @property int $location_id
+ * @property numeric-string|null $proration_percent Share of the expenses, for the manual method
  * @property-read Product $product
  * @property-read Packaging|null $packaging
  * @property-read Location $location
@@ -33,7 +34,7 @@ class PurchaseLine extends Model
     /** @var list<string> */
     protected $fillable = [
         'position', 'product_id', 'packaging_id', 'quantity', 'unit_cost', 'batch_number',
-        'expiry_date', 'location_id',
+        'expiry_date', 'location_id', 'proration_percent',
     ];
 
     protected function auditLogName(): string

@@ -35,6 +35,7 @@ import {
   PurchaseInput,
   PurchaseExpense,
   PurchaseKind,
+  ProrationMethod,
   PurchaseLine,
   PurchasesApi,
 } from './purchases-api';
@@ -57,6 +58,7 @@ type LineGroup = FormGroup<{
   batch_number: FormControl<string>;
   expiry_date: FormControl<string>;
   location_id: FormControl<number | null>;
+  proration_percent: FormControl<number | null>;
 }>;
 
 /** The form of one expense of the purchase (freight, customs…). */
@@ -130,6 +132,8 @@ export class PurchaseFormPage implements OnInit {
     payment_terms: ['cash' as PaymentTerms],
     origin: ['', Validators.maxLength(80)],
     currency: ['DOP' as 'DOP' | 'USD'],
+    /** Null means the default of the project. */
+    proration_method: [null as ProrationMethod | null],
     /** Only an admin sees it: the rate of this document when it is not the rate of the day. */
     exchange_rate: [null as number | null, Validators.min(0.000001)],
     lines: this.lines,
@@ -266,6 +270,14 @@ export class PurchaseFormPage implements OnInit {
     return Math.round(amount * rate * 100) / 100;
   }
 
+  /** What the typed percentages add up to; the manual method needs exactly 100. */
+  protected percentTotal(): number {
+    return this.lines.controls.reduce(
+      (sum, line) => sum + (line.controls.proration_percent.value ?? 0),
+      0,
+    );
+  }
+
   protected total(): number {
     return this.lines.controls.reduce((sum, line) => sum + this.lineTotal(line), 0);
   }
@@ -287,6 +299,7 @@ export class PurchaseFormPage implements OnInit {
       payment_terms: value.payment_terms,
       origin: value.origin.trim() || null,
       currency: value.currency,
+      proration_method: value.proration_method,
       ...(this.canSetRate() && value.currency === 'USD'
         ? { exchange_rate: value.exchange_rate }
         : {}),
@@ -299,6 +312,9 @@ export class PurchaseFormPage implements OnInit {
         batch_number: line.batch_number.trim() || null,
         expiry_date: line.expiry_date || null,
         location_id: line.location_id as number,
+        ...(value.proration_method === 'manual'
+          ? { proration_percent: line.proration_percent }
+          : {}),
       })),
       expenses: value.expenses.map((expense) => ({
         ...(expense.id === null ? {} : { id: expense.id }),
@@ -350,6 +366,9 @@ export class PurchaseFormPage implements OnInit {
       batch_number: [from?.batch_number ?? '', Validators.maxLength(60)],
       expiry_date: [from?.expiry_date ?? ''],
       location_id: [from?.location.id ?? this.defaultLocation(), Validators.required],
+      proration_percent: [
+        from?.proration_percent ? Number(from.proration_percent) : (null as number | null),
+      ],
     });
   }
 
@@ -384,6 +403,7 @@ export class PurchaseFormPage implements OnInit {
       payment_terms: purchase.payment_terms,
       origin: purchase.origin ?? '',
       currency: purchase.currency,
+      proration_method: purchase.proration_method,
       exchange_rate: purchase.rate_overridden ? Number(purchase.exchange_rate) : null,
     });
     for (const line of purchase.lines ?? []) this.lines.push(this.newLine(line));

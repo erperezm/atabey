@@ -5517,6 +5517,10 @@
                           "rate_overridden": {
                             "type": "boolean"
                           },
+                          "proration_method": {
+                            "type": "string",
+                            "enum": ["quantity", "value", "weight", "manual"]
+                          },
                           "line_count": {
                             "type": "integer",
                             "minimum": 0
@@ -5723,6 +5727,7 @@
                           "currency",
                           "exchange_rate",
                           "rate_overridden",
+                          "proration_method",
                           "line_count",
                           "expenses_total_dop",
                           "total",
@@ -5856,6 +5861,10 @@
                     "rate_overridden": {
                       "type": "boolean"
                     },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
                     "line_count": {
                       "type": "integer",
                       "minimum": 0
@@ -6062,6 +6071,7 @@
                     "currency",
                     "exchange_rate",
                     "rate_overridden",
+                    "proration_method",
                     "line_count",
                     "expenses_total_dop",
                     "total",
@@ -6174,6 +6184,10 @@
                     "rate_overridden": {
                       "type": "boolean"
                     },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
                     "line_count": {
                       "type": "integer",
                       "minimum": 0
@@ -6380,6 +6394,7 @@
                     "currency",
                     "exchange_rate",
                     "rate_overridden",
+                    "proration_method",
                     "line_count",
                     "expenses_total_dop",
                     "total",
@@ -6497,6 +6512,10 @@
                     "rate_overridden": {
                       "type": "boolean"
                     },
+                    "proration_method": {
+                      "type": "string",
+                      "enum": ["quantity", "value", "weight", "manual"]
+                    },
                     "line_count": {
                       "type": "integer",
                       "minimum": 0
@@ -6703,6 +6722,7 @@
                     "currency",
                     "exchange_rate",
                     "rate_overridden",
+                    "proration_method",
                     "line_count",
                     "expenses_total_dop",
                     "total",
@@ -8962,6 +8982,17 @@
             "type": ["string", "null"],
             "maxLength": 80
           },
+          "proration_method": {
+            "anyOf": [
+              {
+                "description": "How the expenses are shared among the lines; empty means the project's default (ATB-2.6).",
+                "$ref": "#/components/schemas/ProrationMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "currency": {
             "$ref": "#/components/schemas/Currency"
           },
@@ -8999,6 +9030,9 @@
                 },
                 "location_id": {
                   "type": "integer"
+                },
+                "proration_percent": {
+                  "type": ["number", "null"]
                 }
               },
               "required": ["product_id", "quantity", "unit_cost", "location_id"]
