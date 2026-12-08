@@ -49,28 +49,22 @@ class SaleTest extends TestCase
         $this->project = Project::factory()->create(['itbis_rate' => '18', 'prices_include_itbis' => false]);
         $this->general = $this->generalLocation($this->project);
         $this->product = $this->product($this->project);
-        $this->in($this->project, fn () => $this->product->update(['sale_price' => '100.0000']));
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->update(['sale_price' => '100.0000']));
         $this->early = $this->batch($this->project, $this->product, now()->addMonths(2)->toDateString(), 'EARLY');
         $this->late = $this->batch($this->project, $this->product, now()->addMonths(8)->toDateString(), 'LATE');
-        $this->in($this->project, fn () => $this->late->update(['unit_cost' => '12.0000']));
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->late->update(['unit_cost' => '12.0000']));
         $this->stock($this->early, '5');
         $this->stock($this->late, '20');
     }
 
-    /** @template T @param  callable(): T  $callback @return T */
-    private function in(Project $project, callable $callback): mixed
-    {
-        return app(CurrentProject::class)->runAs($project, $callback);
-    }
-
     private function stock(Batch $batch, string $quantity, ?Location $location = null): void
     {
-        $this->in($this->project, fn () => app(StockLedger::class)->receive($batch, $location ?? $this->general, $quantity));
+        app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->receive($batch, $location ?? $this->general, $quantity));
     }
 
     private function balance(Batch $batch, ?Location $location = null): string
     {
-        return $this->in($this->project, fn () => app(StockLedger::class)->balance($batch, $location ?? $this->general));
+        return app(CurrentProject::class)->runAs($this->project, fn () => app(StockLedger::class)->balance($batch, $location ?? $this->general));
     }
 
     private function as(ProjectRole $role): static
@@ -116,7 +110,7 @@ class SaleTest extends TestCase
             ->assertJsonPath('lines.0.batches.0.quantity', '2.000');
 
         $this->assertSame('3.000', $this->balance($this->early));
-        $movement = $this->in($this->project, fn () => StockMovement::query()->where('type', 'issue')->firstOrFail());
+        $movement = app(CurrentProject::class)->runAs($this->project, fn () => StockMovement::query()->where('type', 'issue')->firstOrFail());
         $this->assertSame('sale', $movement->source_type);
     }
 
@@ -149,9 +143,9 @@ class SaleTest extends TestCase
     {
         $old = $this->batch($this->project, $this->product, now()->subDay()->toDateString(), 'OLD');
         // Stock that arrived before it expired.
-        $this->in($this->project, fn () => $old->forceFill(['expiry_date' => now()->addDay()->toDateString()])->save());
+        app(CurrentProject::class)->runAs($this->project, fn () => $old->forceFill(['expiry_date' => now()->addDay()->toDateString()])->save());
         $this->stock($old, '9');
-        $this->in($this->project, fn () => $old->forceFill(['expiry_date' => now()->subDay()->toDateString()])->save());
+        app(CurrentProject::class)->runAs($this->project, fn () => $old->forceFill(['expiry_date' => now()->subDay()->toDateString()])->save());
 
         $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale(['quantity' => '3']))->assertCreated();
 
@@ -179,18 +173,18 @@ class SaleTest extends TestCase
         $tooMuch = ['quantity' => '9', 'allocations' => [['batch_id' => $this->early->id, 'location_id' => $this->general->id, 'quantity' => '9']]];
         $this->postJson($this->url(), $this->sale($tooMuch))->assertJsonValidationErrors('lines.0.allocations');
 
-        $this->in($this->project, fn () => $this->early->forceFill(['expiry_date' => now()->subDay()->toDateString()])->save());
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->early->forceFill(['expiry_date' => now()->subDay()->toDateString()])->save());
         $expired = ['quantity' => '1', 'allocations' => [['batch_id' => $this->early->id, 'location_id' => $this->general->id, 'quantity' => '1']]];
         $this->postJson($this->url(), $this->sale($expired))->assertJsonValidationErrors('lines.0.allocations');
 
         $this->assertSame('5.000', $this->balance($this->early));
-        $this->assertSame(0, $this->in($this->project, fn () => Sale::query()->count()));
+        $this->assertSame(0, app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->count()));
     }
 
     public function test_without_enough_stock_nothing_is_sold_and_the_line_is_named(): void
     {
         $other = $this->product($this->project, 'FUN-002');
-        $this->in($this->project, fn () => $other->update(['sale_price' => '10.0000']));
+        app(CurrentProject::class)->runAs($this->project, fn () => $other->update(['sale_price' => '10.0000']));
         $data = $this->sale([], ['lines' => [
             ['product_id' => $this->product->id, 'quantity' => '2'],
             ['product_id' => $other->id, 'quantity' => '1'],
@@ -199,8 +193,8 @@ class SaleTest extends TestCase
         $this->as(ProjectRole::Operator)->postJson($this->url(), $data)->assertJsonValidationErrors('lines.1.quantity');
 
         $this->assertSame('5.000', $this->balance($this->early));
-        $this->assertSame(0, $this->in($this->project, fn () => Sale::query()->count()));
-        $this->assertSame(0, $this->in($this->project, fn () => StockMovement::query()->where('type', 'issue')->count()));
+        $this->assertSame(0, app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->count()));
+        $this->assertSame(0, app(CurrentProject::class)->runAs($this->project, fn () => StockMovement::query()->where('type', 'issue')->count()));
         // The invoice number was not used up by the failed sale.
         $this->postJson($this->url(), $this->sale())->assertCreated()->assertJsonPath('number', 1);
     }
@@ -226,7 +220,7 @@ class SaleTest extends TestCase
 
         $this->assertSame($first->json('id'), $second->json('id'));
         $this->assertSame('3.000', $this->balance($this->early));
-        $this->assertSame(1, $this->in($this->project, fn () => Sale::query()->count()));
+        $this->assertSame(1, app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->count()));
     }
 
     public function test_numbers_follow_one_another(): void
@@ -238,7 +232,7 @@ class SaleTest extends TestCase
 
     public function test_a_package_leaves_the_stock_in_base_units_and_uses_its_own_price(): void
     {
-        $box = $this->in($this->project, function (): Packaging {
+        $box = app(CurrentProject::class)->runAs($this->project, function (): Packaging {
             $box = new Packaging(['name' => 'Box of 10', 'factor' => '10.000', 'sale_price' => '900.0000']);
             $box->product_id = $this->product->id;
             $box->save();
@@ -258,7 +252,7 @@ class SaleTest extends TestCase
 
     public function test_a_package_without_a_price_of_its_own_uses_the_unit_price_times_the_factor(): void
     {
-        $box = $this->in($this->project, function (): Packaging {
+        $box = app(CurrentProject::class)->runAs($this->project, function (): Packaging {
             $box = new Packaging(['name' => 'Box of 4', 'factor' => '4.000']);
             $box->product_id = $this->product->id;
             $box->save();
@@ -273,7 +267,7 @@ class SaleTest extends TestCase
     public function test_a_packaging_of_another_product_is_refused(): void
     {
         $other = $this->product($this->project, 'FUN-002');
-        $box = $this->in($this->project, function () use ($other): Packaging {
+        $box = app(CurrentProject::class)->runAs($this->project, function () use ($other): Packaging {
             $box = new Packaging(['name' => 'Box', 'factor' => '2.000']);
             $box->product_id = $other->id;
             $box->save();
@@ -312,8 +306,8 @@ class SaleTest extends TestCase
 
     public function test_a_price_that_already_includes_itbis_is_what_the_customer_pays(): void
     {
-        $this->in($this->project, fn () => $this->project->forceFill(['prices_include_itbis' => true])->save());
-        $this->in($this->project, fn () => $this->product->update(['sale_price' => '118.0000']));
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->project->forceFill(['prices_include_itbis' => true])->save());
+        app(CurrentProject::class)->runAs($this->project, fn () => $this->product->update(['sale_price' => '118.0000']));
 
         $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale(['quantity' => '3']))->assertCreated()
             ->assertJsonPath('total', '354.00')->assertJsonPath('subtotal', '300.00')->assertJsonPath('itbis_total', '54.00');
@@ -324,10 +318,10 @@ class SaleTest extends TestCase
         $this->as(ProjectRole::Operator);
         $this->postJson($this->url(), $this->sale([], ['payment_type' => 'credit']))->assertJsonValidationErrors('customer_id');
 
-        $customer = $this->in($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => [], 'active' => false]));
+        $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => [], 'active' => false]));
         $this->postJson($this->url(), $this->sale([], ['payment_type' => 'credit', 'customer_id' => $customer->id]))->assertJsonValidationErrors('customer_id');
 
-        $this->in($this->project, fn () => $customer->update(['active' => true]));
+        app(CurrentProject::class)->runAs($this->project, fn () => $customer->update(['active' => true]));
         $this->postJson($this->url(), $this->sale([], ['payment_type' => 'credit', 'customer_id' => $customer->id]))
             ->assertCreated()->assertJsonPath('customer.name', 'Ana');
     }
@@ -338,7 +332,7 @@ class SaleTest extends TestCase
         $this->as(ProjectRole::Operator);
         $this->postJson($this->url(), $this->sale([], ['warehouse_id' => $other->id]))->assertJsonValidationErrors('lines.0.quantity');
 
-        $there = $this->in($this->project, fn () => app(DefaultLocation::class)->inWarehouse($other));
+        $there = app(CurrentProject::class)->runAs($this->project, fn () => app(DefaultLocation::class)->inWarehouse($other));
         $this->stock($this->late, '6', $there);
         $this->postJson($this->url(), $this->sale(['quantity' => '6'], ['warehouse_id' => $other->id]))->assertCreated();
 
@@ -349,7 +343,7 @@ class SaleTest extends TestCase
     public function test_cost_and_profit_are_shown_only_to_those_who_may_see_costs(): void
     {
         $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated();
-        $id = $this->in($this->project, fn () => Sale::query()->firstOrFail()->id);
+        $id = app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->firstOrFail()->id);
 
         $viewer = $this->as(ProjectRole::Viewer);
         $viewer->getJson($this->url())->assertOk()->assertJsonPath('data.0.total', '236.00')->assertJsonMissingPath('data.0.cost_total');
@@ -363,7 +357,7 @@ class SaleTest extends TestCase
 
     public function test_the_list_filters_by_customer_and_date(): void
     {
-        $customer = $this->in($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => []]));
+        $customer = app(CurrentProject::class)->runAs($this->project, fn () => Customer::query()->create(['name' => 'Ana', 'preferred_channels' => []]));
         $this->as(ProjectRole::Operator);
         $this->postJson($this->url(), $this->sale([], ['customer_id' => $customer->id]))->assertCreated();
         $this->postJson($this->url(), $this->sale())->assertCreated();
@@ -396,7 +390,7 @@ class SaleTest extends TestCase
     {
         $this->as(ProjectRole::Operator)->postJson($this->url(), $this->sale())->assertCreated();
 
-        $this->assertTrue($this->in($this->project, fn () => Activity::query()->where('log_name', 'sales')->exists()));
+        $this->assertTrue(app(CurrentProject::class)->runAs($this->project, fn () => Activity::query()->where('log_name', 'sales')->exists()));
     }
 
     public function test_it_is_isolated_by_project(): void
