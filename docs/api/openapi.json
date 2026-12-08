@@ -568,6 +568,8 @@
                 "warehouse",
                 "account",
                 "account_mapping",
+                "journal_entry",
+                "journal_line",
                 "location",
                 "expense_category",
                 "expense",
