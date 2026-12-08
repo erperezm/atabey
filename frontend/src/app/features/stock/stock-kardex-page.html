@@ -1,0 +1,77 @@
+@if (failed()) {
+  <p class="error" role="alert">{{ 'stock.kardex.loadError' | transloco }}</p>
+} @else if (kardex(); as k) {
+  <h1>{{ 'stock.kardex.title' | transloco: { name: k.product.name } }}</h1>
+  <p class="hint">{{ 'stock.kardex.hint' | transloco }}</p>
+
+  <div class="filter">
+    <label for="warehouse">{{ 'stock.kardex.warehouse' | transloco }}</label>
+    <select id="warehouse" (change)="pick($any($event.target).value)">
+      <option value="">{{ 'stock.kardex.allWarehouses' | transloco }}</option>
+      @for (w of warehouses(); track w.id) {
+        <option [value]="w.id">{{ w.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (k.data.length === 0) {
+    <p class="hint">{{ 'stock.kardex.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'stock.kardex.when' | transloco }}</th>
+          <th scope="col">{{ 'stock.kardex.type' | transloco }}</th>
+          <th scope="col">{{ 'stock.kardex.batch' | transloco }}</th>
+          <th scope="col">{{ 'stock.kardex.where' | transloco }}</th>
+          <th scope="col" class="number">{{ 'stock.kardex.quantity' | transloco }}</th>
+          <th scope="col" class="number">{{ 'stock.kardex.balance' | transloco }}</th>
+          <th scope="col">{{ 'stock.kardex.by' | transloco }}</th>
+          <th scope="col">{{ 'stock.kardex.note' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of k.data; track row.id) {
+          <tr>
+            <td>{{ row.created_at.slice(0, 16).replace('T', ' ') }}</td>
+            <td>{{ 'stock.kardex.types.' + row.type | transloco }}</td>
+            <td>{{ row.batch.batch_number ?? ('stock.noBatchNumber' | transloco) }}</td>
+            <td>{{ row.location.warehouse }} / {{ row.location.name }}</td>
+            <td class="number" [class.out]="row.quantity.startsWith('-')">
+              {{ signed(row.quantity) }}
+            </td>
+            <td class="number">{{ row.balance }}</td>
+            <td>{{ row.created_by }}</td>
+            <td>{{ row.note }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (k.meta.last_page > 1) {
+      <nav class="pager" [attr.aria-label]="'stock.pages' | transloco">
+        <button
+          type="button"
+          [disabled]="k.meta.current_page <= 1"
+          (click)="load(k.meta.current_page - 1)"
+        >
+          {{ 'stock.previous' | transloco }}
+        </button>
+        <span>{{
+          'stock.kardex.pageOf' | transloco: { page: k.meta.current_page, pages: k.meta.last_page }
+        }}</span>
+        <button
+          type="button"
+          [disabled]="k.meta.current_page >= k.meta.last_page"
+          (click)="load(k.meta.current_page + 1)"
+        >
+          {{ 'stock.next' | transloco }}
+        </button>
+      </nav>
+    }
+  }
+}
+
+<p>
+  <a [routerLink]="stockLink">{{ 'stock.kardex.back' | transloco }}</a>
+</p>

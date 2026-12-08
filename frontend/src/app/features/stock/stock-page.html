@@ -85,6 +85,18 @@
               >
                 {{ 'stock.batches' | transloco }}
               </button>
+              <a
+                [routerLink]="[
+                  '/projects',
+                  projectId,
+                  'stock',
+                  'products',
+                  row.product.id,
+                  'kardex',
+                ]"
+                [attr.aria-label]="'stock.kardexOf' | transloco: { name: row.product.name }"
+                >{{ 'stock.kardexLink' | transloco }}</a
+              >
             </td>
           </tr>
           @if (open()?.product?.id === row.product.id) {

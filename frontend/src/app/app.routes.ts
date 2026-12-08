@@ -130,6 +130,13 @@ export const routes: Routes = [
       import('./features/stock/stock-transfers-page').then((m) => m.StockTransfersPage),
   },
   {
+    // Every movement of a product with its running balance (ATB-7.7). Members read.
+    path: 'projects/:id/stock/products/:productId/kardex',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stock/stock-kardex-page').then((m) => m.StockKardexPage),
+  },
+  {
     // Physical count of a warehouse and adjustment of its differences (ATB-7.6). Admin only.
     path: 'projects/:id/stock/count',
     canActivate: [authGuard],
