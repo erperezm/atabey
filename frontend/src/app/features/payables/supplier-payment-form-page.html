@@ -1,0 +1,102 @@
+<h1>{{ 'supplierPayments.newTitle' | transloco }}</h1>
+<p class="hint">{{ 'supplierPayments.formHint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form class="payment" [formGroup]="form" (ngSubmit)="save()">
+  <label for="supplier">{{ 'supplierPayments.supplier' | transloco }}</label>
+  <select id="supplier" formControlName="supplier_id" (change)="supplierChanged()">
+    <option [ngValue]="null">{{ 'supplierPayments.choose' | transloco }}</option>
+    @for (supplier of suppliers(); track supplier.id) {
+      <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+    }
+  </select>
+
+  <label for="paid-on">{{ 'supplierPayments.date' | transloco }}</label>
+  <input pInputText id="paid-on" type="date" formControlName="paid_on" />
+
+  <label for="method">{{ 'supplierPayments.method' | transloco }}</label>
+  <select id="method" formControlName="method">
+    @for (method of methods; track method) {
+      <option [value]="method">{{ 'supplierPayments.methods.' + method | transloco }}</option>
+    }
+  </select>
+
+  <label for="currency">{{ 'supplierPayments.payingIn' | transloco }}</label>
+  <select id="currency" formControlName="currency">
+    <option value="DOP">DOP</option>
+    <option value="USD">USD</option>
+  </select>
+  <p class="hint">{{ 'supplierPayments.currencyHint' | transloco }}</p>
+
+  <label for="reference">{{ 'supplierPayments.reference' | transloco }}</label>
+  <input pInputText id="reference" formControlName="reference" maxlength="60" />
+
+  <label for="note">{{ 'supplierPayments.note' | transloco }}</label>
+  <input pInputText id="note" formControlName="note" maxlength="255" />
+
+  @if (form.controls.supplier_id.value !== null) {
+    <h2>{{ 'supplierPayments.debts' | transloco }}</h2>
+    @if (debts().length === 0) {
+      <p class="hint">{{ 'supplierPayments.noDebts' | transloco }}</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'supplierPayments.document' | transloco }}</th>
+            <th scope="col">{{ 'supplierPayments.due' | transloco }}</th>
+            <th scope="col" class="amount">{{ 'supplierPayments.balance' | transloco }}</th>
+            <th scope="col">{{ 'supplierPayments.toPay' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (debt of debts(); track debt.id) {
+            <tr [class.late]="debt.overdue">
+              <th scope="row">
+                {{ debt.source.number }}
+                @if (debt.source.supplier_invoice) {
+                  <small>{{ debt.source.supplier_invoice }}</small>
+                }
+              </th>
+              <td>{{ debt.due_date }}</td>
+              <td class="amount">{{ debt.currency }} {{ debt.balance }}</td>
+              <td class="actions">
+                <label class="visually-hidden" [for]="'pay-' + debt.id">{{
+                  'supplierPayments.toPayOf' | transloco: { name: debt.source.number }
+                }}</label>
+                <input
+                  pInputText
+                  [id]="'pay-' + debt.id"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  [value]="amounts()[debt.id] ?? ''"
+                  (input)="setAmount(debt, $any($event.target).value)"
+                />
+                <button type="button" (click)="payInFull(debt)">
+                  {{ 'supplierPayments.full' | transloco }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p>
+        <strong>{{ 'supplierPayments.applying' | transloco }}</strong>
+        @for (total of totals(); track total.currency) {
+          {{ total.currency }} {{ total.amount }}
+        } @empty {
+          —
+        }
+      </p>
+    }
+  }
+
+  <p>
+    <button type="submit" [disabled]="busy()">{{ 'supplierPayments.save' | transloco }}</button>
+    <a [routerLink]="listLink">{{ 'supplierPayments.backToList' | transloco }}</a>
+  </p>
+</form>

@@ -26,6 +26,8 @@ use App\Models\StockCount;
 use App\Models\StockCountLine;
 use App\Models\StockTransfer;
 use App\Models\Supplier;
+use App\Models\SupplierPayment;
+use App\Models\SupplierPaymentAllocation;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -64,6 +66,8 @@ final class AuditedModels
         'stock_count' => StockCount::class,
         'stock_count_line' => StockCountLine::class,
         'payable' => Payable::class,
+        'supplier_payment' => SupplierPayment::class,
+        'supplier_payment_allocation' => SupplierPaymentAllocation::class,
         'sale' => Sale::class,
         'sale_line' => SaleLine::class,
         'sale_line_batch' => SaleLineBatch::class,

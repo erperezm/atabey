@@ -33,6 +33,8 @@ export interface PayableQuery {
   q?: string;
   status?: PayableStatus | '';
   overdue?: boolean;
+  supplier_id?: number | null;
+  per_page?: number;
   page?: number;
 }
 
@@ -54,6 +56,7 @@ export class PayablesApi {
       q: query.q || undefined,
       status: query.status || undefined,
       overdue: query.overdue ? 1 : undefined,
+      supplier_id: query.supplier_id ?? undefined,
     });
   }
 
