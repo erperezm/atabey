@@ -166,6 +166,26 @@ export interface StockCountList {
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 }
 
+/** One movement of a product with the balance after it (ATB-7.7). */
+export interface KardexRow {
+  id: number;
+  created_at: string;
+  type: 'receipt' | 'issue' | 'transfer_in' | 'transfer_out' | 'shrinkage' | 'adjustment';
+  /** Signed, in the base unit. */
+  quantity: string;
+  balance: string;
+  batch: { id: number; batch_number: string | null };
+  location: { id: number; name: string; warehouse: string };
+  note: string | null;
+  created_by: string | null;
+}
+
+export interface Kardex {
+  product: { id: number; code: string; name: string };
+  data: KardexRow[];
+  meta: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
 /** What there is in the warehouses of a project. */
 @Injectable({ providedIn: 'root' })
 export class StockApi {
@@ -201,6 +221,18 @@ export class StockApi {
 
   applyCount(projectId: number, input: StockCountInput): Observable<StockCount> {
     return this.api.post<StockCount>(`projects/${projectId}/stock/counts`, input);
+  }
+
+  kardex(
+    projectId: number,
+    productId: number,
+    page = 1,
+    warehouseId?: number | null,
+  ): Observable<Kardex> {
+    return this.api.get<Kardex>(`projects/${projectId}/stock/products/${productId}/kardex`, {
+      page,
+      warehouse_id: warehouseId || undefined,
+    });
   }
 
   transfers(projectId: number, page = 1, status?: TransferStatus): Observable<StockTransferPage> {
