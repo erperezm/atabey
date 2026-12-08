@@ -87,4 +87,29 @@ describe('ProjectHomePage', () => {
 
     expect(root().querySelector('[role="alert"]')).not.toBeNull();
   });
+
+  it('shows the expiry indicator only when something is expired or about to be', () => {
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: ['stock.view'] });
+    http
+      .expectOne('api/projects/1/stock/expiry')
+      .flush({ warning_days: 30, expired_count: 2, expiring_count: 3, data: [] });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('2 expired and 3 expiring soon');
+    expect(root().querySelector('a[href="/projects/1/stock/expiry"]')).not.toBeNull();
+  });
+
+  it('shows no indicator when nothing is about to expire', () => {
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: ['stock.view'] });
+    http
+      .expectOne('api/projects/1/stock/expiry')
+      .flush({ warning_days: 30, expired_count: 0, expiring_count: 0, data: [] });
+    fixture.detectChanges();
+
+    expect(root().querySelector('a[href="/projects/1/stock/expiry"]')).toBeNull();
+  });
 });

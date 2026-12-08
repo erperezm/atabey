@@ -4,6 +4,7 @@ namespace Tests\Feature\Stock;
 
 use App\Models\Project;
 use App\Projects\CurrentProject;
+use App\Stock\ExpiredBatchException;
 use App\Stock\InsufficientStockException;
 use App\Stock\MovementType;
 use App\Stock\StockBalance;
@@ -184,5 +185,32 @@ class StockLedgerTest extends TestCase
             $this->ledger->issue($batch, $general, '1');
             $this->assertFalse($this->ledger->holdsStock(warehouseId: $general->warehouse_id));
         });
+    }
+
+    public function test_a_batch_past_its_expiry_date_cannot_be_issued_but_can_still_be_written_off(): void
+    {
+        $batch = $this->batch($this->project, $this->product($this->project), now()->subDay()->toDateString());
+        $location = $this->generalLocation($this->project);
+        $this->inProject(fn () => $this->ledger->receive($batch, $location, '10'));
+
+        $this->expectException(ExpiredBatchException::class);
+        try {
+            $this->inProject(fn () => $this->ledger->issue($batch, $location, '1'));
+        } finally {
+            $this->assertSame('10.000', $this->inProject(fn () => $this->ledger->balance($batch, $location)));
+            $this->inProject(fn () => $this->ledger->move($batch, $location, MovementType::Shrinkage, '-10'));
+            $this->assertSame('0.000', $this->inProject(fn () => $this->ledger->balance($batch, $location)));
+        }
+    }
+
+    public function test_a_batch_that_expires_today_can_still_be_issued(): void
+    {
+        $batch = $this->batch($this->project, $this->product($this->project), now()->toDateString());
+        $location = $this->generalLocation($this->project);
+        $this->inProject(fn () => $this->ledger->receive($batch, $location, '10'));
+
+        $this->inProject(fn () => $this->ledger->issue($batch, $location, '1'));
+
+        $this->assertSame('9.000', $this->inProject(fn () => $this->ledger->balance($batch, $location)));
     }
 }

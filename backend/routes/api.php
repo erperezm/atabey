@@ -26,6 +26,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ShrinkageController;
 use App\Http\Controllers\ShrinkageReasonController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockExpiryController;
 use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
@@ -144,6 +145,7 @@ Route::prefix('projects/{project}')
         Route::post('/stock/shipments', [StockTransferController::class, 'ship'])->middleware('can:stock.transfer')->name('projects.stock.shipments.store');
         Route::post('/stock/transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->middleware('can:stock.transfer')->name('projects.stock.transfers.receive');
         Route::post('/stock/transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->middleware('can:stock.transfer')->name('projects.stock.transfers.cancel');
+        Route::get('/stock/expiry', [StockExpiryController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.expiry');
         Route::get('/stock/shrinkages', [ShrinkageController::class, 'index'])->middleware('can:stock.view')->name('projects.stock.shrinkages.index');
         Route::post('/stock/shrinkages', [ShrinkageController::class, 'store'])->middleware('can:stock.shrink')->name('projects.stock.shrinkages.store');
         Route::get('/shrinkage-reasons', [ShrinkageReasonController::class, 'index'])->middleware('can:shrinkage_reasons.view')->name('projects.shrinkage-reasons.index');
