@@ -9,6 +9,7 @@ use App\Stock\MovementType;
 use App\Stock\StockBalance;
 use App\Stock\StockLedger;
 use App\Stock\StockMovement;
+use Closure;
 use InvalidArgumentException;
 use Tests\Concerns\BuildsStock;
 use Tests\Concerns\RefreshesDatabase;
@@ -31,8 +32,15 @@ class StockLedgerTest extends TestCase
         $this->ledger = app(StockLedger::class);
     }
 
-    /** Runs the callback as if a request of the project were being served. */
-    private function inProject(callable $callback): mixed
+    /**
+     * Runs the callback as if a request of the project were being served.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    private function inProject(Closure $callback): mixed
     {
         return app(CurrentProject::class)->runAs($this->project, $callback);
     }
@@ -120,7 +128,7 @@ class StockLedgerTest extends TestCase
         $this->assertThrowsInvalid(fn () => $this->ledger->move($batch, $location, MovementType::Shrinkage, '0'));
     }
 
-    private function assertThrowsInvalid(callable $callback): void
+    private function assertThrowsInvalid(Closure $callback): void
     {
         try {
             $this->inProject($callback);
