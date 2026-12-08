@@ -76,6 +76,7 @@ class PurchaseEntriesTest extends TestCase
         ], $overrides);
     }
 
+    /** @param  array<string, mixed>  $overrides */
     private function confirmedPurchase(array $overrides = []): int
     {
         $id = $this->postJson($this->url('/purchases'), $this->purchase($overrides))->assertCreated()->json('id');
