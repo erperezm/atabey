@@ -1,0 +1,74 @@
+<h1>{{ 'import.title' | transloco }}</h1>
+<p class="hint">{{ 'import.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<div class="picker">
+  <label for="planilla">{{ 'import.file' | transloco }}</label>
+  <input id="planilla" type="file" accept=".xlsx" (change)="choose($event)" />
+</div>
+
+<div class="actions">
+  <button type="button" [disabled]="!file() || busy()" (click)="check()">
+    {{ 'import.check' | transloco }}
+  </button>
+  <button type="button" [disabled]="!canImport() || busy()" (click)="import()">
+    {{ 'import.run' | transloco }}
+  </button>
+</div>
+
+@if (report(); as r) {
+  <section class="report" aria-live="polite">
+    @if (r.saved) {
+      <p class="ok">{{ 'import.saved' | transloco }}</p>
+    } @else if (r.problems.length > 0) {
+      <p class="error" role="alert">{{ 'import.withProblems' | transloco }}</p>
+    } @else {
+      <p class="ok">{{ 'import.simulationClean' | transloco }}</p>
+    }
+
+    @if (counts().length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'import.kind' | transloco }}</th>
+            <th scope="col">
+              {{ (r.simulated ? 'import.wouldCreate' : 'import.created') | transloco }}
+            </th>
+            <th scope="col">{{ 'import.existing' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of counts(); track row.kind) {
+            <tr>
+              <th scope="row">{{ 'import.kinds.' + row.kind | transloco }}</th>
+              <td>{{ row.created }}</td>
+              <td>{{ row.existing }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if (r.problems.length > 0) {
+      <h2>{{ 'import.problems' | transloco }}</h2>
+      <ul class="problems">
+        @for (problem of r.problems; track $index) {
+          <li>
+            <strong>{{ problem.sheet }}</strong>
+            @if (problem.row !== null) {
+              · {{ 'import.row' | transloco }} {{ problem.row }}
+            }
+            — {{ problem.message }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+<p>
+  <a [routerLink]="backLink">{{ 'import.back' | transloco }}</a>
+</p>

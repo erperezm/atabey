@@ -289,7 +289,10 @@
     "backupTitle": "Backup",
     "backupHint": "Download all the data of this project.",
     "backupDownload": "Download backup",
-    "back": "Back to the project"
+    "back": "Back to the project",
+    "importTitle": "Import the planilla",
+    "importHint": "Load purchases, transfers and expenses from the spreadsheet.",
+    "importOpen": "Open the import"
   },
   "rates": {
     "title": "USD exchange rate",
@@ -1587,5 +1590,30 @@
     "error": "The change could not be saved.",
     "loadError": "The accounts could not be loaded.",
     "back": "Back to the chart of accounts"
+  },
+  "import": {
+    "title": "Import the planilla",
+    "hint": "Upload the spreadsheet of purchases, transfers and expenses. First check it: the check runs the whole import and saves nothing. Warehouses and locations must already exist.",
+    "file": "Spreadsheet (.xlsx)",
+    "check": "Check the file",
+    "run": "Import",
+    "saved": "The planilla was imported.",
+    "withProblems": "The file has problems. Nothing was saved; fix them and check it again.",
+    "simulationClean": "The file is fine. This is what importing it would do.",
+    "kind": "Records",
+    "wouldCreate": "Would create",
+    "created": "Created",
+    "existing": "Already there",
+    "problems": "Problems",
+    "row": "row",
+    "back": "Back to settings",
+    "failed": "The file could not be imported.",
+    "kinds": {
+      "suppliers": "Suppliers",
+      "products": "Products",
+      "purchases": "Purchases",
+      "transfers": "Transfers",
+      "expenses": "General expenses"
+    }
   }
 }

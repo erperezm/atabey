@@ -101,6 +101,12 @@
     <p class="hint">{{ 'settings.backupHint' | transloco }}</p>
     <a [href]="backupUrl" download>{{ 'settings.backupDownload' | transloco }}</a>
   </section>
+
+  <section class="import">
+    <h2>{{ 'settings.importTitle' | transloco }}</h2>
+    <p class="hint">{{ 'settings.importHint' | transloco }}</p>
+    <a [routerLink]="importLink">{{ 'settings.importOpen' | transloco }}</a>
+  </section>
 }
 
 <app-record-history [projectId]="projectId" type="project" [id]="projectId" />

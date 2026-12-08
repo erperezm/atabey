@@ -289,7 +289,10 @@
     "backupTitle": "Respaldo",
     "backupHint": "Descarga todos los datos de este proyecto.",
     "backupDownload": "Descargar respaldo",
-    "back": "Volver al proyecto"
+    "back": "Volver al proyecto",
+    "importTitle": "Importar la planilla",
+    "importHint": "Cargue compras, traslados y gastos desde la hoja de cálculo.",
+    "importOpen": "Abrir la importación"
   },
   "rates": {
     "title": "Tasa del dólar",
@@ -1587,5 +1590,30 @@
     "error": "No se pudo guardar el cambio.",
     "loadError": "No se pudieron cargar las cuentas.",
     "back": "Volver al catálogo de cuentas"
+  },
+  "import": {
+    "title": "Importar la planilla",
+    "hint": "Suba la hoja de compras, traslados y gastos. Primero revísela: la revisión corre toda la importación y no guarda nada. Los almacenes y las localizaciones deben existir ya.",
+    "file": "Hoja de cálculo (.xlsx)",
+    "check": "Revisar el archivo",
+    "run": "Importar",
+    "saved": "La planilla fue importada.",
+    "withProblems": "El archivo tiene problemas. No se guardó nada; corríjalos y revíselo de nuevo.",
+    "simulationClean": "El archivo está bien. Esto es lo que haría al importarlo.",
+    "kind": "Registros",
+    "wouldCreate": "Crearía",
+    "created": "Creados",
+    "existing": "Ya estaban",
+    "problems": "Problemas",
+    "row": "fila",
+    "back": "Volver a ajustes",
+    "failed": "No se pudo importar el archivo.",
+    "kinds": {
+      "suppliers": "Proveedores",
+      "products": "Productos",
+      "purchases": "Compras",
+      "transfers": "Traslados",
+      "expenses": "Gastos generales"
+    }
   }
 }
