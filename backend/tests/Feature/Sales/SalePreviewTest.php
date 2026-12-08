@@ -37,8 +37,6 @@ class SalePreviewTest extends TestCase
     /** Expires later, costs 12. */
     private Batch $late;
 
-    private int $keyCounter = 0;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -70,20 +68,6 @@ class SalePreviewTest extends TestCase
     private function url(string $path = '/sales'): string
     {
         return "/api/projects/{$this->project->id}{$path}";
-    }
-
-    /**
-     * @param  array<string, mixed>  $line
-     * @param  array<string, mixed>  $overrides
-     * @return array<string, mixed>
-     */
-    private function sale(array $line = [], array $overrides = []): array
-    {
-        return array_merge([
-            'idempotency_key' => 'key-'.++$this->keyCounter.'-abcdefgh',
-            'payment_type' => 'cash',
-            'lines' => [array_merge(['product_id' => $this->product->id, 'quantity' => '2'], $line)],
-        ], $overrides);
     }
 
     public function test_the_preview_prices_the_lines_without_saving_anything(): void
