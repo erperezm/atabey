@@ -1,0 +1,59 @@
+<h1>{{ 'receivablesAging.title' | transloco }}</h1>
+<p class="hint">{{ 'receivablesAging.hint' | transloco }}</p>
+
+<form class="filters" (submit)="$event.preventDefault(); load()">
+  <label for="as-of">{{ 'receivablesAging.asOf' | transloco }}</label>
+  <input pInputText id="as-of" type="date" [formControl]="asOf" />
+  <button type="submit">{{ 'receivablesAging.show' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'receivablesAging.loadError' | transloco }}</p>
+} @else if (aging(); as current) {
+  @if (current.rows.length === 0) {
+    <p class="hint">{{ 'receivablesAging.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'receivablesAging.customer' | transloco }}</th>
+          @for (bucket of buckets; track bucket) {
+            <th scope="col" class="amount">
+              {{ 'receivablesAging.buckets.' + bucket | transloco }}
+            </th>
+          }
+          <th scope="col" class="amount">{{ 'receivablesAging.total' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of current.rows; track row.customer?.id) {
+          <tr>
+            <th scope="row">
+              <a
+                [routerLink]="['/projects', projectId, 'customers', row.customer?.id, 'statement']"
+                >{{ row.customer?.name }}</a
+              >
+            </th>
+            @for (bucket of buckets; track bucket) {
+              <td class="amount">{{ row[bucket] }}</td>
+            }
+            <td class="amount">{{ row.total }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{ 'receivablesAging.totals' | transloco }}</th>
+          @for (bucket of buckets; track bucket) {
+            <td class="amount">{{ current.totals[bucket] }}</td>
+          }
+          <td class="amount">{{ current.totals.total }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="listLink">{{ 'receivablesAging.back' | transloco }}</a>
+</p>

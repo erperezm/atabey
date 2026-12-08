@@ -11,6 +11,7 @@ use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerStatementController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExpenseCategoryController;
@@ -203,6 +204,8 @@ Route::prefix('projects/{project}')
         Route::delete('/customer-payments/{customer_payment}', [CustomerPaymentController::class, 'destroy'])->middleware('can:customer_payments.delete')->name('projects.customer-payments.destroy');
         Route::get('/customer-payments/{customer_payment}', [CustomerPaymentController::class, 'show'])->middleware('can:customer_payments.view')->name('projects.customer-payments.show');
         Route::get('/receivables', [ReceivableController::class, 'index'])->middleware('can:receivables.view')->name('projects.receivables.index');
+        Route::get('/receivables/aging', [ReceivableController::class, 'aging'])->middleware('can:receivables.view')->name('projects.receivables.aging');
+        Route::get('/customers/{customer}/statement', CustomerStatementController::class)->middleware('can:receivables.view')->name('projects.customers.statement');
         Route::get('/receivables/{sale}', [ReceivableController::class, 'show'])->middleware('can:receivables.view')->name('projects.receivables.show');
         Route::patch('/receivables/{sale}', [ReceivableController::class, 'update'])->middleware('can:receivables.correct')->name('projects.receivables.update');
         Route::get('/payables', [PayableController::class, 'index'])->middleware('can:payables.view')->name('projects.payables.index');

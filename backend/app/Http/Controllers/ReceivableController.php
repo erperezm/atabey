@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Payables\PayableDueDateRequest;
+use App\Http\Requests\Receivables\AgingRequest;
 use App\Http\Requests\Receivables\ReceivableListRequest;
 use App\Models\Project;
 use App\Models\Sale;
 use App\Numbering\DocumentType;
+use App\Receivables\ReceivableAging;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -54,6 +56,14 @@ class ReceivableController extends Controller
                 'total' => $page->total(),
             ],
         ]);
+    }
+
+    /** What customers owe grouped by days overdue, per customer (ATB-11.4). */
+    public function aging(AgingRequest $request, Project $project, ReceivableAging $aging): JsonResponse
+    {
+        $asOf = $request->filled('as_of') ? Carbon::parse($request->string('as_of')->toString()) : Carbon::today();
+
+        return response()->json($aging->on($asOf));
     }
 
     public function show(Project $project, Sale $sale): JsonResponse

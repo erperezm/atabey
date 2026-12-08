@@ -62,4 +62,61 @@ export class ReceivablesApi {
       due_date: dueDate,
     });
   }
+
+  /** What customers owe grouped by days overdue, as of a day (today when left out). */
+  aging(projectId: number, asOf?: string): Observable<ReceivableAging> {
+    return this.api.get<ReceivableAging>(`projects/${projectId}/receivables/aging`, {
+      as_of: asOf || undefined,
+    });
+  }
+
+  /** A customer's statement over a date range (all of its history when left out). */
+  statement(
+    projectId: number,
+    customerId: number,
+    from?: string,
+    to?: string,
+  ): Observable<CustomerStatement> {
+    return this.api.get<CustomerStatement>(
+      `projects/${projectId}/customers/${customerId}/statement`,
+      { from: from || undefined, to: to || undefined },
+    );
+  }
+}
+
+/** One row of the aging: what a customer owes, by days past the due date (ATB-11.4). */
+export interface ReceivableAgingRow {
+  customer: { id: number; name: string } | null;
+  current: string;
+  d1_30: string;
+  d31_60: string;
+  d61_90: string;
+  d90_plus: string;
+  total: string;
+}
+
+export interface ReceivableAging {
+  as_of: string;
+  rows: ReceivableAgingRow[];
+  totals: ReceivableAgingRow;
+}
+
+/** A customer's credit invoices and collections over a date range, with a running balance (ATB-11.3). */
+export interface CustomerStatement {
+  customer: { id: number; name: string; document_number: string | null };
+  from: string | null;
+  to: string | null;
+  opening: string;
+  invoiced: string;
+  paid: string;
+  closing: string;
+  lines: {
+    date: string;
+    type: 'invoice' | 'payment';
+    document: string;
+    reference: string | null;
+    charge: string;
+    payment: string;
+    balance: string;
+  }[];
 }
