@@ -30,6 +30,9 @@
     @endif
 
     <h2>{{ __('invoice.title', ['reference' => $reference]) }}</h2>
+    @if ($copy ?? false)
+        <p class="voided">{{ __('invoice.copy') }}</p>
+    @endif
     @if ($voided)
         <p class="voided">{{ __('invoice.voided', ['reason' => $voided['reason'] ?? '']) }}</p>
     @endif

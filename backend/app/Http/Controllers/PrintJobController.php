@@ -46,6 +46,7 @@ class PrintJobController extends Controller
             'sale_id' => $job->sale_id,
             'print_agent_id' => $job->print_agent_id,
             'format' => $job->format->value,
+            'is_copy' => $job->is_copy,
             'status' => $job->status->value,
             'attempts' => $job->attempts,
             'error' => $job->error,

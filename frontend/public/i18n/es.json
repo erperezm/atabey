@@ -1691,6 +1691,16 @@
     "formats": {
       "ticket": "Ticket de 80 mm",
       "letter": "Carta"
+    },
+    "reprint": "Reimprimir (copia)",
+    "history": "Enviado a impresoras",
+    "copy": "copia",
+    "statuses": {
+      "pending": "esperando a la impresora",
+      "printing": "imprimiendo",
+      "printed": "impresa",
+      "failed": "falló",
+      "expired": "vencida, nadie la tomó"
     }
   }
 }

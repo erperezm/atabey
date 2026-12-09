@@ -666,7 +666,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["pending", "printing", "printed", "failed"]
+                      "enum": ["pending", "printing", "printed", "failed", "expired"]
                     }
                   },
                   "required": ["id", "status"]
@@ -738,7 +738,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["pending", "printing", "printed", "failed"]
+                      "enum": ["pending", "printing", "printed", "failed", "expired"]
                     }
                   },
                   "required": ["id", "status"]
@@ -6935,9 +6935,12 @@
                         "type": "string",
                         "enum": ["ticket", "letter"]
                       },
+                      "is_copy": {
+                        "type": "boolean"
+                      },
                       "status": {
                         "type": "string",
-                        "enum": ["pending", "printing", "printed", "failed"]
+                        "enum": ["pending", "printing", "printed", "failed", "expired"]
                       },
                       "attempts": {
                         "type": "integer"
@@ -6957,6 +6960,7 @@
                       "sale_id",
                       "print_agent_id",
                       "format",
+                      "is_copy",
                       "status",
                       "attempts",
                       "error",
@@ -7037,9 +7041,12 @@
                       "type": "string",
                       "enum": ["ticket", "letter"]
                     },
+                    "is_copy": {
+                      "type": "boolean"
+                    },
                     "status": {
                       "type": "string",
-                      "enum": ["pending", "printing", "printed", "failed"]
+                      "enum": ["pending", "printing", "printed", "failed", "expired"]
                     },
                     "attempts": {
                       "type": "integer"
@@ -7059,6 +7066,7 @@
                     "sale_id",
                     "print_agent_id",
                     "format",
+                    "is_copy",
                     "status",
                     "attempts",
                     "error",

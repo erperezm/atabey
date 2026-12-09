@@ -20,7 +20,9 @@ use Illuminate\Support\Carbon;
  * @property PrintJobStatus $status
  * @property PrintFormat $format
  * @property int $attempts
+ * @property bool $is_copy
  * @property Carbon|null $claimed_at
+ * @property Carbon|null $queued_at
  * @property Carbon|null $finished_at
  * @property string|null $error
  * @property int|null $created_by
@@ -31,7 +33,7 @@ class PrintJob extends Model
     use Audited, BelongsToProject;
 
     /** @var list<string> */
-    protected $fillable = ['sale_id', 'print_agent_id', 'status', 'format', 'attempts', 'claimed_at', 'finished_at', 'error'];
+    protected $fillable = ['sale_id', 'print_agent_id', 'status', 'format', 'is_copy', 'attempts', 'claimed_at', 'queued_at', 'finished_at', 'error'];
 
     protected function auditLogName(): string
     {
@@ -46,7 +48,9 @@ class PrintJob extends Model
         return [
             'status' => PrintJobStatus::class,
             'format' => PrintFormat::class,
+            'is_copy' => 'boolean',
             'claimed_at' => 'datetime',
+            'queued_at' => 'datetime',
             'finished_at' => 'datetime',
         ];
     }

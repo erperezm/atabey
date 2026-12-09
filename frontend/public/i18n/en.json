@@ -1691,6 +1691,16 @@
     "formats": {
       "ticket": "80 mm ticket",
       "letter": "Letter"
+    },
+    "reprint": "Reprint (copy)",
+    "history": "Sent to printers",
+    "copy": "copy",
+    "statuses": {
+      "pending": "waiting for the printer",
+      "printing": "printing",
+      "printed": "printed",
+      "failed": "failed",
+      "expired": "expired, nobody took it"
     }
   }
 }

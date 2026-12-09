@@ -2,6 +2,7 @@
 
 use App\Delivery\DeliveryRunner;
 use App\Printing\AgentMonitor;
+use App\Printing\PrintJobs;
 use App\Projects\PermissionSync;
 use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
@@ -42,5 +43,11 @@ Schedule::call(fn () => app(DeliveryRunner::class)->run())
 // Tells the admins when a print agent has been offline for a while during business hours (ATB-13.15).
 Schedule::call(fn () => app(AgentMonitor::class)->check())
     ->name('check-print-agents')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+// Expires print jobs nobody took and retries the ones an agent left hanging (ATB-13.17).
+Schedule::call(fn () => app(PrintJobs::class)->sweep())
+    ->name('sweep-print-jobs')
     ->everyMinute()
     ->withoutOverlapping();

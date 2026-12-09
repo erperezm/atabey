@@ -17,9 +17,9 @@ use Dompdf\Options;
 class InvoicePdf
 {
     /** The bytes of the PDF of a sale, in the language the app is using, on letter paper or as an 80 mm ticket. */
-    public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
+    public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter, bool $copy = false): string
     {
-        $html = $this->html($sale, $format);
+        $html = $this->html($sale, $format, $copy);
 
         $options = new Options;
         // Nothing is fetched from outside and fonts are cached where the app may write.
@@ -42,11 +42,11 @@ class InvoicePdf
     }
 
     /** The page the PDF is made from. */
-    public function html(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
+    public function html(Sale $sale, PrintFormat $format = PrintFormat::Letter, bool $copy = false): string
     {
         $sale->loadMissing(['project', 'customer', 'lines.product', 'lines.packaging']);
 
-        return view($format === PrintFormat::Ticket ? 'invoices.ticket' : 'invoices.letter', $this->data($sale))->render();
+        return view($format === PrintFormat::Ticket ? 'invoices.ticket' : 'invoices.letter', $this->data($sale) + ['copy' => $copy])->render();
     }
 
     /**
