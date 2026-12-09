@@ -24,6 +24,16 @@ const pricing: ProductPricing = {
   suggested: { published: '28.5714', net: '28.5714', itbis: '5.1429', final: '33.7143' },
   price: null,
 };
+const history = [
+  {
+    id: 2,
+    date: '2026-12-08T14:30:00+00:00',
+    user: { id: 1, name: 'Ana' },
+    event: 'updated',
+    old_price: '100.00',
+    new_price: '120.00',
+  },
+];
 const pricingRequest = () => (r: { url: string }) => r.url === 'api/projects/4/products/9/pricing';
 
 const existing: Product = {
@@ -85,7 +95,10 @@ describe('ProductFormPage', () => {
     http.expectOne('api/projects/4/units').flush(us);
     if (productId !== null)
       http.expectOne(`api/projects/4/products/${productId}`).flush(product ?? null);
-    if (productId === '9' && product) http.expectOne(pricingRequest()).flush(pricing);
+    if (productId === '9' && product) {
+      http.expectOne(pricingRequest()).flush(pricing);
+      http.expectOne('api/projects/4/products/9/price-history').flush({ data: history });
+    }
     fixture.detectChanges();
   }
 
@@ -276,5 +289,14 @@ describe('ProductFormPage', () => {
     fixture.detectChanges();
 
     expect(root().textContent).toContain('This price is below the cost');
+  });
+
+  it('shows who changed the price and when', () => {
+    open('9', existing);
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.history')!.textContent!;
+    expect(text).toContain('Ana');
+    expect(text).toContain('100.00');
+    expect(text).toContain('120.00');
+    expect(text).toContain('2026-12-08 14:30');
   });
 });

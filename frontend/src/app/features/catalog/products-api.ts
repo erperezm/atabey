@@ -109,6 +109,17 @@ export interface PriceProfit {
   below_cost: boolean;
 }
 
+/** One change of the sale price, as `GET …/price-history` answers it (ATB-6.4). */
+export interface PriceChange {
+  id: number;
+  date: string | null;
+  user: { id: number; name: string } | null;
+  /** `created` for the first price, `updated` for a change. */
+  event: 'created' | 'updated';
+  old_price: string | null;
+  new_price: string | null;
+}
+
 /** Costs, suggested price and profit of a product, as `GET …/pricing` answers (ATB-6.1 to 6.3). */
 export interface ProductPricing {
   settings: {
@@ -149,6 +160,13 @@ export class ProductsApi {
     return this.api.get<ProductPricing>(`projects/${projectId}/products/${id}/pricing`, {
       price: price ?? undefined,
     });
+  }
+
+  /** The changes of the sale price, newest first (ATB-6.4). Only for who may read the audit log. */
+  priceHistory(projectId: number, id: number): Observable<{ data: PriceChange[] }> {
+    return this.api.get<{ data: PriceChange[] }>(
+      `projects/${projectId}/products/${id}/price-history`,
+    );
   }
 
   create(projectId: number, product: ProductInput): Observable<Product> {

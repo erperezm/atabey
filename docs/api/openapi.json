@@ -9572,6 +9572,93 @@
         }
       }
     },
+    "/projects/{project}/products/{product}/price-history": {
+      "get": {
+        "operationId": "projects.products.price-history",
+        "summary": "The changes of the sale price with date and user (ATB-6.4). Only whoever reads the audit log",
+        "tags": ["Product"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "description": "The product ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": ["string", "null"]
+                          },
+                          "user": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "event": {
+                            "type": "string"
+                          },
+                          "old_price": {
+                            "type": ["string", "null"]
+                          },
+                          "new_price": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "date", "user", "event", "old_price", "new_price"]
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/products/{product}/photo": {
       "get": {
         "operationId": "projects.products.photo",

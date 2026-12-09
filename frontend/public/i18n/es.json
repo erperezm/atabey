@@ -463,7 +463,14 @@
     },
     "salePrice": "Precio de venta",
     "priceWithItbis": "Los precios incluyen ITBIS",
-    "priceWithoutItbis": "Los precios son sin ITBIS"
+    "priceWithoutItbis": "Los precios son sin ITBIS",
+    "history": {
+      "title": "Historial de precios",
+      "date": "Fecha",
+      "user": "Usuario",
+      "old": "Antes",
+      "new": "Después"
+    }
   },
   "packagings": {
     "title": "Empaques",
