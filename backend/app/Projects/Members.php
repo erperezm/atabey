@@ -2,6 +2,7 @@
 
 namespace App\Projects;
 
+use App\Models\PermissionGrant;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -98,6 +99,9 @@ class Members
         $oldRole = $project->roleOf($user)?->value;
 
         $project->members()->detach($user->getKey());
+        // What an admin had given them on top of the role goes with the membership.
+        PermissionGrant::query()->withoutGlobalScopes()->where('project_id', $project->id)
+            ->where('user_id', $user->id)->get()->each->delete();
         $this->permissions->revoke($project, $user);
         $this->audit($project, $user, 'member_removed', ['old_role' => $oldRole]);
 

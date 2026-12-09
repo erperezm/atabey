@@ -1,0 +1,44 @@
+<h1>{{ 'statsAccess.title' | transloco }}</h1>
+<p class="hint">{{ 'statsAccess.hint' | transloco }}</p>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'statsAccess.loadError' | transloco }}</p>
+} @else if (data(); as access) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'statsAccess.member' | transloco }}</th>
+        @for (category of access.categories; track category) {
+          <th scope="col">{{ 'statsAccess.categories.' + category | transloco }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (member of access.members; track member.user_id) {
+        <tr>
+          <th scope="row">
+            {{ member.name }}
+            <small>{{ 'members.roles.' + member.role | transloco }}</small>
+          </th>
+          @for (category of access.categories; track category) {
+            <td>
+              <input
+                type="checkbox"
+                [checked]="has(member, category)"
+                [disabled]="member.from_role.includes(category) || busy()"
+                [attr.aria-label]="
+                  member.name + ': ' + ('statsAccess.categories.' + category | transloco)
+                "
+                (change)="toggle(member, category)"
+              />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p>
+  <a [routerLink]="backLink">{{ 'statsAccess.back' | transloco }}</a>
+</p>

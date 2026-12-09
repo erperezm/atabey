@@ -40,6 +40,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShrinkageController;
 use App\Http\Controllers\ShrinkageReasonController;
+use App\Http\Controllers\StatsAccessController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockCountController;
 use App\Http\Controllers\StockExpiryController;
@@ -126,6 +127,14 @@ Route::prefix('projects/{project}/members')
         Route::post('/', [ProjectMemberController::class, 'store'])->name('projects.members.store');
         Route::patch('/{user}', [ProjectMemberController::class, 'update'])->name('projects.members.update');
         Route::delete('/{user}', [ProjectMemberController::class, 'destroy'])->name('projects.members.destroy');
+    });
+
+// Who sees which statistics category (ATB-14.1): the same people manage it.
+Route::prefix('projects/{project}/stats-access')
+    ->middleware(['session.password', 'auth:sanctum', 'user.active', 'project.manager'])
+    ->group(function (): void {
+        Route::get('/', [StatsAccessController::class, 'index'])->name('projects.stats-access.index');
+        Route::put('/{user}', [StatsAccessController::class, 'update'])->name('projects.stats-access.update');
     });
 
 // Everything a project owns lives under /api/projects/{project}: the middleware lets members in
