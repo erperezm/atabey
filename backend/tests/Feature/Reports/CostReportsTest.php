@@ -152,6 +152,53 @@ class CostReportsTest extends TestCase
         $this->getJson($this->url('reports/product-profitability'))->assertForbidden();
     }
 
+    public function test_sales_are_grouped_by_period_and_compared_with_the_one_before(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $this->purchase();
+        $this->sell('5');
+        $this->sell('3');
+        $today = now(config('app.timezone'))->toDateString();
+        $month = now(config('app.timezone'))->startOfMonth()->toDateString();
+
+        $this->getJson($this->url('reports/sales-by-period?granularity=day&preset=last_7_days'))->assertOk()
+            ->assertJsonPath('granularity', 'day')
+            ->assertJsonCount(1, 'rows')
+            ->assertJsonPath('rows.0.period', $today)
+            ->assertJsonPath('rows.0.sales', '1600.00')
+            ->assertJsonPath('rows.0.cost', '1200.00')
+            ->assertJsonPath('rows.0.profit', '400.00')
+            ->assertJsonPath('rows.0.margin', '25.00')
+            ->assertJsonPath('total.sales', '1600.00')
+            ->assertJsonPath('previous.sales', '0.00')
+            ->assertJsonPath('previous.margin', null);
+
+        $this->getJson($this->url('reports/sales-by-period?granularity=month&preset=this_month'))->assertOk()
+            ->assertJsonPath('rows.0.period', $month);
+        $this->getJson($this->url('reports/sales-by-period?granularity=week&preset=this_month'))->assertOk()
+            ->assertJsonPath('rows.0.period', now(config('app.timezone'))->startOfWeek()->toDateString());
+        $this->getJson($this->url('reports/sales-by-period?granularity=year&preset=this_year'))->assertOk()
+            ->assertJsonPath('rows.0.period', now(config('app.timezone'))->startOfYear()->toDateString());
+    }
+
+    public function test_sales_by_period_leaves_out_voided_sales_and_checks_its_input(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $this->purchase();
+        $voided = $this->sell('5');
+        $this->postJson($this->url("sales/{$voided}/void"), ['reason' => 'Returned'])->assertOk();
+
+        $this->getJson($this->url('reports/sales-by-period'))->assertOk()->assertJsonCount(0, 'rows')->assertJsonPath('total.sales', '0.00');
+        $this->getJson($this->url('reports/sales-by-period?granularity=hour'))->assertUnprocessable();
+        $this->getJson($this->url('reports/sales-by-period?preset=nope'))->assertUnprocessable();
+    }
+
+    public function test_sales_by_period_needs_the_report_permission(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $this->getJson($this->url('reports/sales-by-period'))->assertForbidden();
+    }
+
     public function test_voided_sales_and_shrinkage_count_for_nothing(): void
     {
         $this->as(ProjectRole::Admin);

@@ -323,6 +323,13 @@ export const routes: Routes = [
       import('./features/reports/projects-comparison-page').then((m) => m.ProjectsComparisonPage),
   },
   {
+    // Sales, cost and profit by day, week, month or year (ATB-12.5).
+    path: 'projects/:id/reports/sales-by-period',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/sales-by-period-page').then((m) => m.SalesByPeriodPage),
+  },
+  {
     path: 'projects/:id/reports/inventory-valuation',
     canActivate: [authGuard],
     loadComponent: () =>

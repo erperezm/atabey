@@ -109,6 +109,30 @@ test.describe('cost reports', () => {
     await expect(page.getByRole('row', { name: /Cibao/ })).toContainText('2250.00');
   });
 
+  test('shows sales by period and asks again when the grouping changes', async ({ page }) => {
+    let url = '';
+    const figures = { sales: '1600.00', cost: '1200.00', profit: '400.00', margin: '25.00' };
+    await page.route('**/api/projects/4/reports/sales-by-period**', (route) => {
+      url = route.request().url();
+      return route.fulfill({
+        json: {
+          period: { from: '2026-12-01', to: '2026-12-09', days: 9 },
+          granularity: 'day',
+          rows: [{ period: '2026-12-05', ...figures }],
+          total: figures,
+          previous: { sales: '0.00', cost: '0.00', profit: '0.00', margin: null },
+        },
+      });
+    });
+
+    await page.goto('/projects/4/reports/sales-by-period');
+    await expect(page.getByRole('row', { name: /2026-12-05/ })).toContainText('1600.00');
+
+    await page.getByLabel('Group by').selectOption('month');
+    await page.getByRole('button', { name: 'Show' }).click();
+    await expect.poll(() => url).toContain('granularity=month');
+  });
+
   test('shows the value of the stock per warehouse', async ({ page }) => {
     await page.route('**/api/projects/4/reports/inventory-valuation', (route) =>
       route.fulfill({

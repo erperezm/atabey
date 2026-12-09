@@ -213,6 +213,7 @@
     "customerPayments": "Cobros a clientes",
     "purchaseProfitability": "Rentabilidad por compra",
     "productProfitability": "Rentabilidad por producto",
+    "salesByPeriod": "Ventas y ganancia por período",
     "projectsComparison": "Comparar proyectos",
     "inventoryValuation": "Valoración del inventario",
     "newSale": "Nueva venta",
@@ -1911,5 +1912,29 @@
     "receivable": "Por cobrar",
     "payable": "Por pagar",
     "empty": "No hay proyectos para comparar."
+  },
+  "salesPeriod": {
+    "title": "Ventas y ganancia por período",
+    "hint": "Ventas sin ITBIS, costo y ganancia por día, semana (desde el lunes), mes o año, frente al período de la misma duración justo antes.",
+    "range": "Rango",
+    "groupBy": "Agrupar por",
+    "previous": "Período anterior",
+    "change": "Ganancia frente al período anterior: {{amount}}",
+    "bucket": "Desde",
+    "empty": "No hay ventas en este rango.",
+    "presets": {
+      "last_7_days": "Últimos 7 días",
+      "last_30_days": "Últimos 30 días",
+      "this_month": "Este mes",
+      "last_month": "Mes pasado",
+      "this_quarter": "Este trimestre",
+      "this_year": "Este año"
+    },
+    "granularities": {
+      "day": "Día",
+      "week": "Semana",
+      "month": "Mes",
+      "year": "Año"
+    }
   }
 }

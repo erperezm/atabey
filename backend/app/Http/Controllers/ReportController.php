@@ -9,7 +9,11 @@ use App\Models\Project;
 use App\Reports\InventoryValuation;
 use App\Reports\ProductProfitability;
 use App\Reports\PurchaseProfitability;
+use App\Reports\SalesByPeriod;
+use App\Stats\PeriodResolver;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Reports for admins (ATB-12.x). They show costs, so they need `reports.view` (see routes/api.php).
@@ -43,5 +47,21 @@ class ReportController extends Controller
             $request->filled('to') ? $request->string('to')->toString() : null,
             $request->filled('category_id') ? $request->integer('category_id') : null,
         )]);
+    }
+
+    /** Sales, cost and profit by day, week, month or year, with the period before it (ATB-12.5). */
+    public function salesByPeriod(Request $request, Project $project, SalesByPeriod $report, PeriodResolver $periods): JsonResponse
+    {
+        $data = $request->validate([
+            'granularity' => ['sometimes', Rule::in(SalesByPeriod::GRANULARITIES)],
+            'preset' => ['nullable', 'string'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return response()->json($report->for(
+            $periods->resolve($data['preset'] ?? 'this_month', $data['from'] ?? null, $data['to'] ?? null),
+            $data['granularity'] ?? 'day',
+        ));
     }
 }

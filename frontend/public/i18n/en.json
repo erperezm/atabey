@@ -213,6 +213,7 @@
     "customerPayments": "Collections from customers",
     "purchaseProfitability": "Profitability per purchase",
     "productProfitability": "Profitability per product",
+    "salesByPeriod": "Sales and profit per period",
     "projectsComparison": "Compare projects",
     "inventoryValuation": "Inventory valuation",
     "newSale": "New sale",
@@ -1911,5 +1912,29 @@
     "receivable": "Owed to us",
     "payable": "We owe",
     "empty": "There are no projects to compare."
+  },
+  "salesPeriod": {
+    "title": "Sales and profit per period",
+    "hint": "Sales without ITBIS, cost and profit by day, week (from Monday), month or year, against the period of the same length just before.",
+    "range": "Range",
+    "groupBy": "Group by",
+    "previous": "Period before",
+    "change": "Profit against the period before: {{amount}}",
+    "bucket": "Starting",
+    "empty": "There are no sales in this range.",
+    "presets": {
+      "last_7_days": "Last 7 days",
+      "last_30_days": "Last 30 days",
+      "this_month": "This month",
+      "last_month": "Last month",
+      "this_quarter": "This quarter",
+      "this_year": "This year"
+    },
+    "granularities": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    }
   }
 }
