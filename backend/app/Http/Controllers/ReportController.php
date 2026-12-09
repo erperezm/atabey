@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Reports\InventoryValuationRequest;
+use App\Http\Requests\Reports\ProductProfitabilityRequest;
 use App\Http\Requests\Reports\PurchaseProfitabilityRequest;
 use App\Models\Project;
 use App\Reports\InventoryValuation;
+use App\Reports\ProductProfitability;
 use App\Reports\PurchaseProfitability;
 use Illuminate\Http\JsonResponse;
 
@@ -31,5 +33,15 @@ class ReportController extends Controller
             $request->filled('warehouse_id') ? $request->integer('warehouse_id') : null,
             $request->filled('product_id') ? $request->integer('product_id') : null,
         ));
+    }
+
+    /** What each product sold and earned in a period (ATB-12.3). */
+    public function productProfitability(ProductProfitabilityRequest $request, Project $project, ProductProfitability $report): JsonResponse
+    {
+        return response()->json(['data' => $report->between(
+            $request->filled('from') ? $request->string('from')->toString() : null,
+            $request->filled('to') ? $request->string('to')->toString() : null,
+            $request->filled('category_id') ? $request->integer('category_id') : null,
+        )]);
     }
 }

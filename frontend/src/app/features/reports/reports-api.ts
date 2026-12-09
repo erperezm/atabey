@@ -50,6 +50,16 @@ export interface InventoryValuation {
   total: string;
 }
 
+/** What one product sold and earned in a period (ATB-12.3). Amounts are pesos, the margin a percent. */
+export interface ProductProfitability {
+  product: { id: number; code: string; name: string };
+  sold_quantity: string;
+  sales: string;
+  cost: string;
+  profit: string;
+  margin: string | null;
+}
+
 /** Reports for admins that show costs. */
 @Injectable({ providedIn: 'root' })
 export class ReportsApi {
@@ -68,5 +78,16 @@ export class ReportsApi {
 
   inventoryValuation(projectId: number): Observable<InventoryValuation> {
     return this.api.get<InventoryValuation>(`projects/${projectId}/reports/inventory-valuation`);
+  }
+
+  productProfitability(
+    projectId: number,
+    from?: string,
+    to?: string,
+  ): Observable<{ data: ProductProfitability[] }> {
+    return this.api.get<{ data: ProductProfitability[] }>(
+      `projects/${projectId}/reports/product-profitability`,
+      { from: from || undefined, to: to || undefined },
+    );
   }
 }

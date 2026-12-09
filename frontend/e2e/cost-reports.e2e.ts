@@ -63,6 +63,28 @@ test.describe('cost reports', () => {
     await expect.poll(() => url).toContain('from=2026-12-01');
   });
 
+  test('shows what each product earned', async ({ page }) => {
+    await page.route('**/api/projects/4/reports/product-profitability**', (route) =>
+      route.fulfill({
+        json: {
+          data: [
+            {
+              product: { id: 1, code: 'FUN-001', name: 'Fungicide' },
+              sold_quantity: '8.000',
+              sales: '1600.00',
+              cost: '1200.00',
+              profit: '400.00',
+              margin: '25.00',
+            },
+          ],
+        },
+      }),
+    );
+
+    await page.goto('/projects/4/reports/product-profitability');
+    await expect(page.getByRole('row', { name: /Fungicide/ })).toContainText('25.00%');
+  });
+
   test('shows the value of the stock per warehouse', async ({ page }) => {
     await page.route('**/api/projects/4/reports/inventory-valuation', (route) =>
       route.fulfill({

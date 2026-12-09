@@ -212,6 +212,7 @@
     "receivables": "Cuentas por cobrar",
     "customerPayments": "Cobros a clientes",
     "purchaseProfitability": "Rentabilidad por compra",
+    "productProfitability": "Rentabilidad por producto",
     "inventoryValuation": "Valoración del inventario",
     "newSale": "Nueva venta",
     "sales": "Ventas",
@@ -1892,5 +1893,13 @@
       "cost_increase": "Actualice los precios de venta.",
       "dollar_effect": "Piense en comprar dólares o ajustar precios."
     }
+  },
+  "productProfit": {
+    "title": "Rentabilidad por producto",
+    "hint": "Por cada producto vendido en el rango: cantidad, ventas sin ITBIS, costo, ganancia y margen real. Las ventas anuladas no cuentan.",
+    "product": "Producto",
+    "quantity": "Cantidad vendida",
+    "cost": "Costo",
+    "empty": "No hay ventas en este rango."
   }
 }

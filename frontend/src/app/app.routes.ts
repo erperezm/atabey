@@ -307,6 +307,15 @@ export const routes: Routes = [
       ),
   },
   {
+    // What each product sold and earned in a period (ATB-12.3).
+    path: 'projects/:id/reports/product-profitability',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/product-profitability-page').then(
+        (m) => m.ProductProfitabilityPage,
+      ),
+  },
+  {
     path: 'projects/:id/reports/inventory-valuation',
     canActivate: [authGuard],
     loadComponent: () =>
