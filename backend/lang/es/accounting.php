@@ -2,6 +2,7 @@
 
 return [
     'sale' => 'Venta :number',
+    'customer_return' => 'Devolución de cliente :number',
     'collection' => 'Cobro :number',
     'purchase' => 'Compra :number',
     'expense' => 'Gasto :number',

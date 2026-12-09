@@ -915,7 +915,8 @@
         "transfer_out": "Transfer out",
         "shrinkage": "Shrinkage",
         "adjustment": "Adjustment",
-        "reversal": "Reversal"
+        "reversal": "Reversal",
+        "customer_return": "Customer return"
       }
     },
     "kardexLink": "Kardex",
@@ -2017,7 +2018,8 @@
       "customer_payment": "Collection",
       "supplier_payment": "Payment",
       "shrinkage": "Shrinkage",
-      "stock_count": "Stock count"
+      "stock_count": "Stock count",
+      "customer_return": "Customer return"
     },
     "asOf": "As of",
     "line": "Line",
@@ -2078,5 +2080,28 @@
     "empty": "There are no monthly expenses yet.",
     "error": "We could not save that. Try again.",
     "loadError": "We could not load the monthly expenses. Try again."
+  },
+  "saleReturn": {
+    "link": "Return",
+    "title": "Customer return",
+    "back": "Back to sales",
+    "hint": "Type how much of each line the customer brings back. The goods go back to their batch. What the customer gets back first takes down what they still owe on the sale; the rest is handed back in money. A sale with returns can no longer be voided or corrected.",
+    "owed": "The customer still owes RD$ {{ amount }} on this sale.",
+    "voided": "A voided sale cannot be returned.",
+    "product": "Product",
+    "sold": "Sold",
+    "returned": "Already returned",
+    "bringsBack": "Brings back",
+    "quantityOf": "Quantity of {{ name }} to return",
+    "date": "Date",
+    "reason": "Reason",
+    "refundMethod": "If money is handed back, how",
+    "refundHint": "Only used when the return is bigger than what the customer still owes.",
+    "save": "Record return",
+    "cancel": "Cancel",
+    "nothing": "Type a quantity for at least one line.",
+    "saved": "Return {{ reference }} recorded.",
+    "error": "We could not record that. Try again.",
+    "loadError": "We could not load the sale. Try again."
   }
 }

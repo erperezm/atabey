@@ -1106,6 +1106,8 @@
                 "permission_grant",
                 "print_agent",
                 "print_job",
+                "customer_return",
+                "customer_return_line",
                 "sale",
                 "sale_line",
                 "sale_line_batch"
@@ -3778,6 +3780,657 @@
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/customer-returns": {
+      "get": {
+        "operationId": "projects.customer-returns.index",
+        "summary": "One page of returns, newest first; `sale_id` limits it to one sale",
+        "tags": ["CustomerReturn"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "returned_on": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "sale": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "reference": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "reference"]
+                          },
+                          "customer": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "subtotal": {
+                            "type": "string"
+                          },
+                          "itbis_total": {
+                            "type": "string"
+                          },
+                          "total": {
+                            "type": "string"
+                          },
+                          "balance_applied": {
+                            "type": "string"
+                          },
+                          "refunded": {
+                            "type": "string"
+                          },
+                          "refund_method": {
+                            "type": ["string", "null"],
+                            "enum": ["cash", "transfer", "check", "card", null]
+                          },
+                          "created_by": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "cost_total": {
+                            "type": "string"
+                          },
+                          "lines": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {}
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "number",
+                          "reference",
+                          "returned_on",
+                          "reason",
+                          "sale",
+                          "customer",
+                          "subtotal",
+                          "itbis_total",
+                          "total",
+                          "balance_applied",
+                          "refunded",
+                          "refund_method",
+                          "created_by",
+                          "cost_total",
+                          "lines"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["current_page", "last_page", "per_page", "total"]
+                    }
+                  },
+                  "required": ["data", "meta"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/customer-returns/{customerReturn}": {
+      "get": {
+        "operationId": "projects.customer-returns.show",
+        "tags": ["CustomerReturn"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "customerReturn",
+            "in": "path",
+            "required": true,
+            "description": "The customer return ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "integer"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "returned_on": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "sale": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "reference": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "reference"]
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "subtotal": {
+                      "type": "string"
+                    },
+                    "itbis_total": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    },
+                    "balance_applied": {
+                      "type": "string"
+                    },
+                    "refunded": {
+                      "type": "string"
+                    },
+                    "refund_method": {
+                      "type": ["string", "null"],
+                      "enum": ["cash", "transfer", "check", "card", null]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "cost_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "reference",
+                    "returned_on",
+                    "reason",
+                    "sale",
+                    "customer",
+                    "subtotal",
+                    "itbis_total",
+                    "total",
+                    "balance_applied",
+                    "refunded",
+                    "refund_method",
+                    "created_by",
+                    "cost_total",
+                    "lines"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/sales/{sale}/returnable": {
+      "get": {
+        "operationId": "projects.sales.returnable",
+        "summary": "What of a sale can still come back, line by line, and what the customer still owes on it",
+        "tags": ["CustomerReturn"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sale": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "sold_on": {
+                          "type": "string"
+                        },
+                        "payment_type": {
+                          "type": "string"
+                        },
+                        "customer": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "name"]
+                        },
+                        "voided": {
+                          "type": "boolean"
+                        },
+                        "owed": {
+                          "type": "string",
+                          "description": "What the customer still owes on a credit sale: the return takes it down first."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "reference",
+                        "sold_on",
+                        "payment_type",
+                        "customer",
+                        "voided",
+                        "owed"
+                      ]
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sale_line_id": {
+                            "type": "integer"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name"]
+                          },
+                          "packaging": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "unit_price": {
+                            "type": "string"
+                          },
+                          "total": {
+                            "type": "string"
+                          },
+                          "sold": {
+                            "type": "string"
+                          },
+                          "returned": {
+                            "type": "string"
+                          },
+                          "remaining": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sale_line_id",
+                          "product",
+                          "packaging",
+                          "unit_price",
+                          "total",
+                          "sold",
+                          "returned",
+                          "remaining"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["sale", "lines"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/sales/{sale}/returns": {
+      "post": {
+        "operationId": "projects.sales.returns.store",
+        "tags": ["CustomerReturn"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "integer"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "returned_on": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "sale": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "reference": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "reference"]
+                    },
+                    "customer": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "subtotal": {
+                      "type": "string"
+                    },
+                    "itbis_total": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "string"
+                    },
+                    "balance_applied": {
+                      "type": "string"
+                    },
+                    "refunded": {
+                      "type": "string"
+                    },
+                    "refund_method": {
+                      "type": ["string", "null"],
+                      "enum": ["cash", "transfer", "check", "card", null]
+                    },
+                    "created_by": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "cost_total": {
+                      "type": "string"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "reference",
+                    "returned_on",
+                    "reason",
+                    "sale",
+                    "customer",
+                    "subtotal",
+                    "itbis_total",
+                    "total",
+                    "balance_applied",
+                    "refunded",
+                    "refund_method",
+                    "created_by",
+                    "cost_total",
+                    "lines"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           }
         }
       }
@@ -18309,7 +18962,8 @@
                               "transfer_out",
                               "shrinkage",
                               "adjustment",
-                              "reversal"
+                              "reversal",
+                              "customer_return"
                             ]
                           },
                           "quantity": {
@@ -22096,6 +22750,51 @@
         },
         "required": ["name", "credit_days"],
         "title": "CustomerRequest"
+      },
+      "CustomerReturnRequest": {
+        "type": "object",
+        "description": "The goods a customer brings back from a sale (ATB-8.4).",
+        "properties": {
+          "returned_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "refund_method": {
+            "anyOf": [
+              {
+                "description": "Needed only when money is handed back: the server says so when it is.",
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sale_line_id": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "number"
+                }
+              },
+              "required": ["sale_line_id", "quantity"]
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true
+          }
+        },
+        "required": ["returned_on", "reason", "lines"],
+        "title": "CustomerReturnRequest"
       },
       "DatabaseRequest": {
         "type": "object",

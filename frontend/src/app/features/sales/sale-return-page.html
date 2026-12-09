@@ -1,0 +1,103 @@
+<p>
+  <a [routerLink]="listLink">{{ 'saleReturn.back' | transloco }}</a>
+</p>
+<h1>{{ 'saleReturn.title' | transloco }}</h1>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'saleReturn.loadError' | transloco }}</p>
+} @else if (data(); as sale) {
+  <p>
+    {{ sale.sale.reference }} · {{ sale.sale.sold_on }} ·
+    {{ sale.sale.customer?.name ?? ('sales.walkIn' | transloco) }}
+  </p>
+  <p class="hint">{{ 'saleReturn.hint' | transloco }}</p>
+  @if (sale.sale.voided) {
+    <p class="error" role="alert">{{ 'saleReturn.voided' | transloco }}</p>
+  } @else {
+    @if (sale.sale.payment_type === 'credit') {
+      <p class="owed">{{ 'saleReturn.owed' | transloco: { amount: sale.sale.owed } }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'saleReturn.product' | transloco }}</th>
+            <th scope="col" class="amount">{{ 'saleReturn.sold' | transloco }}</th>
+            <th scope="col" class="amount">{{ 'saleReturn.returned' | transloco }}</th>
+            <th scope="col" class="amount">{{ 'saleReturn.bringsBack' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody formArrayName="quantities">
+          @for (line of sale.lines; track line.sale_line_id; let i = $index) {
+            <tr>
+              <th scope="row">
+                {{ line.product.name }}
+                @if (line.packaging) {
+                  <small>({{ line.packaging.name }})</small>
+                }
+              </th>
+              <td class="amount">{{ line.sold }}</td>
+              <td class="amount">{{ line.returned }}</td>
+              <td class="amount">
+                <input
+                  pInputText
+                  type="number"
+                  min="0"
+                  step="any"
+                  [max]="line.remaining"
+                  [formControlName]="i"
+                  [attr.aria-label]="
+                    'saleReturn.quantityOf' | transloco: { name: line.product.name }
+                  "
+                />
+                @if (lineError(i); as message) {
+                  <small class="error" role="alert">{{ message }}</small>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (errors()['lines']; as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <label for="date">{{ 'saleReturn.date' | transloco }}</label>
+      <input pInputText id="date" type="date" formControlName="returned_on" />
+      @if (errors()['returned_on']; as message) {
+        <small class="error" role="alert">{{ message }}</small>
+      }
+
+      <label for="reason">{{ 'saleReturn.reason' | transloco }}</label>
+      <input pInputText id="reason" formControlName="reason" maxlength="255" />
+      @if (errors()['reason']; as message) {
+        <small class="error" role="alert">{{ message }}</small>
+      }
+
+      <label for="method">{{ 'saleReturn.refundMethod' | transloco }}</label>
+      <select id="method" formControlName="refund_method">
+        @for (method of methods; track method) {
+          <option [value]="method">{{ 'customerPayments.methods.' + method | transloco }}</option>
+        }
+      </select>
+      <small class="hint">{{ 'saleReturn.refundHint' | transloco }}</small>
+      @if (errors()['refund_method']; as message) {
+        <small class="error" role="alert">{{ message }}</small>
+      }
+
+      @if (errors()['_']; as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <div class="buttons">
+        <p-button
+          type="submit"
+          [label]="'saleReturn.save' | transloco"
+          [loading]="busy()"
+          [disabled]="busy() || !anything()"
+        />
+        <a [routerLink]="listLink">{{ 'saleReturn.cancel' | transloco }}</a>
+      </div>
+    </form>
+  }
+}

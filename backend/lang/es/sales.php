@@ -15,4 +15,11 @@ return [
     'already_voided' => 'Esta venta ya fue anulada.',
     'delete_only_voided' => 'Solo se puede eliminar una venta anulada. Anúlala primero.',
     'correct_voided' => 'Una venta anulada no se puede corregir.',
+    'return_voided' => 'Una venta anulada no se puede devolver.',
+    'return_nothing' => 'Elige al menos una línea con una cantidad a devolver.',
+    'return_too_much' => 'De :product solo se pueden devolver :remaining más.',
+    'return_line' => 'Esa línea no es parte de esta venta.',
+    'return_before_sale' => 'Una devolución no puede tener fecha anterior a la venta.',
+    'refund_needs_method' => 'Indica cómo se devuelve el dinero.',
+    'has_returns' => 'Esta venta tiene devoluciones. Ya no se puede anular ni corregir.',
 ];

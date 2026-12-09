@@ -915,7 +915,8 @@
         "transfer_out": "Traslado saliente",
         "shrinkage": "Merma",
         "adjustment": "Ajuste",
-        "reversal": "Reversión"
+        "reversal": "Reversión",
+        "customer_return": "Devolución de cliente"
       }
     },
     "kardexLink": "Kardex",
@@ -2017,7 +2018,8 @@
       "customer_payment": "Cobro",
       "supplier_payment": "Pago",
       "shrinkage": "Merma",
-      "stock_count": "Conteo"
+      "stock_count": "Conteo",
+      "customer_return": "Devolución de cliente"
     },
     "asOf": "Al",
     "line": "Concepto",
@@ -2078,5 +2080,28 @@
     "empty": "Todavía no hay gastos mensuales.",
     "error": "No pudimos guardar eso. Inténtalo de nuevo.",
     "loadError": "No pudimos cargar los gastos mensuales. Inténtalo de nuevo."
+  },
+  "saleReturn": {
+    "link": "Devolver",
+    "title": "Devolución de cliente",
+    "back": "Volver a las ventas",
+    "hint": "Escribe cuánto de cada línea trae de vuelta el cliente. La mercancía vuelve a su lote. Lo que el cliente recibe primero reduce lo que aún debe de la venta; el resto se le devuelve en dinero. Una venta con devoluciones ya no se puede anular ni corregir.",
+    "owed": "El cliente aún debe RD$ {{ amount }} de esta venta.",
+    "voided": "Una venta anulada no se puede devolver.",
+    "product": "Producto",
+    "sold": "Vendido",
+    "returned": "Ya devuelto",
+    "bringsBack": "Devuelve",
+    "quantityOf": "Cantidad de {{ name }} a devolver",
+    "date": "Fecha",
+    "reason": "Motivo",
+    "refundMethod": "Si se devuelve dinero, cómo",
+    "refundHint": "Solo se usa cuando la devolución es mayor que lo que el cliente aún debe.",
+    "save": "Registrar devolución",
+    "cancel": "Cancelar",
+    "nothing": "Escribe una cantidad en al menos una línea.",
+    "saved": "Devolución {{ reference }} registrada.",
+    "error": "No pudimos registrar eso. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar la venta. Inténtalo de nuevo."
   }
 }

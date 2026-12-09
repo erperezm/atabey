@@ -17,6 +17,7 @@ use App\Http\Controllers\BooksController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\CustomerStatementController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
@@ -214,6 +215,12 @@ Route::prefix('projects/{project}')
         Route::put('/sales/{sale}/correct', [SaleController::class, 'correct'])->middleware('can:sales.correct')->name('projects.sales.correct');
         Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('can:sales.void')->name('projects.sales.void');
         Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->middleware('can:sales.delete')->name('projects.sales.destroy');
+
+        // Goods a customer brings back (ATB-8.4).
+        Route::get('/customer-returns', [CustomerReturnController::class, 'index'])->middleware('can:sale_returns.view')->name('projects.customer-returns.index');
+        Route::get('/customer-returns/{customerReturn}', [CustomerReturnController::class, 'show'])->middleware('can:sale_returns.view')->name('projects.customer-returns.show');
+        Route::get('/sales/{sale}/returnable', [CustomerReturnController::class, 'returnable'])->middleware('can:sale_returns.create')->name('projects.sales.returnable');
+        Route::post('/sales/{sale}/returns', [CustomerReturnController::class, 'store'])->middleware('can:sale_returns.create')->name('projects.sales.returns.store');
         Route::get('/sales/{sale}/deliveries', [DeliveryController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.deliveries.index');
         Route::post('/sales/{sale}/deliveries', [DeliveryController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.deliveries.store');
         Route::post('/sales/{sale}/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->middleware('can:sales.create')->name('projects.sales.deliveries.retry');

@@ -15,4 +15,11 @@ return [
     'already_voided' => 'This sale was already voided.',
     'delete_only_voided' => 'Only a voided sale can be deleted. Void it first.',
     'correct_voided' => 'A voided sale cannot be corrected.',
+    'return_voided' => 'A voided sale cannot be returned.',
+    'return_nothing' => 'Pick at least one line with a quantity to return.',
+    'return_too_much' => 'Only :remaining of :product can still be returned.',
+    'return_line' => 'That line is not part of this sale.',
+    'return_before_sale' => 'A return cannot be dated before the sale.',
+    'refund_needs_method' => 'Say how the money is handed back.',
+    'has_returns' => 'This sale has returns, so it can no longer be voided or corrected.',
 ];
