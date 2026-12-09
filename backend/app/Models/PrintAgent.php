@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $token_hash
  * @property Carbon|null $paired_at
  * @property Carbon|null $last_seen_at
+ * @property Carbon|null $offline_alerted_at
  * @property Carbon|null $revoked_at
  * @property int|null $created_by
  */
@@ -43,7 +44,7 @@ class PrintAgent extends Model
      */
     protected function auditExcept(): array
     {
-        return ['pairing_code_hash', 'token_hash', 'last_seen_at'];
+        return ['pairing_code_hash', 'token_hash', 'last_seen_at', 'offline_alerted_at'];
     }
 
     /**
@@ -55,6 +56,7 @@ class PrintAgent extends Model
             'pairing_expires_at' => 'datetime',
             'paired_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'offline_alerted_at' => 'datetime',
             'revoked_at' => 'datetime',
         ];
     }
@@ -72,5 +74,13 @@ class PrintAgent extends Model
         return $this->pairing_expires_at !== null && $this->pairing_expires_at->isFuture()
             ? AgentStatus::Pending
             : AgentStatus::Expired;
+    }
+
+    /** A paired agent that called in during the last few seconds. */
+    public function isOnline(): bool
+    {
+        return $this->status() === AgentStatus::Paired
+            && $this->last_seen_at !== null
+            && $this->last_seen_at->gt(Carbon::now()->subSeconds((int) config('printing.online_seconds')));
     }
 }

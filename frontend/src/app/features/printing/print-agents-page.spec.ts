@@ -13,6 +13,7 @@ const agent = (over: Partial<PrintAgent>): PrintAgent => ({
   status: 'paired',
   pairing_expires_at: null,
   paired_at: '2026-12-09T10:00:00Z',
+  online: false,
   last_seen_at: null,
   revoked_at: null,
   ...over,
@@ -118,6 +119,12 @@ describe('PrintAgentsPage', () => {
     req.flush(agent({ alias: 'Back office' }));
     list([agent({ alias: 'Back office' })]);
     expect(root().textContent).toContain('Back office');
+  });
+
+  it('shows whether a paired agent is online', () => {
+    list([agent({ id: 1, online: true }), agent({ id: 2, alias: 'Back', online: false })]);
+    expect(root().textContent).toContain('Online');
+    expect(root().textContent).toContain('Offline');
   });
 
   it('tells when the list cannot be loaded', () => {

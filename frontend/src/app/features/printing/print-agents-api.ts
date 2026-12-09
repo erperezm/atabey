@@ -12,6 +12,8 @@ export interface PrintAgent {
   status: AgentStatus;
   /** Until when the pairing code can be used; only while it is pending. */
   pairing_expires_at: string | null;
+  /** Called in during the last few seconds. */
+  online: boolean;
   paired_at: string | null;
   last_seen_at: string | null;
   revoked_at: string | null;

@@ -72,6 +72,7 @@ class PrintAgentController extends Controller
             'status' => $agent->status()->value,
             'pairing_expires_at' => $agent->status() === AgentStatus::Pending ? $agent->pairing_expires_at?->toIso8601String() : null,
             'paired_at' => $agent->paired_at?->toIso8601String(),
+            'online' => $agent->isOnline(),
             'last_seen_at' => $agent->last_seen_at?->toIso8601String(),
             'revoked_at' => $agent->revoked_at?->toIso8601String(),
         ];

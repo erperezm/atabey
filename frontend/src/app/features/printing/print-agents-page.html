@@ -63,6 +63,11 @@
               <span [class]="'status ' + agent.status">{{
                 'printAgents.statuses.' + agent.status | transloco
               }}</span>
+              @if (agent.status === 'paired') {
+                <span [class]="'presence ' + (agent.online ? 'online' : 'offline')">{{
+                  (agent.online ? 'printAgents.online' : 'printAgents.offline') | transloco
+                }}</span>
+              }
               @if (agent.pairing_expires_at) {
                 <small>{{
                   'printAgents.validUntil'
