@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountMappingController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AgentJobController;
 use App\Http\Controllers\AgentPairingController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PlanillaImportController;
 use App\Http\Controllers\PrintAgentController;
+use App\Http\Controllers\PrintJobController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
@@ -80,6 +82,14 @@ Route::prefix('admin')
         Route::post('/projects/{project}/restore', [AdminProjectController::class, 'restore'])->name('admin.projects.restore');
     });
 
+// What a print agent calls with its bearer token, not a session (ATB-13.14).
+Route::middleware(['agent.token', 'throttle:240,1'])->prefix('agent')->group(function () {
+    Route::get('/heartbeat', [AgentJobController::class, 'heartbeat']);
+    Route::get('/jobs/next', [AgentJobController::class, 'next']);
+    Route::get('/jobs/{job}/pdf', [AgentJobController::class, 'pdf'])->whereNumber('job');
+    Route::post('/jobs/{job}/printed', [AgentJobController::class, 'printed'])->whereNumber('job');
+    Route::post('/jobs/{job}/failed', [AgentJobController::class, 'failed'])->whereNumber('job');
+});
 // A print agent trades its pairing code for its token (ATB-13.13). No session: the code is the proof.
 Route::post('/agent/pair', AgentPairingController::class)->middleware('throttle:10,1')->name('agent.pair');
 
@@ -188,6 +198,8 @@ Route::prefix('projects/{project}')
         Route::get('/sales/{sale}/deliveries', [DeliveryController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.deliveries.index');
         Route::post('/sales/{sale}/deliveries', [DeliveryController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.deliveries.store');
         Route::post('/sales/{sale}/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->middleware('can:sales.create')->name('projects.sales.deliveries.retry');
+        Route::get('/sales/{sale}/print-jobs', [PrintJobController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.print-jobs.index');
+        Route::post('/sales/{sale}/print-jobs', [PrintJobController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.print-jobs.store');
         Route::get('/sales/{sale}/pdf', [SaleController::class, 'pdf'])->middleware('can:sales.view')->name('projects.sales.pdf');
         Route::get('/sales/{sale}', [SaleController::class, 'show'])->middleware('can:sales.view')->name('projects.sales.show');
         Route::get('/stock/products/{product}/kardex', [StockKardexController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.kardex');

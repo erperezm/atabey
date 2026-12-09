@@ -20,6 +20,7 @@ use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Payable;
 use App\Models\PrintAgent;
+use App\Models\PrintJob;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Purchase;
@@ -84,6 +85,7 @@ final class AuditedModels
         'supplier_payment_allocation' => SupplierPaymentAllocation::class,
         'delivery' => Delivery::class,
         'print_agent' => PrintAgent::class,
+        'print_job' => PrintJob::class,
         'sale' => Sale::class,
         'sale_line' => SaleLine::class,
         'sale_line_batch' => SaleLineBatch::class,
