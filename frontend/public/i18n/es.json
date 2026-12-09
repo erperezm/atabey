@@ -1759,7 +1759,11 @@
       "inventory_days": "Días de inventario",
       "tied_up_capital": "Capital inmovilizado (sin ventas en 60 días)",
       "expiry_risk": "Valor en riesgo de vencer",
-      "days_of_cover": "Productos por reponer"
+      "days_of_cover": "Productos por reponer",
+      "customer_abc": "Clientes por ganancia (ABC): clase A",
+      "customers_at_risk": "Clientes en riesgo",
+      "customer_ticket": "Ticket promedio",
+      "customer_concentration": "Ganancia de los 5 mejores clientes"
     },
     "columns": {
       "product": "Producto",
@@ -1785,7 +1789,15 @@
       "at_risk_value": "Valor en riesgo",
       "per_day": "Vendido por día",
       "cover_days": "Días de cobertura",
-      "suggested_order": "Pedido sugerido"
+      "suggested_order": "Pedido sugerido",
+      "customer": "Cliente",
+      "total": "Total",
+      "last_purchase": "Última compra",
+      "days_without": "Días sin comprar",
+      "usual_gap": "Días habituales entre compras",
+      "purchases": "Compras",
+      "ticket": "Ticket promedio",
+      "every_days": "Compra cada (días)"
     }
   }
 }

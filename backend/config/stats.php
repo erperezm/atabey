@@ -18,6 +18,10 @@ return [
         'sales' => [
             Indicators\ProductsBelowMargin::class,
             Indicators\ProductAbc::class,
+            Indicators\CustomerAbc::class,
+            Indicators\CustomersAtRisk::class,
+            Indicators\CustomerTicket::class,
+            Indicators\CustomerConcentration::class,
         ],
         'purchases' => [],
         'inventory' => [
