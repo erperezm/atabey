@@ -88,6 +88,19 @@ export interface BalanceSheet {
   balanced: boolean;
 }
 
+/** What the books show in the control accounts against the lists kept outside them (ATB-16.9). */
+export interface Reconciliations {
+  as_of: string;
+  rows: {
+    control: 'receivable' | 'payable' | 'inventory';
+    subledger: string;
+    books: string;
+    difference: string;
+    matches: boolean;
+  }[];
+  matches: boolean;
+}
+
 /** The journal, the ledger and the trial balance of a project. */
 @Injectable({ providedIn: 'root' })
 export class BooksApi {
@@ -128,5 +141,9 @@ export class BooksApi {
     return this.api.get<BalanceSheet>(`projects/${projectId}/books/balance-sheet`, {
       to: to || undefined,
     });
+  }
+
+  reconciliations(projectId: number): Observable<Reconciliations> {
+    return this.api.get<Reconciliations>(`projects/${projectId}/books/reconciliations`);
   }
 }

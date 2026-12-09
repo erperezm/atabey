@@ -2242,6 +2242,78 @@
         }
       }
     },
+    "/projects/{project}/books/reconciliations": {
+      "get": {
+        "operationId": "projects.books.reconciliations",
+        "summary": "What the books show in the control accounts against the lists of receivables, payables and stock",
+        "tags": ["Books"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "control": {
+                            "type": "string"
+                          },
+                          "subledger": {
+                            "type": "string"
+                          },
+                          "books": {
+                            "type": "string"
+                          },
+                          "difference": {
+                            "type": "string"
+                          },
+                          "matches": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["control", "subledger", "books", "difference", "matches"]
+                      }
+                    },
+                    "matches": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["as_of", "rows", "matches"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/categories": {
       "get": {
         "operationId": "projects.categories.index",

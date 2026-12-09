@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Accounting\Books;
+use App\Accounting\Reconciliations;
 use App\Accounting\Statements;
 use App\Export\TableExporter;
 use App\Models\Account;
@@ -24,7 +25,7 @@ class BooksController extends Controller
     /** The most entries a file holds; a screen shows them a page at a time. */
     private const EXPORT_LIMIT = 100000;
 
-    public function __construct(private readonly Books $books, private readonly Statements $statements, private readonly TableExporter $exporter) {}
+    public function __construct(private readonly Books $books, private readonly Statements $statements, private readonly Reconciliations $reconciliations, private readonly TableExporter $exporter) {}
 
     /** Every entry of the range with its lines, oldest first. */
     public function journal(Request $request, Project $project): JsonResponse|Response
@@ -94,6 +95,12 @@ class BooksController extends Controller
         }
 
         return response()->json($sheet);
+    }
+
+    /** What the books show in the control accounts against the lists of receivables, payables and stock. */
+    public function reconciliations(Project $project): JsonResponse
+    {
+        return response()->json($this->reconciliations->today());
     }
 
     /**

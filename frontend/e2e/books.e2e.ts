@@ -91,6 +91,24 @@ test('the admin reads the journal and the trial balance', async ({ page }) => {
     }),
   );
 
+  await page.route('**/api/projects/4/books/reconciliations', (route) =>
+    route.fulfill({
+      json: {
+        as_of: '2026-12-09',
+        matches: true,
+        rows: [
+          {
+            control: 'receivable',
+            subledger: '10.00',
+            books: '10.00',
+            difference: '0.00',
+            matches: true,
+          },
+        ],
+      },
+    }),
+  );
+
   await page.goto('/projects/4/books');
   await expect(page.getByText('Capital')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Excel' })).toHaveAttribute(
@@ -111,4 +129,7 @@ test('the admin reads the journal and the trial balance', async ({ page }) => {
     'href',
     /books\/income-statement\?format=xlsx/,
   );
+
+  await page.getByRole('tab', { name: 'Reconciliations' }).click();
+  await expect(page.getByText('The books agree with every list.')).toBeVisible();
 });

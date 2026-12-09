@@ -18,31 +18,33 @@
   }
 </nav>
 
-<form class="filters" [formGroup]="filters" (ngSubmit)="load()">
-  @if (tab() !== 'balance-sheet') {
-    <label for="from">{{ 'profitability.from' | transloco }}</label>
-    <input pInputText id="from" type="date" formControlName="from" />
-  }
-  <label for="to">{{
-    (tab() === 'balance-sheet' ? 'books.asOf' : 'profitability.to') | transloco
-  }}</label>
-  <input pInputText id="to" type="date" formControlName="to" />
-  @if (tab() === 'ledger') {
-    <label for="account">{{ 'journal.account' | transloco }}</label>
-    <select id="account" formControlName="account_id">
-      <option value="">—</option>
-      @for (account of accounts(); track account.id) {
-        <option [value]="account.id">{{ label(account) }}</option>
-      }
-    </select>
-  }
-  <button type="submit">{{ 'profitability.show' | transloco }}</button>
-</form>
+@if (tab() !== 'reconciliations') {
+  <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
+    @if (tab() !== 'balance-sheet') {
+      <label for="from">{{ 'profitability.from' | transloco }}</label>
+      <input pInputText id="from" type="date" formControlName="from" />
+    }
+    <label for="to">{{
+      (tab() === 'balance-sheet' ? 'books.asOf' : 'profitability.to') | transloco
+    }}</label>
+    <input pInputText id="to" type="date" formControlName="to" />
+    @if (tab() === 'ledger') {
+      <label for="account">{{ 'journal.account' | transloco }}</label>
+      <select id="account" formControlName="account_id">
+        <option value="">—</option>
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">{{ label(account) }}</option>
+        }
+      </select>
+    }
+    <button type="submit">{{ 'profitability.show' | transloco }}</button>
+  </form>
+}
 
 @if (failed()) {
   <p class="error" role="alert">{{ 'books.loadError' | transloco }}</p>
 } @else {
-  @if (tab() !== 'ledger' || ledger()) {
+  @if (tab() !== 'reconciliations' && (tab() !== 'ledger' || ledger())) {
     <app-export-links [path]="exportPath()" [query]="applied()" />
   }
 
@@ -314,6 +316,34 @@
         </table>
         <p class="balance-check" [class.unbalanced]="!book.balanced">
           {{ (book.balanced ? 'books.sheetBalanced' : 'books.sheetUnbalanced') | transloco }}
+        </p>
+      }
+    }
+    @case ('reconciliations') {
+      @if (checks(); as book) {
+        <p class="hint">{{ 'books.reconciliationsHint' | transloco: { date: book.as_of } }}</p>
+        <table class="statement">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'books.control' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.subledger' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.inBooks' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.difference' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of book.rows; track row.control) {
+              <tr [class.unbalanced]="!row.matches">
+                <th scope="row">{{ 'books.controls.' + row.control | transloco }}</th>
+                <td class="amount">{{ row.subledger }}</td>
+                <td class="amount">{{ row.books }}</td>
+                <td class="amount">{{ row.difference }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="balance-check" [class.unbalanced]="!book.matches">
+          {{ (book.matches ? 'books.reconciled' : 'books.notReconciled') | transloco }}
         </p>
       }
     }
