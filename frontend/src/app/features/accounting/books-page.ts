@@ -22,10 +22,12 @@ import {
   IncomeStatement,
   JournalPage,
   Ledger,
+  Reconciliations,
   TrialBalance,
 } from './books-api';
 
-export type BookTab = 'journal' | 'ledger' | 'trial-balance' | 'income-statement' | 'balance-sheet';
+export type BookTab =
+  'journal' | 'ledger' | 'trial-balance' | 'income-statement' | 'balance-sheet' | 'reconciliations';
 
 /**
  * The books (ATB-16.7): the journal, the ledger of one account and the trial balance, for a date
@@ -54,6 +56,7 @@ export class BooksPage implements OnInit {
     'trial-balance',
     'income-statement',
     'balance-sheet',
+    'reconciliations',
   ];
   protected readonly tab = signal<BookTab>('journal');
   protected readonly accounts = signal<Account[]>([]);
@@ -62,6 +65,7 @@ export class BooksPage implements OnInit {
   protected readonly trial = signal<TrialBalance | null>(null);
   protected readonly income = signal<IncomeStatement | null>(null);
   protected readonly sheet = signal<BalanceSheet | null>(null);
+  protected readonly checks = signal<Reconciliations | null>(null);
   protected readonly failed = signal(false);
   protected readonly page = signal(1);
   protected readonly homeLink = ['/projects', this.projectId];
@@ -99,6 +103,13 @@ export class BooksPage implements OnInit {
     const tab = this.tab();
     if (tab === 'ledger' && !account_id) {
       this.ledger.set(null);
+      return;
+    }
+    if (tab === 'reconciliations') {
+      this.api
+        .reconciliations(this.projectId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (r) => this.checks.set(r), error: () => this.failed.set(true) });
       return;
     }
     this.applied.set(

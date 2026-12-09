@@ -228,4 +228,33 @@ describe('BooksPage', () => {
     expect(root().querySelector('.statement')!.textContent).toContain('700.00');
     expect(root().querySelector('.balance-check')!.classList).toContain('unbalanced');
   });
+
+  it('shows the reconciliations and flags a difference', () => {
+    tab('Reconciliations').click();
+    http.expectOne(`${base}/books/reconciliations`).flush({
+      as_of: '2026-12-09',
+      matches: false,
+      rows: [
+        {
+          control: 'receivable',
+          subledger: '436.00',
+          books: '436.00',
+          difference: '0.00',
+          matches: true,
+        },
+        {
+          control: 'payable',
+          subledger: '0.00',
+          books: '50.00',
+          difference: '50.00',
+          matches: false,
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    expect(root().querySelectorAll('tbody tr.unbalanced').length).toBe(1);
+    expect(root().querySelector('.balance-check')!.classList).toContain('unbalanced');
+    expect(root().querySelector('form.filters')).toBeNull();
+  });
 });

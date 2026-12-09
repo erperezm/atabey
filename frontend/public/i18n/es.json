@@ -1984,7 +1984,8 @@
       "ledger": "Mayor",
       "trial-balance": "Balanza",
       "income-statement": "Estado de resultados",
-      "balance-sheet": "Balance general"
+      "balance-sheet": "Balance general",
+      "reconciliations": "Conciliaciones"
     },
     "date": "Fecha",
     "balance": "Balance",
@@ -2034,6 +2035,18 @@
     "result": "Resultado del período",
     "totalLiabilitiesEquity": "Total de pasivos y patrimonio",
     "sheetBalanced": "Los activos igualan a pasivos más patrimonio.",
-    "sheetUnbalanced": "Los activos y pasivos más patrimonio no coinciden."
+    "sheetUnbalanced": "Los activos y pasivos más patrimonio no coinciden.",
+    "reconciliationsHint": "Comparado al {{ date }}.",
+    "control": "Control",
+    "subledger": "En los listados",
+    "inBooks": "En los libros",
+    "difference": "Diferencia",
+    "controls": {
+      "receivable": "Cuentas por cobrar",
+      "payable": "Cuentas por pagar",
+      "inventory": "Inventario"
+    },
+    "reconciled": "Los libros concuerdan con todos los listados.",
+    "notReconciled": "Hay diferencias: falta un asiento o se registró dos veces."
   }
 }
