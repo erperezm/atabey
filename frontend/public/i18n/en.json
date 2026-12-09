@@ -1763,7 +1763,10 @@
       "customer_abc": "Customers by profit (ABC): class A",
       "customers_at_risk": "Customers at risk",
       "customer_ticket": "Average ticket",
-      "customer_concentration": "Profit from the top 5 customers"
+      "customer_concentration": "Profit from the top 5 customers",
+      "seller_profit": "Profit of the sellers",
+      "seller_discounts": "Average discount given",
+      "seller_overdue": "Overdue receivables from sales"
     },
     "columns": {
       "product": "Product",
@@ -1797,7 +1800,17 @@
       "usual_gap": "Usual days between purchases",
       "purchases": "Purchases",
       "ticket": "Average ticket",
-      "every_days": "Buys every (days)"
+      "every_days": "Buys every (days)",
+      "seller": "Seller",
+      "sales": "Sales",
+      "previous_profit": "Previous period",
+      "change": "Change",
+      "discount": "Discounts",
+      "average_discount": "Average discount",
+      "margin_lost": "Margin lost (points)",
+      "invoices": "Invoices",
+      "amount": "Amount owed",
+      "oldest_due": "Oldest due date"
     }
   }
 }

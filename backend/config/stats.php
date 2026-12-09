@@ -22,6 +22,9 @@ return [
             Indicators\CustomersAtRisk::class,
             Indicators\CustomerTicket::class,
             Indicators\CustomerConcentration::class,
+            Indicators\SellerProfit::class,
+            Indicators\SellerDiscounts::class,
+            Indicators\SellerOverdue::class,
         ],
         'purchases' => [],
         'inventory' => [
