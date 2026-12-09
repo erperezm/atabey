@@ -1667,6 +1667,8 @@
       "expired": "Código vencido",
       "paired": "Emparejado",
       "revoked": "Acceso cortado"
-    }
+    },
+    "online": "En línea",
+    "offline": "Sin conexión"
   }
 }

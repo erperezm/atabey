@@ -6484,6 +6484,9 @@
                       "paired_at": {
                         "type": ["string", "null"]
                       },
+                      "online": {
+                        "type": "boolean"
+                      },
                       "last_seen_at": {
                         "type": ["string", "null"]
                       },
@@ -6497,6 +6500,7 @@
                       "status",
                       "pairing_expires_at",
                       "paired_at",
+                      "online",
                       "last_seen_at",
                       "revoked_at"
                     ]
@@ -6640,6 +6644,9 @@
                     "paired_at": {
                       "type": ["string", "null"]
                     },
+                    "online": {
+                      "type": "boolean"
+                    },
                     "last_seen_at": {
                       "type": ["string", "null"]
                     },
@@ -6653,6 +6660,7 @@
                     "status",
                     "pairing_expires_at",
                     "paired_at",
+                    "online",
                     "last_seen_at",
                     "revoked_at"
                   ]
@@ -6791,6 +6799,9 @@
                     "paired_at": {
                       "type": ["string", "null"]
                     },
+                    "online": {
+                      "type": "boolean"
+                    },
                     "last_seen_at": {
                       "type": ["string", "null"]
                     },
@@ -6804,6 +6815,7 @@
                     "status",
                     "pairing_expires_at",
                     "paired_at",
+                    "online",
                     "last_seen_at",
                     "revoked_at"
                   ]

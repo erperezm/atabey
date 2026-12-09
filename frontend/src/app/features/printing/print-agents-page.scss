@@ -58,3 +58,16 @@ small {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.presence {
+  margin-left: 0.5rem;
+  font-size: 0.85em;
+}
+
+.presence.online {
+  color: var(--p-green-700, #15803d);
+}
+
+.presence.offline {
+  color: var(--p-red-700, #b91c1c);
+}

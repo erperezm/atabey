@@ -12,9 +12,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { Observable } from 'rxjs';
+import { Observable, timer } from 'rxjs';
 
 import { PrintAgent, PrintAgentWithCode, PrintAgentsApi } from './print-agents-api';
+
+/** How often the list is read again to show who is online. */
+const REFRESH_MS = 10_000;
 
 /**
  * The print agents of the project (ATB-13.13): the admin pairs a new one and gets a code to type in
@@ -56,6 +59,10 @@ export class PrintAgentsPage implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    // Who is online changes every few seconds, so the list is read again while the page is open.
+    timer(REFRESH_MS, REFRESH_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   protected pair(): void {

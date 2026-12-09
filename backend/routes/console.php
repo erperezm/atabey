@@ -1,6 +1,7 @@
 <?php
 
 use App\Delivery\DeliveryRunner;
+use App\Printing\AgentMonitor;
 use App\Projects\PermissionSync;
 use App\Scheduling\SchedulerHeartbeat;
 use Illuminate\Foundation\Inspiring;
@@ -35,5 +36,11 @@ Schedule::call(fn () => app(SchedulerHeartbeat::class)->beat())
 // Sends what is in the delivery queue: invoices by email (ATB-13.8).
 Schedule::call(fn () => app(DeliveryRunner::class)->run())
     ->name('deliver-documents')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+// Tells the admins when a print agent has been offline for a while during business hours (ATB-13.15).
+Schedule::call(fn () => app(AgentMonitor::class)->check())
+    ->name('check-print-agents')
     ->everyMinute()
     ->withoutOverlapping();

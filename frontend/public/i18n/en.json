@@ -1667,6 +1667,8 @@
       "expired": "Code expired",
       "paired": "Paired",
       "revoked": "Cut off"
-    }
+    },
+    "online": "Online",
+    "offline": "Offline"
   }
 }

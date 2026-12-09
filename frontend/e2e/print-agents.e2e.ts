@@ -29,6 +29,7 @@ test.describe('print agents', () => {
           status: 'pending',
           pairing_expires_at: '2026-12-09T15:00:00Z',
           paired_at: null,
+          online: false,
           last_seen_at: null,
           revoked_at: null,
         };
