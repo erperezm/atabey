@@ -5,6 +5,7 @@ namespace App\Sales;
 use App\Models\Sale;
 use App\Models\SaleLine;
 use App\Numbering\DocumentType;
+use App\Printing\PrintFormat;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
@@ -15,10 +16,10 @@ use Dompdf\Options;
  */
 class InvoicePdf
 {
-    /** The bytes of the PDF of a sale, in the language the app is using. */
-    public function render(Sale $sale): string
+    /** The bytes of the PDF of a sale, in the language the app is using, on letter paper or as an 80 mm ticket. */
+    public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
     {
-        $html = $this->html($sale);
+        $html = $this->html($sale, $format);
 
         $options = new Options;
         // Nothing is fetched from outside and fonts are cached where the app may write.
@@ -34,18 +35,30 @@ class InvoicePdf
 
         $pdf = new Dompdf($options);
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('letter');
+        $pdf->setPaper($format === PrintFormat::Ticket ? $this->ticketPaper($sale) : 'letter');
         $pdf->render();
 
         return (string) $pdf->output();
     }
 
     /** The page the PDF is made from. */
-    public function html(Sale $sale): string
+    public function html(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
     {
         $sale->loadMissing(['project', 'customer', 'lines.product', 'lines.packaging']);
 
-        return view('invoices.letter', $this->data($sale))->render();
+        return view($format === PrintFormat::Ticket ? 'invoices.ticket' : 'invoices.letter', $this->data($sale))->render();
+    }
+
+    /**
+     * The 80 mm roll: 226.77 points wide, as tall as the lines need so no page is wasted.
+     *
+     * @return array{0: float, 1: float, 2: float, 3: float}
+     */
+    private function ticketPaper(Sale $sale): array
+    {
+        $height = 260 + 46 * $sale->lines->count();
+
+        return [0.0, 0.0, 226.77, (float) $height];
     }
 
     /**

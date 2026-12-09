@@ -14,7 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Observable, timer } from 'rxjs';
 
-import { PrintAgent, PrintAgentWithCode, PrintAgentsApi } from './print-agents-api';
+import { PrintAgent, PrintAgentWithCode, PrintAgentsApi, PrintFormat } from './print-agents-api';
 
 /** How often the list is read again to show who is online. */
 const REFRESH_MS = 10_000;
@@ -52,6 +52,9 @@ export class PrintAgentsPage implements OnInit {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(60)],
   });
+  /** The paper chosen for the agent being paired and for the one being renamed. */
+  protected readonly newFormat = new FormControl<PrintFormat>('ticket', { nonNullable: true });
+  protected readonly format = new FormControl<PrintFormat>('ticket', { nonNullable: true });
   protected readonly newAlias = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(60)],
@@ -70,10 +73,13 @@ export class PrintAgentsPage implements OnInit {
       this.newAlias.markAsTouched();
       return;
     }
-    this.run(this.api.create(this.projectId, this.newAlias.value.trim()), (agent) => {
-      this.showCode(agent);
-      this.newAlias.reset('');
-    });
+    this.run(
+      this.api.create(this.projectId, this.newAlias.value.trim(), this.newFormat.value),
+      (agent) => {
+        this.showCode(agent);
+        this.newAlias.reset('');
+      },
+    );
   }
 
   protected renewCode(agent: PrintAgent): void {
@@ -82,6 +88,7 @@ export class PrintAgentsPage implements OnInit {
 
   protected startRename(agent: PrintAgent): void {
     this.alias.setValue(agent.alias);
+    this.format.setValue(agent.format);
     this.renaming.set(agent.id);
   }
 
@@ -90,8 +97,9 @@ export class PrintAgentsPage implements OnInit {
       this.alias.markAsTouched();
       return;
     }
-    this.run(this.api.rename(this.projectId, agent.id, this.alias.value.trim()), () =>
-      this.renaming.set(null),
+    this.run(
+      this.api.rename(this.projectId, agent.id, this.alias.value.trim(), this.format.value),
+      () => this.renaming.set(null),
     );
   }
 

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\Sale;
 use App\Models\User;
+use App\Printing\PrintFormat;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
@@ -48,7 +49,7 @@ class InvoiceDeliveryTest extends TestCase
         {
             public function __construct(private readonly InvoiceDeliveryTest $test) {}
 
-            public function render(Sale $sale): string
+            public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
             {
                 return $this->test->pdf();
             }

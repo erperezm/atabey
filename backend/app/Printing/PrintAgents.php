@@ -30,9 +30,9 @@ class PrintAgents
      *
      * @return array{agent: PrintAgent, code: string} The code is shown to the admin once
      */
-    public function create(string $alias, ?int $userId): array
+    public function create(string $alias, ?int $userId, PrintFormat $format = PrintFormat::Ticket): array
     {
-        $agent = new PrintAgent(['alias' => $alias]);
+        $agent = new PrintAgent(['alias' => $alias, 'format' => $format]);
         $agent->created_by = $userId;
         $code = $this->issueCode($agent);
         $agent->save();

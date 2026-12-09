@@ -1,0 +1,35 @@
+@if (printers(); as list) {
+  <section class="printer no-print">
+    <h2>{{ 'invoicePrinter.title' | transloco }}</h2>
+    @if (list.length === 0) {
+      <p class="hint">{{ 'invoicePrinter.none' | transloco }}</p>
+    } @else {
+      <label for="printer">{{ 'invoicePrinter.printer' | transloco }}</label>
+      <select id="printer" (change)="choose($event)">
+        @for (printer of list; track printer.id) {
+          <option [value]="printer.id" [selected]="printer.id === chosen()">
+            {{ printer.alias }} · {{ 'invoicePrinter.formats.' + printer.format | transloco }} ·
+            {{ (printer.online ? 'invoicePrinter.online' : 'invoicePrinter.offline') | transloco }}
+            @if (printer.is_default) {
+              · {{ 'invoicePrinter.default' | transloco }}
+            }
+          </option>
+        }
+      </select>
+      <button type="button" [disabled]="busy()" (click)="send()">
+        {{ 'invoicePrinter.send' | transloco }}
+      </button>
+      @if (!isDefault()) {
+        <button type="button" [disabled]="busy()" (click)="makeDefault()">
+          {{ 'invoicePrinter.makeDefault' | transloco }}
+        </button>
+      }
+      @if (message(); as text) {
+        <p role="status">{{ text }}</p>
+      }
+      @if (error(); as text) {
+        <p class="error" role="alert">{{ text }}</p>
+      }
+    }
+  </section>
+}

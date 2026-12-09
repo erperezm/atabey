@@ -1669,6 +1669,28 @@
       "revoked": "Cut off"
     },
     "online": "Online",
-    "offline": "Offline"
+    "offline": "Offline",
+    "format": "Paper",
+    "formats": {
+      "ticket": "80 mm ticket",
+      "letter": "Letter"
+    }
+  },
+  "invoicePrinter": {
+    "title": "Print on a printer",
+    "none": "No printer is paired yet. An admin can pair one in the print agents screen.",
+    "printer": "Printer",
+    "send": "Send to printer",
+    "makeDefault": "Make my default",
+    "default": "default",
+    "online": "online",
+    "offline": "offline",
+    "sent": "Sent to the printer.",
+    "defaultSet": "This is now your default printer.",
+    "error": "It could not be sent to the printer.",
+    "formats": {
+      "ticket": "80 mm ticket",
+      "letter": "Letter"
+    }
   }
 }

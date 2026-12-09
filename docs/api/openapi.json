@@ -6474,6 +6474,10 @@
                       "alias": {
                         "type": "string"
                       },
+                      "format": {
+                        "type": "string",
+                        "enum": ["ticket", "letter"]
+                      },
                       "status": {
                         "type": "string",
                         "enum": ["pending", "expired", "paired", "revoked"]
@@ -6497,6 +6501,7 @@
                     "required": [
                       "id",
                       "alias",
+                      "format",
                       "status",
                       "pairing_expires_at",
                       "paired_at",
@@ -6545,6 +6550,16 @@
                   "alias": {
                     "type": "string",
                     "maxLength": 60
+                  },
+                  "format": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/PrintFormat"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["alias"]
@@ -6613,6 +6628,16 @@
                   "alias": {
                     "type": "string",
                     "maxLength": 60
+                  },
+                  "format": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/PrintFormat"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["alias"]
@@ -6633,6 +6658,10 @@
                     },
                     "alias": {
                       "type": "string"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": ["ticket", "letter"]
                     },
                     "status": {
                       "type": "string",
@@ -6657,6 +6686,7 @@
                   "required": [
                     "id",
                     "alias",
+                    "format",
                     "status",
                     "pairing_expires_at",
                     "paired_at",
@@ -6789,6 +6819,10 @@
                     "alias": {
                       "type": "string"
                     },
+                    "format": {
+                      "type": "string",
+                      "enum": ["ticket", "letter"]
+                    },
                     "status": {
                       "type": "string",
                       "enum": ["pending", "expired", "paired", "revoked"]
@@ -6812,6 +6846,7 @@
                   "required": [
                     "id",
                     "alias",
+                    "format",
                     "status",
                     "pairing_expires_at",
                     "paired_at",
@@ -6896,6 +6931,10 @@
                       "print_agent_id": {
                         "type": "integer"
                       },
+                      "format": {
+                        "type": "string",
+                        "enum": ["ticket", "letter"]
+                      },
                       "status": {
                         "type": "string",
                         "enum": ["pending", "printing", "printed", "failed"]
@@ -6917,6 +6956,7 @@
                       "id",
                       "sale_id",
                       "print_agent_id",
+                      "format",
                       "status",
                       "attempts",
                       "error",
@@ -6963,17 +7003,15 @@
           }
         ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
                   "print_agent_id": {
-                    "type": "integer"
+                    "type": ["integer", "null"]
                   }
-                },
-                "required": ["print_agent_id"]
+                }
               }
             }
           }
@@ -6994,6 +7032,10 @@
                     },
                     "print_agent_id": {
                       "type": "integer"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": ["ticket", "letter"]
                     },
                     "status": {
                       "type": "string",
@@ -7016,6 +7058,7 @@
                     "id",
                     "sale_id",
                     "print_agent_id",
+                    "format",
                     "status",
                     "attempts",
                     "error",
@@ -7037,6 +7080,130 @@
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/printers": {
+      "get": {
+        "operationId": "projects.printers.index",
+        "tags": ["Printer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "alias": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string",
+                        "enum": ["ticket", "letter"]
+                      },
+                      "online": {
+                        "type": "boolean"
+                      },
+                      "is_default": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["id", "alias", "format", "online", "is_default"]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/printers/default": {
+      "put": {
+        "operationId": "projects.printers.default",
+        "summary": "Sets the default printer of the user in this project, or clears it with null",
+        "tags": ["Printer"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "print_agent_id": {
+                    "type": ["integer", "null"]
+                  }
+                },
+                "required": ["print_agent_id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "print_agent_id": {
+                      "type": ["integer", "null"]
+                    }
+                  },
+                  "required": ["print_agent_id"]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
           }
         }
       }
@@ -19599,6 +19766,12 @@
         },
         "required": ["file"],
         "title": "PlanillaImportRequest"
+      },
+      "PrintFormat": {
+        "type": "string",
+        "description": "The paper of a printer: the 80 mm thermal ticket or the full letter page (ATB-13.16).\n",
+        "enum": ["ticket", "letter"],
+        "title": "PrintFormat"
       },
       "ProductPhotoRequest": {
         "type": "object",

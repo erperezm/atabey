@@ -48,7 +48,7 @@ class AgentJobController extends Controller
         $job = $this->taken($request, $job);
         $sale = $job->sale()->with(['project', 'customer', 'lines.product', 'lines.packaging'])->firstOrFail();
 
-        return response($pdf->render($sale), 200, [
+        return response($pdf->render($sale, $job->format), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.DocumentType::Invoice->reference((int) $sale->number).'.pdf"',
         ]);
