@@ -1773,7 +1773,12 @@
       "cash_forecast": "Cash flow forecast, 4 weeks",
       "net_profit": "Net profit",
       "purchase_vs_expected": "Purchases: real vs expected margin (points)",
-      "category_margin": "Margin of what was sold"
+      "category_margin": "Margin of what was sold",
+      "import_cost_share": "Import cost over goods value",
+      "freight_per_unit": "Freight per unit",
+      "shrinkage_share": "Shrinkage over sales",
+      "cost_increase": "Products costing more than 3 months ago",
+      "dollar_effect": "Exchange rate effect on dollar purchases"
     },
     "columns": {
       "product": "Product",
@@ -1846,7 +1851,25 @@
       "purchase": "Purchase",
       "invested": "Invested",
       "expected_margin": "Expected margin",
-      "gap_points": "Gap (points)"
+      "gap_points": "Gap (points)",
+      "goods": "Goods value",
+      "import_cost": "Import cost",
+      "origin": "Origin",
+      "freight": "Freight",
+      "units": "Units",
+      "per_unit": "Per unit",
+      "kilos": "Kilos",
+      "per_kilo": "Per kilo",
+      "reason": "Reason",
+      "warehouse": "Warehouse",
+      "location": "Location",
+      "cost_now": "Cost now",
+      "cost_3_months": "Cost 3 months ago",
+      "change_3_months": "Change 3 months",
+      "cost_6_months": "Cost 6 months ago",
+      "change_6_months": "Change 6 months",
+      "paid_usd": "Paid (USD)",
+      "difference": "Difference (pesos)"
     },
     "yes": "Yes",
     "no": "No"

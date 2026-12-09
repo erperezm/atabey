@@ -1773,7 +1773,12 @@
       "cash_forecast": "Flujo de caja proyectado, 4 semanas",
       "net_profit": "Ganancia neta",
       "purchase_vs_expected": "Compras: margen real vs esperado (puntos)",
-      "category_margin": "Margen de lo vendido"
+      "category_margin": "Margen de lo vendido",
+      "import_cost_share": "Costo de importación sobre el valor de la mercancía",
+      "freight_per_unit": "Flete por unidad",
+      "shrinkage_share": "Mermas sobre ventas",
+      "cost_increase": "Productos que cuestan más que hace 3 meses",
+      "dollar_effect": "Efecto del tipo de cambio en compras en dólares"
     },
     "columns": {
       "product": "Producto",
@@ -1846,7 +1851,25 @@
       "purchase": "Compra",
       "invested": "Invertido",
       "expected_margin": "Margen esperado",
-      "gap_points": "Diferencia (puntos)"
+      "gap_points": "Diferencia (puntos)",
+      "goods": "Valor de la mercancía",
+      "import_cost": "Costo de importación",
+      "origin": "Origen",
+      "freight": "Flete",
+      "units": "Unidades",
+      "per_unit": "Por unidad",
+      "kilos": "Kilos",
+      "per_kilo": "Por kilo",
+      "reason": "Motivo",
+      "warehouse": "Almacén",
+      "location": "Localización",
+      "cost_now": "Costo actual",
+      "cost_3_months": "Costo hace 3 meses",
+      "change_3_months": "Cambio en 3 meses",
+      "cost_6_months": "Costo hace 6 meses",
+      "change_6_months": "Cambio en 6 meses",
+      "paid_usd": "Pagado (USD)",
+      "difference": "Diferencia (pesos)"
     },
     "yes": "Sí",
     "no": "No"

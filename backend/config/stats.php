@@ -29,12 +29,17 @@ return [
         ],
         'purchases' => [
             Indicators\PurchaseVsExpected::class,
+            Indicators\ImportCostShare::class,
+            Indicators\FreightPerUnit::class,
+            Indicators\CostIncrease::class,
+            Indicators\DollarEffect::class,
         ],
         'inventory' => [
             Indicators\InventoryDays::class,
             Indicators\TiedUpCapital::class,
             Indicators\ExpiryRisk::class,
             Indicators\DaysOfCover::class,
+            Indicators\ShrinkageShare::class,
         ],
         'finance' => [
             Indicators\CollectionDays::class,
