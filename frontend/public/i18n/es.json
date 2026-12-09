@@ -1982,7 +1982,9 @@
     "tabs": {
       "journal": "Diario",
       "ledger": "Mayor",
-      "trial-balance": "Balanza"
+      "trial-balance": "Balanza",
+      "income-statement": "Estado de resultados",
+      "balance-sheet": "Balance general"
     },
     "date": "Fecha",
     "balance": "Balance",
@@ -2007,6 +2009,31 @@
       "supplier_payment": "Pago",
       "shrinkage": "Merma",
       "stock_count": "Conteo"
-    }
+    },
+    "asOf": "Al",
+    "line": "Concepto",
+    "amount": "Monto",
+    "sections": {
+      "income": "Ingresos",
+      "cost": "Costos",
+      "expense": "Gastos",
+      "asset": "Activos",
+      "liability": "Pasivos",
+      "equity": "Patrimonio"
+    },
+    "totalOf": {
+      "income": "Total de ingresos",
+      "cost": "Total de costos",
+      "expense": "Total de gastos",
+      "asset": "Total de activos",
+      "liability": "Total de pasivos",
+      "equity": "Total de patrimonio"
+    },
+    "grossProfit": "Utilidad bruta",
+    "netProfit": "Utilidad neta",
+    "result": "Resultado del período",
+    "totalLiabilitiesEquity": "Total de pasivos y patrimonio",
+    "sheetBalanced": "Los activos igualan a pasivos más patrimonio.",
+    "sheetUnbalanced": "Los activos y pasivos más patrimonio no coinciden."
   }
 }

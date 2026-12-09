@@ -193,6 +193,56 @@ final class ReportTables
     }
 
     /**
+     * @param  array{sections: array<string, list<array<string, mixed>>>, totals: array<string, string>}  $statement  The answer of {@see Statements::incomeStatement()}.
+     */
+    public static function incomeStatement(array $statement, ?string $from, ?string $to): Table
+    {
+        $t = $statement['totals'];
+        $rows = [
+            ...self::section('income', $statement['sections']['income'], $t['income']),
+            ...self::section('cost', $statement['sections']['cost'], $t['cost']),
+            ['line' => __('exports.statement.gross_profit'), 'amount' => $t['gross_profit']],
+            ...self::section('expense', $statement['sections']['expense'], $t['expense']),
+            ['line' => __('exports.statement.net_profit'), 'amount' => $t['net_profit']],
+        ];
+
+        return new Table(__('exports.titles.income_statement'), self::dates($from, $to), self::columns(['line' => 'text', 'amount' => 'number']), $rows);
+    }
+
+    /**
+     * @param  array{as_of: string|null, sections: array<string, list<array<string, mixed>>>, totals: array<string, string>}  $sheet  The answer of {@see Statements::balanceSheet()}.
+     */
+    public static function balanceSheet(array $sheet): Table
+    {
+        $t = $sheet['totals'];
+        $rows = [
+            ...self::section('asset', $sheet['sections']['asset'], $t['assets']),
+            ...self::section('liability', $sheet['sections']['liability'], $t['liabilities']),
+            ...self::section('equity', $sheet['sections']['equity'], $t['equity'], [['line' => __('exports.statement.result'), 'amount' => $t['result']]]),
+            ['line' => __('exports.statement.liabilities_equity'), 'amount' => $t['liabilities_equity']],
+        ];
+
+        return new Table(__('exports.titles.balance_sheet'), $sheet['as_of'] === null ? [] : [['label' => __('exports.filters.as_of'), 'value' => $sheet['as_of']]], self::columns(['line' => 'text', 'amount' => 'number']), $rows);
+    }
+
+    /**
+     * The lines of one section of a statement followed by its total.
+     *
+     * @param  list<array<string, mixed>>  $accounts
+     * @param  list<array<string, string>>  $extra  Lines that are not accounts, shown before the total.
+     * @return list<array<string, string>>
+     */
+    private static function section(string $name, array $accounts, string $total, array $extra = []): array
+    {
+        $rows = [['line' => __('exports.statement.'.$name), 'amount' => '']];
+        foreach ($accounts as $row) {
+            $rows[] = ['line' => '  '.self::account($row['account']), 'amount' => $row['amount']];
+        }
+
+        return [...$rows, ...$extra, ['line' => __('exports.statement.total_'.$name), 'amount' => $total]];
+    }
+
+    /**
      * An account as people read it: its code and its name in the language of the app.
      *
      * @param  array<string, mixed>  $account

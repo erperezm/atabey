@@ -58,6 +58,36 @@ export interface TrialBalance {
   balanced: boolean;
 }
 
+/** A line of a financial statement: an account and its amount. */
+export interface StatementLine {
+  account: BookAccount;
+  amount: string;
+}
+
+export interface IncomeStatement {
+  sections: { income: StatementLine[]; cost: StatementLine[]; expense: StatementLine[] };
+  totals: {
+    income: string;
+    cost: string;
+    gross_profit: string;
+    expense: string;
+    net_profit: string;
+  };
+}
+
+export interface BalanceSheet {
+  as_of: string | null;
+  sections: { asset: StatementLine[]; liability: StatementLine[]; equity: StatementLine[] };
+  totals: {
+    assets: string;
+    liabilities: string;
+    equity: string;
+    result: string;
+    liabilities_equity: string;
+  };
+  balanced: boolean;
+}
+
 /** The journal, the ledger and the trial balance of a project. */
 @Injectable({ providedIn: 'root' })
 export class BooksApi {
@@ -82,6 +112,20 @@ export class BooksApi {
   trialBalance(projectId: number, from: string, to: string): Observable<TrialBalance> {
     return this.api.get<TrialBalance>(`projects/${projectId}/books/trial-balance`, {
       from: from || undefined,
+      to: to || undefined,
+    });
+  }
+
+  incomeStatement(projectId: number, from: string, to: string): Observable<IncomeStatement> {
+    return this.api.get<IncomeStatement>(`projects/${projectId}/books/income-statement`, {
+      from: from || undefined,
+      to: to || undefined,
+    });
+  }
+
+  /** The balance sheet is as of one date: the "to" filter. */
+  balanceSheet(projectId: number, to: string): Observable<BalanceSheet> {
+    return this.api.get<BalanceSheet>(`projects/${projectId}/books/balance-sheet`, {
       to: to || undefined,
     });
   }

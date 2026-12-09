@@ -1982,7 +1982,9 @@
     "tabs": {
       "journal": "Journal",
       "ledger": "Ledger",
-      "trial-balance": "Trial balance"
+      "trial-balance": "Trial balance",
+      "income-statement": "Income statement",
+      "balance-sheet": "Balance sheet"
     },
     "date": "Date",
     "balance": "Balance",
@@ -2007,6 +2009,31 @@
       "supplier_payment": "Payment",
       "shrinkage": "Shrinkage",
       "stock_count": "Stock count"
-    }
+    },
+    "asOf": "As of",
+    "line": "Line",
+    "amount": "Amount",
+    "sections": {
+      "income": "Income",
+      "cost": "Costs",
+      "expense": "Expenses",
+      "asset": "Assets",
+      "liability": "Liabilities",
+      "equity": "Equity"
+    },
+    "totalOf": {
+      "income": "Total income",
+      "cost": "Total costs",
+      "expense": "Total expenses",
+      "asset": "Total assets",
+      "liability": "Total liabilities",
+      "equity": "Total equity"
+    },
+    "grossProfit": "Gross profit",
+    "netProfit": "Net profit",
+    "result": "Result of the period",
+    "totalLiabilitiesEquity": "Total liabilities and equity",
+    "sheetBalanced": "Assets equal liabilities plus equity.",
+    "sheetUnbalanced": "Assets and liabilities plus equity do not match."
   }
 }

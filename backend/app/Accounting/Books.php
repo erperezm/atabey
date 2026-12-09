@@ -149,7 +149,7 @@ final class Books
      *
      * @return array<int, array{debit: BigDecimal, credit: BigDecimal}>
      */
-    private function sums(?string $from, ?string $to, ?int $accountId = null): array
+    public function sums(?string $from, ?string $to, ?int $accountId = null): array
     {
         $rows = DB::table('journal_lines as l')->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
             ->where('l.project_id', $this->current->id())

@@ -2,6 +2,7 @@
 
 return [
     'filters' => [
+        'as_of' => 'Al',
         'from' => 'Desde',
         'to' => 'Hasta',
         'range' => 'Rango',
@@ -16,6 +17,7 @@ return [
     ],
     'granularity' => ['day' => 'Día', 'week' => 'Semana', 'month' => 'Mes', 'year' => 'Año'],
     'columns' => [
+        'line' => 'Concepto', 'amount' => 'Monto',
         'product' => 'Producto', 'code' => 'Código', 'quantity' => 'Cantidad vendida', 'sales' => 'Ventas', 'cost' => 'Costo',
         'profit' => 'Ganancia', 'margin' => 'Margen %', 'bucket' => 'Desde', 'project' => 'Proyecto', 'inventory' => 'Valor del inventario',
         'receivable' => 'Por cobrar', 'payable' => 'Por pagar', 'purchase' => 'Compra', 'supplier' => 'Suplidor', 'date' => 'Fecha',
@@ -33,6 +35,14 @@ return [
         'journal' => 'Libro diario',
         'ledger' => 'Libro mayor',
         'trial_balance' => 'Balanza de comprobación',
+        'income_statement' => 'Estado de resultados',
+        'balance_sheet' => 'Balance general',
+    ],
+    'statement' => [
+        'income' => 'Ingresos', 'total_income' => 'Total de ingresos', 'cost' => 'Costos', 'total_cost' => 'Total de costos',
+        'gross_profit' => 'Utilidad bruta', 'expense' => 'Gastos', 'total_expense' => 'Total de gastos', 'net_profit' => 'Utilidad neta',
+        'asset' => 'Activos', 'total_asset' => 'Total de activos', 'liability' => 'Pasivos', 'total_liability' => 'Total de pasivos',
+        'equity' => 'Patrimonio', 'total_equity' => 'Total de patrimonio', 'result' => 'Resultado del período', 'liabilities_equity' => 'Total de pasivos y patrimonio',
     ],
     'opening' => 'Balance inicial',
     'total' => 'Total',

@@ -15,9 +15,17 @@ import { InputTextModule } from 'primeng/inputtext';
 
 import { ExportLinks } from '../reports/export-links';
 import { Account, AccountsApi } from './accounts-api';
-import { BookAccount, BooksApi, JournalPage, Ledger, TrialBalance } from './books-api';
+import {
+  BalanceSheet,
+  BookAccount,
+  BooksApi,
+  IncomeStatement,
+  JournalPage,
+  Ledger,
+  TrialBalance,
+} from './books-api';
 
-export type BookTab = 'journal' | 'ledger' | 'trial-balance';
+export type BookTab = 'journal' | 'ledger' | 'trial-balance' | 'income-statement' | 'balance-sheet';
 
 /**
  * The books (ATB-16.7): the journal, the ledger of one account and the trial balance, for a date
@@ -40,12 +48,20 @@ export class BooksPage implements OnInit {
     initialValue: this.transloco.getActiveLang(),
   });
 
-  protected readonly tabs: BookTab[] = ['journal', 'ledger', 'trial-balance'];
+  protected readonly tabs: BookTab[] = [
+    'journal',
+    'ledger',
+    'trial-balance',
+    'income-statement',
+    'balance-sheet',
+  ];
   protected readonly tab = signal<BookTab>('journal');
   protected readonly accounts = signal<Account[]>([]);
   protected readonly journal = signal<JournalPage | null>(null);
   protected readonly ledger = signal<Ledger | null>(null);
   protected readonly trial = signal<TrialBalance | null>(null);
+  protected readonly income = signal<IncomeStatement | null>(null);
+  protected readonly sheet = signal<BalanceSheet | null>(null);
   protected readonly failed = signal(false);
   protected readonly page = signal(1);
   protected readonly homeLink = ['/projects', this.projectId];
@@ -85,7 +101,9 @@ export class BooksPage implements OnInit {
       this.ledger.set(null);
       return;
     }
-    this.applied.set(tab === 'ledger' ? { from, to, account_id } : { from, to });
+    this.applied.set(
+      tab === 'ledger' ? { from, to, account_id } : tab === 'balance-sheet' ? { to } : { from, to },
+    );
     const fail = () => this.failed.set(true);
     if (tab === 'journal') {
       this.api
@@ -97,6 +115,16 @@ export class BooksPage implements OnInit {
         .ledger(this.projectId, Number(account_id), from, to)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({ next: (r) => this.ledger.set(r), error: fail });
+    } else if (tab === 'income-statement') {
+      this.api
+        .incomeStatement(this.projectId, from, to)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (r) => this.income.set(r), error: fail });
+    } else if (tab === 'balance-sheet') {
+      this.api
+        .balanceSheet(this.projectId, to)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (r) => this.sheet.set(r), error: fail });
     } else {
       this.api
         .trialBalance(this.projectId, from, to)

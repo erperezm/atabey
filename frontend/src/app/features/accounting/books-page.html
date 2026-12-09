@@ -19,9 +19,13 @@
 </nav>
 
 <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
-  <label for="from">{{ 'profitability.from' | transloco }}</label>
-  <input pInputText id="from" type="date" formControlName="from" />
-  <label for="to">{{ 'profitability.to' | transloco }}</label>
+  @if (tab() !== 'balance-sheet') {
+    <label for="from">{{ 'profitability.from' | transloco }}</label>
+    <input pInputText id="from" type="date" formControlName="from" />
+  }
+  <label for="to">{{
+    (tab() === 'balance-sheet' ? 'books.asOf' : 'profitability.to') | transloco
+  }}</label>
   <input pInputText id="to" type="date" formControlName="to" />
   @if (tab() === 'ledger') {
     <label for="account">{{ 'journal.account' | transloco }}</label>
@@ -166,6 +170,151 @@
             {{ (book.balanced ? 'books.balanced' : 'books.unbalanced') | transloco }}
           </p>
         }
+      }
+    }
+    @case ('income-statement') {
+      @if (income(); as book) {
+        <table class="statement">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'books.line' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.amount' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.income' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.income; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.income' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.income)">
+                {{ book.totals.income }}
+              </td>
+            </tr>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.cost' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.cost; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.cost' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.cost)">
+                {{ book.totals.cost }}
+              </td>
+            </tr>
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.grossProfit' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.gross_profit)">
+                {{ book.totals.gross_profit }}
+              </td>
+            </tr>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.expense' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.expense; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.expense' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.expense)">
+                {{ book.totals.expense }}
+              </td>
+            </tr>
+            <tr class="closing">
+              <th scope="row">{{ 'books.netProfit' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.net_profit)">
+                {{ book.totals.net_profit }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      }
+    }
+    @case ('balance-sheet') {
+      @if (sheet(); as book) {
+        <table class="statement">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'books.line' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.amount' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.asset' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.asset; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.asset' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.assets)">
+                {{ book.totals.assets }}
+              </td>
+            </tr>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.liability' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.liability; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.liability' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.liabilities)">
+                {{ book.totals.liabilities }}
+              </td>
+            </tr>
+            <tr class="group">
+              <th scope="row" colspan="2">{{ 'books.sections.equity' | transloco }}</th>
+            </tr>
+            @for (line of book.sections.equity; track line.account.id) {
+              <tr>
+                <th scope="row" class="indent">{{ label(line.account) }}</th>
+                <td class="amount" [class.negative]="negative(line.amount)">{{ line.amount }}</td>
+              </tr>
+            }
+            <tr>
+              <th scope="row" class="indent">{{ 'books.result' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.result)">
+                {{ book.totals.result }}
+              </td>
+            </tr>
+            <tr class="subtotal">
+              <th scope="row">{{ 'books.totalOf.equity' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.equity)">
+                {{ book.totals.equity }}
+              </td>
+            </tr>
+            <tr class="closing">
+              <th scope="row">{{ 'books.totalLiabilitiesEquity' | transloco }}</th>
+              <td class="amount" [class.negative]="negative(book.totals.liabilities_equity)">
+                {{ book.totals.liabilities_equity }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="balance-check" [class.unbalanced]="!book.balanced">
+          {{ (book.balanced ? 'books.sheetBalanced' : 'books.sheetUnbalanced') | transloco }}
+        </p>
       }
     }
   }

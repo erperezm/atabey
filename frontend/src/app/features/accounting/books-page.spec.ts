@@ -5,7 +5,14 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { Account } from './accounts-api';
-import { BookAccount, JournalPage, Ledger, TrialBalance } from './books-api';
+import {
+  BalanceSheet,
+  BookAccount,
+  IncomeStatement,
+  JournalPage,
+  Ledger,
+  TrialBalance,
+} from './books-api';
 import { BooksPage } from './books-page';
 
 const cash: BookAccount = {
@@ -69,6 +76,38 @@ const trial: TrialBalance = {
     },
   ],
   totals: { debit: '1000.00', credit: '300.00', debit_balance: '700.00', credit_balance: '0.00' },
+  balanced: false,
+};
+
+const income: IncomeStatement = {
+  sections: {
+    income: [
+      {
+        account: { id: 3, code: '4101', name: 'Ventas gravadas', name_en: 'Taxable sales' },
+        amount: '400.00',
+      },
+    ],
+    cost: [],
+    expense: [{ account: rent, amount: '100.00' }],
+  },
+  totals: {
+    income: '400.00',
+    cost: '0.00',
+    gross_profit: '400.00',
+    expense: '100.00',
+    net_profit: '300.00',
+  },
+};
+const sheet: BalanceSheet = {
+  as_of: '2026-12-31',
+  sections: { asset: [{ account: cash, amount: '700.00' }], liability: [], equity: [] },
+  totals: {
+    assets: '700.00',
+    liabilities: '0.00',
+    equity: '600.00',
+    result: '600.00',
+    liabilities_equity: '600.00',
+  },
   balanced: false,
 };
 
@@ -160,5 +199,33 @@ describe('BooksPage', () => {
     fixture.detectChanges();
 
     expect(root().querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('shows the income statement down to the net profit', () => {
+    tab('Income statement').click();
+    http.expectOne(`${base}/books/income-statement`).flush(income);
+    fixture.detectChanges();
+
+    const text = root().querySelector('.statement')!.textContent!;
+    expect(text).toContain('Taxable sales');
+    expect(text).toContain('Gross profit');
+    expect(root().querySelector('.closing')!.textContent).toContain('300.00');
+  });
+
+  it('shows the balance sheet as of one date, with no start date, and warns when it does not match', () => {
+    tab('Balance sheet').click();
+    fixture.detectChanges();
+    expect(root().querySelector('#from')).toBeNull();
+
+    const to = root().querySelector<HTMLInputElement>('#to')!;
+    to.value = '2026-12-31';
+    to.dispatchEvent(new Event('input'));
+    root().querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.match(`${base}/books/balance-sheet`).forEach((r) => r.flush(sheet));
+    http.expectOne(`${base}/books/balance-sheet?to=2026-12-31`).flush(sheet);
+    fixture.detectChanges();
+
+    expect(root().querySelector('.statement')!.textContent).toContain('700.00');
+    expect(root().querySelector('.balance-check')!.classList).toContain('unbalanced');
   });
 });
