@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { InvoiceDeliveries } from './invoice-deliveries';
 import { environment } from '../../../environments/environment';
 import { SaleDetail, SalesApi } from './sales-api';
 
@@ -25,7 +26,7 @@ export type InvoiceFormat = 'ticket' | 'letter';
  */
 @Component({
   selector: 'app-sale-invoice-page',
-  imports: [RouterLink, TranslocoPipe],
+  imports: [RouterLink, TranslocoPipe, InvoiceDeliveries],
   templateUrl: './sale-invoice-page.html',
   styleUrl: './sale-invoice-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +37,7 @@ export class SaleInvoicePage implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly route = inject(ActivatedRoute).snapshot;
   protected readonly projectId = Number(this.route.paramMap.get('id'));
-  private readonly saleId = Number(this.route.paramMap.get('saleId'));
+  protected readonly saleId = Number(this.route.paramMap.get('saleId'));
 
   /** The full-page PDF the server makes, the one sent to customers. */
   protected readonly pdfUrl = `${environment.apiBaseUrl}/projects/${this.projectId}/sales/${this.saleId}/pdf`;

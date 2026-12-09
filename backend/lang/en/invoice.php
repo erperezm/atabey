@@ -15,4 +15,8 @@ return [
     'itbis' => 'ITBIS',
     'total' => 'Total',
     'subtotal' => 'Subtotal',
+    'mail_subject' => 'Invoice :reference from :issuer',
+    'mail_greeting' => 'Hello :customer,',
+    'mail_body' => 'Attached is your invoice :reference from :issuer, for a total of :total.',
+    'mail_thanks' => 'Thank you for your business.',
 ];

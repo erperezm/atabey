@@ -14,6 +14,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerStatementController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\ErrorLogController;
 use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExpenseCategoryController;
@@ -179,6 +180,9 @@ Route::prefix('projects/{project}')
         Route::put('/sales/{sale}/correct', [SaleController::class, 'correct'])->middleware('can:sales.correct')->name('projects.sales.correct');
         Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->middleware('can:sales.void')->name('projects.sales.void');
         Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->middleware('can:sales.delete')->name('projects.sales.destroy');
+        Route::get('/sales/{sale}/deliveries', [DeliveryController::class, 'index'])->middleware('can:sales.view')->name('projects.sales.deliveries.index');
+        Route::post('/sales/{sale}/deliveries', [DeliveryController::class, 'store'])->middleware('can:sales.create')->name('projects.sales.deliveries.store');
+        Route::post('/sales/{sale}/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->middleware('can:sales.create')->name('projects.sales.deliveries.retry');
         Route::get('/sales/{sale}/pdf', [SaleController::class, 'pdf'])->middleware('can:sales.view')->name('projects.sales.pdf');
         Route::get('/sales/{sale}', [SaleController::class, 'show'])->middleware('can:sales.view')->name('projects.sales.show');
         Route::get('/stock/products/{product}/kardex', [StockKardexController::class, 'show'])->middleware('can:stock.view')->name('projects.stock.kardex');

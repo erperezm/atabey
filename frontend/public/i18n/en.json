@@ -1592,6 +1592,29 @@
     "loadError": "The accounts could not be loaded.",
     "back": "Back to the chart of accounts"
   },
+  "deliveries": {
+    "title": "Sending",
+    "empty": "This invoice has not been sent to anyone.",
+    "loadError": "The sending log could not be loaded.",
+    "channel": "Channel",
+    "recipient": "Sent to",
+    "result": "Result",
+    "retry": "Retry",
+    "sendAgain": "Send again to the customer",
+    "email": "Another email address",
+    "sendTo": "Send to this address",
+    "error": "It could not be sent.",
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram"
+    },
+    "statuses": {
+      "queued": "Waiting to be sent",
+      "sent": "Sent",
+      "failed": "Failed"
+    }
+  },
   "import": {
     "title": "Import the planilla",
     "hint": "Upload the spreadsheet of purchases, transfers and expenses. First check it: the check runs the whole import and saves nothing. Warehouses and locations must already exist.",

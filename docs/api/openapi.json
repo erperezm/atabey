@@ -584,6 +584,7 @@
                 "payable",
                 "supplier_payment",
                 "supplier_payment_allocation",
+                "delivery",
                 "sale",
                 "sale_line",
                 "sale_line_batch"
@@ -2525,6 +2526,282 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/sales/{sale}/deliveries": {
+      "get": {
+        "operationId": "projects.sales.deliveries.index",
+        "tags": ["Delivery"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": ["email", "whatsapp", "telegram"]
+                      },
+                      "recipient": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["queued", "sent", "failed"]
+                      },
+                      "attempts": {
+                        "type": "integer"
+                      },
+                      "error": {
+                        "type": ["string", "null"]
+                      },
+                      "sent_at": {
+                        "type": ["string", "null"]
+                      },
+                      "created_at": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "channel",
+                      "recipient",
+                      "status",
+                      "attempts",
+                      "error",
+                      "sent_at",
+                      "created_at"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.sales.deliveries.store",
+        "summary": "Sends the invoice again: to the customer's preferred channels, or to one address when it is given",
+        "tags": ["Delivery"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/DeliveryChannel"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recipient": {
+                    "type": ["string", "null"],
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/sales/{sale}/deliveries/{delivery}/retry": {
+      "post": {
+        "operationId": "projects.sales.deliveries.retry",
+        "summary": "Puts a failed delivery back in the queue",
+        "tags": ["Delivery"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sale",
+            "in": "path",
+            "required": true,
+            "description": "The sale ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "description": "The delivery ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": ["email", "whatsapp", "telegram"]
+                    },
+                    "recipient": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["queued", "sent", "failed"]
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
+                    "error": {
+                      "type": ["string", "null"]
+                    },
+                    "sent_at": {
+                      "type": ["string", "null"]
+                    },
+                    "created_at": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "channel",
+                    "recipient",
+                    "status",
+                    "attempts",
+                    "error",
+                    "sent_at",
+                    "created_at"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": ["Only a failed delivery can be retried."]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
           }
         }
       }
@@ -18098,6 +18375,12 @@
         },
         "required": ["host", "port", "database", "username", "password"],
         "title": "DatabaseRequest"
+      },
+      "DeliveryChannel": {
+        "type": "string",
+        "description": "The ways an invoice can reach a customer (ATB-4.2). Only email is sent so far: WhatsApp and Telegram come later (ATB-13.9, ATB-13.11), and a customer who prefers them still gets an email when they have one and prefer it too.\n",
+        "enum": ["email", "whatsapp", "telegram"],
+        "title": "DeliveryChannel"
       },
       "ExchangeRateRequest": {
         "type": "object",

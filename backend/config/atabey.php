@@ -104,4 +104,12 @@ return [
         'api_rate_limit' => (int) env('ATABEY_API_RATE_LIMIT', 120),
     ],
 
+    'delivery' => [
+        // Emails sent each hour at most: shared hosting caps what one account may send (ATB-13.8).
+        // What is over waits in the queue for the next hour. Set it to the hosting's limit.
+        'mail_hourly_limit' => (int) env('MAIL_HOURLY_LIMIT', 100),
+        // Minutes to wait before each new attempt of a failed delivery; when they run out it is given up.
+        'retry_minutes' => [1, 5, 15],
+    ],
+
 ];
