@@ -1766,11 +1766,15 @@
       "customer_concentration": "Ganancia de los 5 mejores clientes",
       "seller_profit": "Ganancia de los vendedores",
       "seller_discounts": "Descuento promedio otorgado",
-      "seller_overdue": "Cuentas por cobrar vencidas de sus ventas"
+      "seller_overdue": "Cuentas por cobrar vencidas de sus ventas",
+      "collection_days": "Días promedio de cobro",
+      "receivables_aging": "Cuentas por cobrar vencidas",
+      "supplier_calendar": "Deuda con proveedores, próximos 30 días",
+      "cash_forecast": "Flujo de caja proyectado, 4 semanas"
     },
     "columns": {
       "product": "Producto",
-      "net": "Ventas (sin ITBIS)",
+      "net": "Neto",
       "cost": "Costo",
       "margin": "Margen",
       "target": "Objetivo",
@@ -1810,7 +1814,27 @@
       "margin_lost": "Margen perdido (puntos)",
       "invoices": "Facturas",
       "amount": "Monto adeudado",
-      "oldest_due": "Vencimiento más antiguo"
-    }
+      "oldest_due": "Vencimiento más antiguo",
+      "granted_days": "Días de crédito dados",
+      "collect_days": "Días en cobrar",
+      "late_days": "Días de atraso",
+      "current": "Sin vencer",
+      "d1_30": "1-30 días vencido",
+      "d31_60": "31-60 días vencido",
+      "d61_90": "61-90 días vencido",
+      "d90_plus": "Más de 90 días vencido",
+      "overdue_percent": "Vencido",
+      "suspend": "Suspender crédito",
+      "supplier": "Proveedor",
+      "overdue": "Vencido",
+      "next_30": "Vence en 30 días",
+      "first_due": "Primer vencimiento",
+      "week_from": "Semana desde",
+      "week_to": "Semana hasta",
+      "collections": "Cobros esperados",
+      "payments": "Pagos por vencer"
+    },
+    "yes": "Sí",
+    "no": "No"
   }
 }
