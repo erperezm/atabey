@@ -1770,7 +1770,10 @@
       "collection_days": "Average days to collect",
       "receivables_aging": "Receivables overdue",
       "supplier_calendar": "Owed to suppliers, next 30 days",
-      "cash_forecast": "Cash flow forecast, 4 weeks"
+      "cash_forecast": "Cash flow forecast, 4 weeks",
+      "net_profit": "Net profit",
+      "purchase_vs_expected": "Purchases: real vs expected margin (points)",
+      "category_margin": "Margin of what was sold"
     },
     "columns": {
       "product": "Product",
@@ -1832,7 +1835,18 @@
       "week_from": "Week from",
       "week_to": "Week to",
       "collections": "Expected collections",
-      "payments": "Payments due"
+      "payments": "Payments due",
+      "month": "Month",
+      "sales_profit": "Profit on sales",
+      "expenses": "Expenses",
+      "shrinkage": "Shrinkage",
+      "category": "Category",
+      "previous_margin": "Previous margin",
+      "change_points": "Change (points)",
+      "purchase": "Purchase",
+      "invested": "Invested",
+      "expected_margin": "Expected margin",
+      "gap_points": "Gap (points)"
     },
     "yes": "Yes",
     "no": "No"

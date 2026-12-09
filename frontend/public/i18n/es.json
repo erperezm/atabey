@@ -1770,7 +1770,10 @@
       "collection_days": "Días promedio de cobro",
       "receivables_aging": "Cuentas por cobrar vencidas",
       "supplier_calendar": "Deuda con proveedores, próximos 30 días",
-      "cash_forecast": "Flujo de caja proyectado, 4 semanas"
+      "cash_forecast": "Flujo de caja proyectado, 4 semanas",
+      "net_profit": "Ganancia neta",
+      "purchase_vs_expected": "Compras: margen real vs esperado (puntos)",
+      "category_margin": "Margen de lo vendido"
     },
     "columns": {
       "product": "Producto",
@@ -1832,7 +1835,18 @@
       "week_from": "Semana desde",
       "week_to": "Semana hasta",
       "collections": "Cobros esperados",
-      "payments": "Pagos por vencer"
+      "payments": "Pagos por vencer",
+      "month": "Mes",
+      "sales_profit": "Ganancia en ventas",
+      "expenses": "Gastos",
+      "shrinkage": "Mermas",
+      "category": "Categoría",
+      "previous_margin": "Margen anterior",
+      "change_points": "Cambio (puntos)",
+      "purchase": "Compra",
+      "invested": "Invertido",
+      "expected_margin": "Margen esperado",
+      "gap_points": "Diferencia (puntos)"
     },
     "yes": "Sí",
     "no": "No"
