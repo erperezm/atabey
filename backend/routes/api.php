@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountMappingController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AgentPairingController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PlanillaImportController;
+use App\Http\Controllers\PrintAgentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
@@ -77,6 +79,9 @@ Route::prefix('admin')
         Route::post('/projects/{project}/archive', [AdminProjectController::class, 'archive'])->name('admin.projects.archive');
         Route::post('/projects/{project}/restore', [AdminProjectController::class, 'restore'])->name('admin.projects.restore');
     });
+
+// A print agent trades its pairing code for its token (ATB-13.13). No session: the code is the proof.
+Route::post('/agent/pair', AgentPairingController::class)->middleware('throttle:10,1')->name('agent.pair');
 
 Route::post('/login', [SessionController::class, 'store'])->name('login');
 Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
@@ -197,6 +202,11 @@ Route::prefix('projects/{project}')
         Route::patch('/locations/{location}', [LocationController::class, 'update'])->middleware('can:locations.manage')->name('projects.locations.update');
         Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->middleware('can:locations.manage')->name('projects.locations.destroy');
         // Chart of accounts (ATB-16.1): only the admin reads and keeps the books.
+        Route::get('/print-agents', [PrintAgentController::class, 'index'])->middleware('can:printers.manage')->name('projects.print-agents.index');
+        Route::post('/print-agents', [PrintAgentController::class, 'store'])->middleware('can:printers.manage')->name('projects.print-agents.store');
+        Route::patch('/print-agents/{printAgent}', [PrintAgentController::class, 'update'])->middleware('can:printers.manage')->name('projects.print-agents.update');
+        Route::post('/print-agents/{printAgent}/code', [PrintAgentController::class, 'renewCode'])->middleware('can:printers.manage')->name('projects.print-agents.code');
+        Route::post('/print-agents/{printAgent}/revoke', [PrintAgentController::class, 'revoke'])->middleware('can:printers.manage')->name('projects.print-agents.revoke');
         Route::get('/accounts', [AccountController::class, 'index'])->middleware('can:accounts.view')->name('projects.accounts.index');
         Route::post('/accounts', [AccountController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounts.store');
         Route::patch('/accounts/{account}', [AccountController::class, 'update'])->middleware('can:accounts.manage')->name('projects.accounts.update');

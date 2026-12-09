@@ -51,6 +51,7 @@ final class Permissions
         'locations.manage' => ProjectRole::Admin,  // define where in the warehouse batches are kept (ATB-7.1)
         'accounts.view' => ProjectRole::Admin,     // read the chart of accounts and the books (ATB-16.1)
         'accounts.manage' => ProjectRole::Admin,   // add, rename and switch off accounts (ATB-16.1)
+        'printers.manage' => ProjectRole::Admin,   // pair, rename and revoke print agents (ATB-13.13)
     ];
 
     /**

@@ -215,7 +215,8 @@
     "inventoryValuation": "Inventory valuation",
     "newSale": "New sale",
     "sales": "Sales",
-    "accounts": "Chart of accounts"
+    "accounts": "Chart of accounts",
+    "printAgents": "Print agents"
   },
   "members": {
     "title": "Project members",
@@ -1638,6 +1639,34 @@
       "purchases": "Purchases",
       "transfers": "Transfers",
       "expenses": "General expenses"
+    }
+  },
+  "printAgents": {
+    "title": "Print agents",
+    "hint": "A print agent is the small program on the computer that has the printer. Pair it once with a code and it prints the invoices for this project.",
+    "codeFor": "Pairing code for {{alias}}",
+    "codeOnce": "Type this code in the agent now. It works once, for 15 minutes, and is not shown again.",
+    "codeDone": "Done",
+    "alias": "Name of the agent",
+    "pair": "Pair a new agent",
+    "loadError": "The agents could not be loaded.",
+    "empty": "No agent is paired yet.",
+    "status": "Status",
+    "lastSeen": "Last seen",
+    "save": "Save",
+    "cancel": "Cancel",
+    "validUntil": "valid until {{time}}",
+    "rename": "Rename",
+    "newCode": "New code",
+    "revoke": "Cut off",
+    "confirmRevoke": "Tap again to cut off",
+    "back": "Back to the project",
+    "error": "The change could not be saved.",
+    "statuses": {
+      "pending": "Waiting for pairing",
+      "expired": "Code expired",
+      "paired": "Paired",
+      "revoked": "Cut off"
     }
   }
 }

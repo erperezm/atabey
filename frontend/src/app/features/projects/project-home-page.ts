@@ -142,6 +142,13 @@ interface ExpirySummary {
           }}</a>
         </p>
       }
+      @if (current.permissions.includes('printers.manage')) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'print-agents']">{{
+            'projects.printAgents' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('receivables.view')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'receivables']">{{
