@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Accounting;
+namespace Tests\Feature\Sales;
 
 use App\Models\Customer;
 use App\Models\CustomerReturn;
@@ -80,7 +80,11 @@ class CustomerReturnTest extends TestCase
             ->whereHas('batch', fn ($q) => $q->where('product_id', $product->id))->sum('quantity'));
     }
 
-    /** Sells 2 taxable + 4 exempt (total 436.00, cost 60.00) and returns the sale with its line ids. */
+    /**
+     * Sells 2 taxable + 4 exempt (total 436.00, cost 60.00) and returns the sale with its line ids.
+     *
+     * @return array<string, mixed>
+     */
     private function sold(string $type = 'cash', ?Customer $customer = null): array
     {
         $body = $this->sale(['payment_type' => $type] + ($customer === null ? [] : ['customer_id' => $customer->id]));
@@ -94,6 +98,8 @@ class CustomerReturnTest extends TestCase
     }
 
     /**
+     * @param  array<string, mixed>  $sale
+     * @param  list<string>  $quantities  Per line, in the order of the sale
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
