@@ -45,6 +45,11 @@ export class StatsAccessPage implements OnInit {
       .subscribe({ next: (data) => this.data.set(data), error: () => this.failed.set(true) });
   }
 
+  /** The text key of a category: `stats.sales.view` is `statsAccess.categories.sales`. */
+  protected label(category: string): string {
+    return `statsAccess.categories.${category.split('.')[1]}`;
+  }
+
   protected has(member: StatsAccessMember, category: string): boolean {
     return member.from_role.includes(category) || member.granted.includes(category);
   }

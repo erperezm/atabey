@@ -9,7 +9,7 @@
       <tr>
         <th scope="col">{{ 'statsAccess.member' | transloco }}</th>
         @for (category of access.categories; track category) {
-          <th scope="col">{{ 'statsAccess.categories.' + category | transloco }}</th>
+          <th scope="col">{{ label(category) | transloco }}</th>
         }
       </tr>
     </thead>
@@ -26,9 +26,7 @@
                 type="checkbox"
                 [checked]="has(member, category)"
                 [disabled]="member.from_role.includes(category) || busy()"
-                [attr.aria-label]="
-                  member.name + ': ' + ('statsAccess.categories.' + category | transloco)
-                "
+                [attr.aria-label]="member.name + ': ' + (label(category) | transloco)"
                 (change)="toggle(member, category)"
               />
             </td>

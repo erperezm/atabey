@@ -1713,10 +1713,10 @@
     "error": "No se pudo guardar el cambio.",
     "back": "Volver al proyecto",
     "categories": {
-      "stats.sales.view": "Ventas",
-      "stats.purchases.view": "Compras",
-      "stats.inventory.view": "Inventario",
-      "stats.finance.view": "Finanzas"
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "inventory": "Inventario",
+      "finance": "Finanzas"
     }
   }
 }

@@ -1713,10 +1713,10 @@
     "error": "The change could not be saved.",
     "back": "Back to the project",
     "categories": {
-      "stats.sales.view": "Sales",
-      "stats.purchases.view": "Purchases",
-      "stats.inventory.view": "Inventory",
-      "stats.finance.view": "Finance"
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "inventory": "Inventory",
+      "finance": "Finance"
     }
   }
 }

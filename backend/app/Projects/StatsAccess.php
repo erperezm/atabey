@@ -85,10 +85,14 @@ class StatsAccess
         return $wanted;
     }
 
-    /** What the member has on top of their role in this project. */
+    /**
+     * What the member has on top of their role in this project.
+     *
+     * @return list<string>
+     */
     public function grantedTo(Project $project, User $member): array
     {
         return PermissionGrant::query()->withoutGlobalScopes()->where('project_id', $project->id)
-            ->where('user_id', $member->id)->pluck('permission')->all();
+            ->where('user_id', $member->id)->pluck('permission')->values()->all();
     }
 }
