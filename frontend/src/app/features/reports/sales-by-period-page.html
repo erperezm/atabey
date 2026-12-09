@@ -1,0 +1,84 @@
+<h1>{{ 'salesPeriod.title' | transloco }}</h1>
+<p class="hint">{{ 'salesPeriod.hint' | transloco }}</p>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="load()">
+  <label for="preset">{{ 'salesPeriod.range' | transloco }}</label>
+  <select id="preset" formControlName="preset">
+    @for (preset of presets; track preset) {
+      <option [value]="preset">{{ 'salesPeriod.presets.' + preset | transloco }}</option>
+    }
+  </select>
+  <label for="granularity">{{ 'salesPeriod.groupBy' | transloco }}</label>
+  <select id="granularity" formControlName="granularity">
+    @for (granularity of granularities; track granularity) {
+      <option [value]="granularity">
+        {{ 'salesPeriod.granularities.' + granularity | transloco }}
+      </option>
+    }
+  </select>
+  <button type="submit">{{ 'profitability.show' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'profitability.loadError' | transloco }}</p>
+} @else if (report(); as data) {
+  <table class="compare">
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col" class="amount">{{ 'profitability.sales' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'productProfit.cost' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'profitability.profit' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'profitability.margin' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="total">
+        <th scope="row">{{ data.period.from }} → {{ data.period.to }}</th>
+        <td class="amount">{{ data.total.sales }}</td>
+        <td class="amount">{{ data.total.cost }}</td>
+        <td class="amount" [class.negative]="losing(data.total.profit)">{{ data.total.profit }}</td>
+        <td class="amount">{{ data.total.margin === null ? '—' : data.total.margin + '%' }}</td>
+      </tr>
+      <tr class="previous">
+        <th scope="row">{{ 'salesPeriod.previous' | transloco }}</th>
+        <td class="amount">{{ data.previous.sales }}</td>
+        <td class="amount">{{ data.previous.cost }}</td>
+        <td class="amount" [class.negative]="losing(data.previous.profit)">
+          {{ data.previous.profit }}
+        </td>
+        <td class="amount">
+          {{ data.previous.margin === null ? '—' : data.previous.margin + '%' }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="change">{{ 'salesPeriod.change' | transloco: { amount: change(data) } }}</p>
+
+  @if (data.rows.length === 0) {
+    <p class="hint">{{ 'salesPeriod.empty' | transloco }}</p>
+  } @else {
+    <table class="buckets">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'salesPeriod.bucket' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.sales' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'productProfit.cost' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.profit' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.margin' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of data.rows; track row.period) {
+          <tr>
+            <th scope="row">{{ row.period }}</th>
+            <td class="amount">{{ row.sales }}</td>
+            <td class="amount">{{ row.cost }}</td>
+            <td class="amount" [class.negative]="losing(row.profit)">{{ row.profit }}</td>
+            <td class="amount">{{ row.margin === null ? '—' : row.margin + '%' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

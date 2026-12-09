@@ -189,6 +189,11 @@ interface ExpirySummary {
           }}</a>
         </p>
         <p>
+          <a [routerLink]="['/projects', current.id, 'reports', 'sales-by-period']">{{
+            'projects.salesByPeriod' | transloco
+          }}</a>
+        </p>
+        <p>
           <a routerLink="/reports/projects-comparison">{{
             'projects.projectsComparison' | transloco
           }}</a>

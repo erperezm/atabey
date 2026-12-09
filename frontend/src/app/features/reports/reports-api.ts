@@ -72,6 +72,26 @@ export interface ProjectComparison {
   payable: string;
 }
 
+/** Sales, cost and profit of one bucket (a day, week, month or year) or of a whole period (ATB-12.5). */
+export interface PeriodFigures {
+  sales: string;
+  cost: string;
+  profit: string;
+  margin: string | null;
+}
+
+export type Granularity = 'day' | 'week' | 'month' | 'year';
+
+export interface SalesByPeriod {
+  period: { from: string; to: string; days: number };
+  granularity: Granularity;
+  /** `period` is the first day of the bucket. */
+  rows: (PeriodFigures & { period: string })[];
+  total: PeriodFigures;
+  /** The period of the same length just before. */
+  previous: PeriodFigures;
+}
+
 /** Reports for admins that show costs. */
 @Injectable({ providedIn: 'root' })
 export class ReportsApi {
@@ -108,6 +128,17 @@ export class ReportsApi {
     return this.api.get<{ data: ProjectComparison[] }>('reports/projects-comparison', {
       from: from || undefined,
       to: to || undefined,
+    });
+  }
+
+  salesByPeriod(
+    projectId: number,
+    preset: string,
+    granularity: Granularity,
+  ): Observable<SalesByPeriod> {
+    return this.api.get<SalesByPeriod>(`projects/${projectId}/reports/sales-by-period`, {
+      preset,
+      granularity,
     });
   }
 }

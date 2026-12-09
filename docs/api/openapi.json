@@ -12718,6 +12718,153 @@
         }
       }
     },
+    "/projects/{project}/reports/sales-by-period": {
+      "get": {
+        "operationId": "projects.reports.sales-by-period",
+        "summary": "Sales, cost and profit by day, week, month or year, with the period before it (ATB-12.5)",
+        "tags": ["Report"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "year"]
+            }
+          },
+          {
+            "name": "preset",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "days": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["from", "to", "days"]
+                    },
+                    "granularity": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["day"]
+                        }
+                      ]
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    },
+                    "total": {
+                      "type": "object",
+                      "properties": {
+                        "sales": {
+                          "type": "string"
+                        },
+                        "cost": {
+                          "type": "string"
+                        },
+                        "profit": {
+                          "type": "string"
+                        },
+                        "margin": {
+                          "type": ["string", "null"],
+                          "description": "Percent of the sales; empty when nothing was sold."
+                        }
+                      },
+                      "required": ["sales", "cost", "profit", "margin"]
+                    },
+                    "previous": {
+                      "type": "object",
+                      "properties": {
+                        "sales": {
+                          "type": "string"
+                        },
+                        "cost": {
+                          "type": "string"
+                        },
+                        "profit": {
+                          "type": "string"
+                        },
+                        "margin": {
+                          "type": ["string", "null"],
+                          "description": "Percent of the sales; empty when nothing was sold."
+                        }
+                      },
+                      "required": ["sales", "cost", "profit", "margin"]
+                    }
+                  },
+                  "required": ["period", "granularity", "rows", "total", "previous"]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/reports/inventory-valuation": {
       "get": {
         "operationId": "projects.reports.inventory-valuation",
