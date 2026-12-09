@@ -254,6 +254,8 @@ Route::prefix('projects/{project}')
         Route::get('/books/journal', [BooksController::class, 'journal'])->middleware('can:accounts.view')->name('projects.books.journal');
         Route::get('/books/ledger', [BooksController::class, 'ledger'])->middleware('can:accounts.view')->name('projects.books.ledger');
         Route::get('/books/trial-balance', [BooksController::class, 'trialBalance'])->middleware('can:accounts.view')->name('projects.books.trial-balance');
+        Route::get('/books/income-statement', [BooksController::class, 'incomeStatement'])->middleware('can:accounts.view')->name('projects.books.income-statement');
+        Route::get('/books/balance-sheet', [BooksController::class, 'balanceSheet'])->middleware('can:accounts.view')->name('projects.books.balance-sheet');
         Route::get('/account-mappings', [AccountMappingController::class, 'index'])->middleware('can:accounts.view')->name('projects.account-mappings.index');
         Route::put('/account-mappings/{role}', [AccountMappingController::class, 'update'])->middleware('can:accounts.manage')->name('projects.account-mappings.update');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');

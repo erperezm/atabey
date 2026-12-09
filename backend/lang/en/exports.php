@@ -2,6 +2,7 @@
 
 return [
     'filters' => [
+        'as_of' => 'As of',
         'from' => 'From',
         'to' => 'To',
         'range' => 'Range',
@@ -16,6 +17,7 @@ return [
     ],
     'granularity' => ['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'year' => 'Year'],
     'columns' => [
+        'line' => 'Line', 'amount' => 'Amount',
         'product' => 'Product', 'code' => 'Code', 'quantity' => 'Quantity sold', 'sales' => 'Sales', 'cost' => 'Cost',
         'profit' => 'Profit', 'margin' => 'Margin %', 'bucket' => 'Starting', 'project' => 'Project', 'inventory' => 'Stock value',
         'receivable' => 'Owed to us', 'payable' => 'We owe', 'purchase' => 'Purchase', 'supplier' => 'Supplier', 'date' => 'Date',
@@ -33,6 +35,14 @@ return [
         'journal' => 'Journal',
         'ledger' => 'Ledger',
         'trial_balance' => 'Trial balance',
+        'income_statement' => 'Income statement',
+        'balance_sheet' => 'Balance sheet',
+    ],
+    'statement' => [
+        'income' => 'Income', 'total_income' => 'Total income', 'cost' => 'Costs', 'total_cost' => 'Total costs',
+        'gross_profit' => 'Gross profit', 'expense' => 'Expenses', 'total_expense' => 'Total expenses', 'net_profit' => 'Net profit',
+        'asset' => 'Assets', 'total_asset' => 'Total assets', 'liability' => 'Liabilities', 'total_liability' => 'Total liabilities',
+        'equity' => 'Equity', 'total_equity' => 'Total equity', 'result' => 'Result of the period', 'liabilities_equity' => 'Total liabilities and equity',
     ],
     'opening' => 'Opening balance',
     'total' => 'Total',

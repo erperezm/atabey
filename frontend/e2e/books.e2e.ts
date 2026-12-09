@@ -72,6 +72,25 @@ test('the admin reads the journal and the trial balance', async ({ page }) => {
     }),
   );
 
+  await page.route('**/api/projects/4/books/income-statement**', (route) =>
+    route.fulfill({
+      json: {
+        sections: {
+          income: [{ account: cash, amount: '400.00' }],
+          cost: [],
+          expense: [],
+        },
+        totals: {
+          income: '400.00',
+          cost: '0.00',
+          gross_profit: '400.00',
+          expense: '0.00',
+          net_profit: '400.00',
+        },
+      },
+    }),
+  );
+
   await page.goto('/projects/4/books');
   await expect(page.getByText('Capital')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Excel' })).toHaveAttribute(
@@ -84,5 +103,12 @@ test('the admin reads the journal and the trial balance', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'PDF' })).toHaveAttribute(
     'href',
     /books\/trial-balance\?format=pdf/,
+  );
+
+  await page.getByRole('tab', { name: 'Income statement' }).click();
+  await expect(page.getByText('Net profit')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Excel' })).toHaveAttribute(
+    'href',
+    /books\/income-statement\?format=xlsx/,
   );
 });

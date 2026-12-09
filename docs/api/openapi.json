@@ -2002,6 +2002,246 @@
         }
       }
     },
+    "/projects/{project}/books/income-statement": {
+      "get": {
+        "operationId": "projects.books.income-statement",
+        "summary": "Income, costs and expenses of the range, down to the net profit",
+        "tags": ["Books"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "sections": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "income": {
+                              "type": "string"
+                            },
+                            "cost": {
+                              "type": "string"
+                            },
+                            "gross_profit": {
+                              "type": "string"
+                            },
+                            "expense": {
+                              "type": "string"
+                            },
+                            "net_profit": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["income", "cost", "gross_profit", "expense", "net_profit"]
+                        }
+                      },
+                      "required": ["sections", "totals"]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/books/balance-sheet": {
+      "get": {
+        "operationId": "projects.books.balance-sheet",
+        "summary": "What the project owns, owes and is worth on a date (`to`; `from` is ignored)",
+        "tags": ["Books"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "as_of": {
+                          "type": ["string", "null"]
+                        },
+                        "sections": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "assets": {
+                              "type": "string"
+                            },
+                            "liabilities": {
+                              "type": "string"
+                            },
+                            "equity": {
+                              "type": "string"
+                            },
+                            "result": {
+                              "type": "string"
+                            },
+                            "liabilities_equity": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "assets",
+                            "liabilities",
+                            "equity",
+                            "result",
+                            "liabilities_equity"
+                          ]
+                        },
+                        "balanced": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["as_of", "sections", "totals", "balanced"]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/categories": {
       "get": {
         "operationId": "projects.categories.index",
