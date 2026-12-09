@@ -221,6 +221,7 @@
     "accounts": "Catálogo de cuentas",
     "journal": "Asientos manuales",
     "periods": "Cerrar un mes",
+    "books": "Los libros",
     "printAgents": "Agentes de impresión",
     "statsAccess": "Acceso a estadísticas",
     "dashboard": "Panel"
@@ -1974,5 +1975,38 @@
     "empty": "Todavía no hay meses cerrados.",
     "error": "No se pudo cambiar el mes.",
     "loadError": "No se pudieron cargar los meses cerrados."
+  },
+  "books": {
+    "title": "Los libros",
+    "hint": "El diario, el mayor de una cuenta y la balanza de comprobación de este proyecto, para un rango de fechas. Los asientos anulados aparecen como asientos espejo, así que se compensan. Un balance positivo es deudor y uno negativo acreedor.",
+    "tabs": {
+      "journal": "Diario",
+      "ledger": "Mayor",
+      "trial-balance": "Balanza"
+    },
+    "date": "Fecha",
+    "balance": "Balance",
+    "opening": "Balance inicial",
+    "totals": "Totales",
+    "debitBalance": "Balance deudor",
+    "creditBalance": "Balance acreedor",
+    "balanced": "Los débitos y los créditos cuadran.",
+    "unbalanced": "Los débitos y los créditos no cuadran.",
+    "emptyJournal": "No hay nada en los libros para este rango.",
+    "pickAccount": "Elige una cuenta para ver su mayor.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "reversal": "Anulación",
+    "loadError": "No se pudieron cargar los libros.",
+    "sources": {
+      "manual": "Manual",
+      "sale": "Venta",
+      "purchase": "Compra",
+      "expense": "Gasto",
+      "customer_payment": "Cobro",
+      "supplier_payment": "Pago",
+      "shrinkage": "Merma",
+      "stock_count": "Conteo"
+    }
   }
 }

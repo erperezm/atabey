@@ -398,6 +398,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/accounting/periods-page').then((m) => m.PeriodsPage),
   },
   {
+    // Journal, ledger and trial balance (ATB-16.7). The API lets in only the admin of the project.
+    path: 'projects/:id/books',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/accounting/books-page').then((m) => m.BooksPage),
+  },
+  {
     // Which account does each job of the books (ATB-16.2).
     path: 'projects/:id/accounts/mapping',
     canActivate: [authGuard],
