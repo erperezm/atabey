@@ -3,6 +3,7 @@
 namespace App\Audit;
 
 use App\Models\Account;
+use App\Models\AccountingPeriod;
 use App\Models\AccountMapping;
 use App\Models\Barcode;
 use App\Models\Batch;
@@ -68,6 +69,7 @@ final class AuditedModels
         'warehouse' => Warehouse::class,
         'account' => Account::class,
         'account_mapping' => AccountMapping::class,
+        'accounting_period' => AccountingPeriod::class,
         'journal_entry' => JournalEntry::class,
         'journal_line' => JournalLine::class,
         'location' => Location::class,
