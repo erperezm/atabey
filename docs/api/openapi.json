@@ -2990,6 +2990,9 @@
                           "higher_is_better": {
                             "type": "string"
                           },
+                          "has_detail": {
+                            "type": "string"
+                          },
                           "value": {
                             "type": "string"
                           },
@@ -3004,6 +3007,7 @@
                           "key",
                           "format",
                           "higher_is_better",
+                          "has_detail",
                           "value",
                           "previous",
                           "change"
@@ -3039,6 +3043,102 @@
           },
           "404": {
             "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/dashboard/{category}/{key}": {
+      "get": {
+        "operationId": "projects.dashboard.detail",
+        "summary": "The rows behind one indicator of the dashboard, for the same period (ATB-14.3)",
+        "tags": ["Dashboard"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "preset",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Error overview.",
+                      "examples": [""]
+                    }
+                  },
+                  "required": ["message"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"

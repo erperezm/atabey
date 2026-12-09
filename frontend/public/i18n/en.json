@@ -1748,6 +1748,44 @@
       "this_quarter": "This quarter",
       "this_year": "This year",
       "custom": "Choose the days"
+    },
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "noRows": "Nothing to show for this period.",
+    "detailError": "The details could not be loaded.",
+    "indicators": {
+      "products_below_margin": "Products selling below the target margin",
+      "product_abc": "Products by profit (ABC): class A",
+      "inventory_days": "Days of inventory",
+      "tied_up_capital": "Tied-up capital (no sales in 60 days)",
+      "expiry_risk": "Value at risk of expiring",
+      "days_of_cover": "Products to reorder"
+    },
+    "columns": {
+      "product": "Product",
+      "net": "Sales (no ITBIS)",
+      "cost": "Cost",
+      "margin": "Margin",
+      "target": "Target",
+      "profit": "Profit",
+      "share": "Share of profit",
+      "cumulative": "Cumulative",
+      "class": "Class",
+      "stock_value": "Stock value",
+      "cost_sold": "Cost sold",
+      "days": "Days of inventory",
+      "turnover": "Turnover",
+      "last_sale": "Last sale",
+      "idle_days": "Days without sales",
+      "idle_90_value": "Idle 90 days or more",
+      "batch": "Batch",
+      "expiry_date": "Expires",
+      "stock": "Stock",
+      "at_risk": "At risk",
+      "at_risk_value": "Value at risk",
+      "per_day": "Sold per day",
+      "cover_days": "Days of cover",
+      "suggested_order": "Suggested order"
     }
   }
 }

@@ -89,9 +89,79 @@
                 <span [class]="'change ' + tone(indicator)">{{ text }}</span>
               }
             </p>
+            @if (indicator.has_detail) {
+              <button
+                type="button"
+                class="link"
+                [attr.aria-expanded]="openKey() === indicator.key"
+                (click)="toggleDetail(indicator)"
+              >
+                {{
+                  (openKey() === indicator.key ? 'dashboard.hideDetails' : 'dashboard.showDetails')
+                    | transloco
+                }}
+              </button>
+            }
           </li>
         }
       </ul>
+      @if (openKey(); as key) {
+        <section class="detail" [attr.aria-label]="'dashboard.indicators.' + key | transloco">
+          <h2>{{ 'dashboard.indicators.' + key | transloco }}</h2>
+          @if (detailError()) {
+            <p class="error" role="alert">{{ 'dashboard.detailError' | transloco }}</p>
+          } @else if (detail(); as detail) {
+            @if (detail.rows.length === 0) {
+              <p class="hint">{{ 'dashboard.noRows' | transloco }}</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      @for (column of detail.columns; track column.key) {
+                        <th [class.num]="column.format !== 'text' && column.format !== 'date'">
+                          {{ 'dashboard.columns.' + column.key | transloco }}
+                        </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of detail.rows; track $index) {
+                      <tr>
+                        @for (column of detail.columns; track column.key) {
+                          <td [class.num]="column.format !== 'text' && column.format !== 'date'">
+                            @let cell = row[column.key];
+                            @if (cell === null || cell === undefined) {
+                              –
+                            } @else {
+                              @switch (column.format) {
+                                @case ('money') {
+                                  RD$ {{ cell | number: '1.2-2' }}
+                                }
+                                @case ('percent') {
+                                  {{ cell | number: '1.0-2' }}%
+                                }
+                                @case ('number') {
+                                  {{ cell | number: '1.0-3' }}
+                                }
+                                @default {
+                                  {{ cell }}
+                                }
+                              }
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          } @else {
+            <p class="hint">{{ 'dashboard.loading' | transloco }}</p>
+          }
+        </section>
+      }
     }
   } @else if (loading()) {
     <p class="hint">{{ 'dashboard.loading' | transloco }}</p>

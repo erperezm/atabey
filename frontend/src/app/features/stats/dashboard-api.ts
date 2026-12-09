@@ -29,10 +29,23 @@ export interface DashboardIndicator {
   key: string;
   format: 'money' | 'number' | 'percent';
   higher_is_better: boolean | null;
+  /** Whether the number comes from a list the user can open (ATB-14.3). */
+  has_detail: boolean;
   value: string;
   previous: string;
   /** The change in percent over the previous period; null when there was nothing to compare with. */
   change: string | null;
+}
+
+/** How a cell of a detail table is shown. */
+export type ColumnFormat = 'text' | 'money' | 'number' | 'percent' | 'date';
+
+/** The rows behind one indicator, with the columns to show (ATB-14.3). */
+export interface IndicatorDetail {
+  key: string;
+  period: StatsPeriod;
+  columns: { key: string; format: ColumnFormat }[];
+  rows: Record<string, string | null>[];
 }
 
 export interface Dashboard {
@@ -60,5 +73,24 @@ export class DashboardApi {
       query.set('to', to);
     }
     return this.api.get<Dashboard>(`projects/${projectId}/dashboard?${query.toString()}`);
+  }
+
+  /** Reads the rows behind one indicator for the same period. */
+  detail(
+    projectId: number,
+    category: StatsCategory,
+    key: string,
+    preset: PeriodPreset,
+    from?: string,
+    to?: string,
+  ): Observable<IndicatorDetail> {
+    const query = new URLSearchParams({ preset });
+    if (preset === 'custom' && from && to) {
+      query.set('from', from);
+      query.set('to', to);
+    }
+    return this.api.get<IndicatorDetail>(
+      `projects/${projectId}/dashboard/${category}/${key}?${query.toString()}`,
+    );
   }
 }

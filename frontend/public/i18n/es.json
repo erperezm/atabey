@@ -1748,6 +1748,44 @@
       "this_quarter": "Este trimestre",
       "this_year": "Este año",
       "custom": "Elegir los días"
+    },
+    "showDetails": "Ver detalle",
+    "hideDetails": "Ocultar detalle",
+    "noRows": "No hay nada que mostrar en este período.",
+    "detailError": "No se pudo cargar el detalle.",
+    "indicators": {
+      "products_below_margin": "Productos vendidos bajo el margen objetivo",
+      "product_abc": "Productos por ganancia (ABC): clase A",
+      "inventory_days": "Días de inventario",
+      "tied_up_capital": "Capital inmovilizado (sin ventas en 60 días)",
+      "expiry_risk": "Valor en riesgo de vencer",
+      "days_of_cover": "Productos por reponer"
+    },
+    "columns": {
+      "product": "Producto",
+      "net": "Ventas (sin ITBIS)",
+      "cost": "Costo",
+      "margin": "Margen",
+      "target": "Objetivo",
+      "profit": "Ganancia",
+      "share": "Parte de la ganancia",
+      "cumulative": "Acumulado",
+      "class": "Clase",
+      "stock_value": "Valor del stock",
+      "cost_sold": "Costo vendido",
+      "days": "Días de inventario",
+      "turnover": "Rotación",
+      "last_sale": "Última venta",
+      "idle_days": "Días sin ventas",
+      "idle_90_value": "Parado 90 días o más",
+      "batch": "Lote",
+      "expiry_date": "Vence",
+      "stock": "Existencia",
+      "at_risk": "En riesgo",
+      "at_risk_value": "Valor en riesgo",
+      "per_day": "Vendido por día",
+      "cover_days": "Días de cobertura",
+      "suggested_order": "Pedido sugerido"
     }
   }
 }

@@ -28,6 +28,7 @@ class Dashboard
                 'key' => $indicator->key(),
                 'format' => $indicator->format(),
                 'higher_is_better' => $indicator->higherIsBetter(),
+                'has_detail' => $indicator instanceof DetailedIndicator,
                 'value' => $value,
                 'previous' => $before,
                 'change' => $this->change($value, $before),
@@ -35,6 +36,18 @@ class Dashboard
         }
 
         return ['category' => $category, 'period' => $period->toArray(), 'previous' => $previous->toArray(), 'indicators' => $indicators];
+    }
+
+    /** The indicator with a key, when it is one of the category. */
+    public function find(string $category, string $key): ?Indicator
+    {
+        foreach ($this->indicators($category) as $indicator) {
+            if ($indicator->key() === $key) {
+                return $indicator;
+            }
+        }
+
+        return null;
     }
 
     /**

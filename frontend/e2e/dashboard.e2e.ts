@@ -22,6 +22,7 @@ const dashboard = (category: string, preset: string) => ({
             key: 'revenue',
             format: 'money',
             higher_is_better: true,
+            has_detail: true,
             value: preset === 'last_7_days' ? '900' : '12500.5',
             previous: '10000',
             change: '25.0',
@@ -46,6 +47,19 @@ test.describe('dashboard', () => {
     await page.route('**/api/projects/4/exchange-rates/today', (route) =>
       route.fulfill({ json: { date: '2026-12-09', rate: '58', missing: false } }),
     );
+    await page.route('**/api/projects/4/dashboard/sales/revenue?*', (route) =>
+      route.fulfill({
+        json: {
+          key: 'revenue',
+          period: { from: '2026-12-01', to: '2026-12-09', days: 9 },
+          columns: [
+            { key: 'product', format: 'text' },
+            { key: 'margin', format: 'percent' },
+          ],
+          rows: [{ product: 'Fungicide', margin: '20.00' }],
+        },
+      }),
+    );
     await page.route('**/api/projects/4/dashboard?*', (route) => {
       const url = new URL(route.request().url());
       return route.fulfill({
@@ -58,6 +72,12 @@ test.describe('dashboard', () => {
     await expect(page.getByRole('tab', { name: 'Finance' })).toHaveCount(0);
     await expect(page.getByText('RD$ 12,500.50')).toBeVisible();
     await expect(page.getByText('+25.0%')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Show details' }).click();
+    await expect(page.getByRole('cell', { name: 'Fungicide' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '20%' })).toBeVisible();
+    await page.getByRole('button', { name: 'Hide details' }).click();
+    await expect(page.getByRole('cell', { name: 'Fungicide' })).toHaveCount(0);
 
     await page.getByLabel('Period').selectOption('last_7_days');
     await expect(page.getByText('RD$ 900.00')).toBeVisible();

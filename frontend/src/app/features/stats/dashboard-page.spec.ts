@@ -18,6 +18,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       key: 'revenue',
       format: 'money',
       higher_is_better: true,
+      has_detail: true,
       value: '12500.5',
       previous: '10000',
       change: '25.0',
@@ -26,6 +27,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       key: 'shrinkage',
       format: 'percent',
       higher_is_better: false,
+      has_detail: false,
       value: '4',
       previous: '2',
       change: '100.0',
@@ -34,6 +36,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       key: 'new',
       format: 'number',
       higher_is_better: null,
+      has_detail: false,
       value: '7',
       previous: '0',
       change: null,
@@ -175,5 +178,64 @@ describe('DashboardPage', () => {
     TestBed.tick();
 
     expect(root().textContent).toContain('You cannot see any statistics');
+  });
+
+  describe('details', () => {
+    const detail = {
+      key: 'revenue',
+      period: { from: '2026-12-01', to: '2026-12-09', days: 9 },
+      columns: [
+        { key: 'product', format: 'text' },
+        { key: 'margin', format: 'percent' },
+        { key: 'net', format: 'money' },
+        { key: 'last_sale', format: 'date' },
+      ],
+      rows: [{ product: 'Fungicide', margin: '20.00', net: '1000', last_sale: null }],
+    };
+
+    it('offers the rows only where an indicator has them', () => {
+      first('sales');
+
+      expect(root().querySelectorAll('.card .link').length).toBe(1);
+    });
+
+    it('opens the rows behind an indicator as a table, and closes them again', () => {
+      first('sales');
+      root().querySelector<HTMLButtonElement>('.card .link')!.click();
+      fixture.detectChanges();
+      http.expectOne('api/projects/4/dashboard/sales/revenue?preset=this_month').flush(detail);
+      fixture.detectChanges();
+
+      const text = root().querySelector('.detail')!.textContent!.replace(/\s+/g, ' ');
+      expect(text).toContain('Fungicide');
+      expect(text).toContain('20%');
+      expect(text).toContain('RD$ 1,000.00');
+      expect(text).toContain('–');
+
+      root().querySelector<HTMLButtonElement>('.card .link')!.click();
+      fixture.detectChanges();
+      expect(root().querySelector('.detail')).toBeNull();
+    });
+
+    it('says so when there is nothing to list, or the rows cannot be loaded', () => {
+      first('sales');
+      const open = () => root().querySelector<HTMLButtonElement>('.card .link')!.click();
+      open();
+      fixture.detectChanges();
+      http
+        .expectOne('api/projects/4/dashboard/sales/revenue?preset=this_month')
+        .flush({ ...detail, rows: [] });
+      fixture.detectChanges();
+      expect(root().querySelector('.detail')!.textContent).toContain('Nothing to show');
+
+      open(); // Close.
+      open(); // Open again: now it fails.
+      fixture.detectChanges();
+      http
+        .expectOne('api/projects/4/dashboard/sales/revenue?preset=this_month')
+        .flush('no', { status: 500, statusText: 'Server Error' });
+      fixture.detectChanges();
+      expect(root().querySelector('.detail [role=alert]')).not.toBeNull();
+    });
   });
 });
