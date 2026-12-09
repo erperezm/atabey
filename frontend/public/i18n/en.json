@@ -217,7 +217,8 @@
     "sales": "Sales",
     "accounts": "Chart of accounts",
     "printAgents": "Print agents",
-    "statsAccess": "Statistics access"
+    "statsAccess": "Statistics access",
+    "dashboard": "Dashboard"
   },
   "members": {
     "title": "Project members",
@@ -1717,6 +1718,36 @@
       "purchases": "Purchases",
       "inventory": "Inventory",
       "finance": "Finance"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "noAccess": "You cannot see any statistics in this project.",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "comparing": "Comparing {{from}} to {{to}} with {{previousFrom}} to {{previousTo}}.",
+    "before": "Before",
+    "empty": "There are no indicators in this category yet.",
+    "loading": "Loading…",
+    "loadError": "The dashboard could not be loaded.",
+    "back": "Back to the project",
+    "categories": {
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "inventory": "Inventory",
+      "finance": "Finance"
+    },
+    "presets": {
+      "today": "Today",
+      "last_7_days": "Last 7 days",
+      "last_30_days": "Last 30 days",
+      "this_month": "This month",
+      "last_month": "Last month",
+      "this_quarter": "This quarter",
+      "this_year": "This year",
+      "custom": "Choose the days"
     }
   }
 }
