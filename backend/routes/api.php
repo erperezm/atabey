@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountingPeriodController;
 use App\Http\Controllers\AccountMappingController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -244,6 +245,10 @@ Route::prefix('projects/{project}')
         Route::get('/journal-entries', [JournalEntryController::class, 'index'])->middleware('can:accounts.view')->name('projects.journal-entries.index');
         Route::post('/journal-entries', [JournalEntryController::class, 'store'])->middleware('can:accounts.manage')->name('projects.journal-entries.store');
         Route::post('/journal-entries/{entry}/reverse', [JournalEntryController::class, 'reverse'])->middleware('can:accounts.manage')->whereNumber('entry')->name('projects.journal-entries.reverse');
+        // Closing months of the books (ATB-16.6).
+        Route::get('/accounting-periods', [AccountingPeriodController::class, 'index'])->middleware('can:accounts.view')->name('projects.accounting-periods.index');
+        Route::post('/accounting-periods', [AccountingPeriodController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounting-periods.store');
+        Route::delete('/accounting-periods/{month}', [AccountingPeriodController::class, 'destroy'])->middleware('can:accounts.manage')->name('projects.accounting-periods.destroy');
         Route::get('/account-mappings', [AccountMappingController::class, 'index'])->middleware('can:accounts.view')->name('projects.account-mappings.index');
         Route::put('/account-mappings/{role}', [AccountMappingController::class, 'update'])->middleware('can:accounts.manage')->name('projects.account-mappings.update');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');

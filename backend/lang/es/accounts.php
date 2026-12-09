@@ -9,4 +9,7 @@ return [
     'mapping_type' => 'Esta función necesita una cuenta de tipo :type.',
     'line_one_side' => 'Cada línea es un débito o un crédito, con un monto mayor que cero.',
     'entry_unbalanced' => 'El asiento no cuadra: débitos :debits, créditos :credits.',
+    'period_closed' => 'El mes :month está cerrado. Reábrelo para registrar o anular algo con fecha en él.',
+    'period_not_ended' => 'Un mes solo se puede cerrar cuando ya terminó.',
+    'period_already_closed' => 'Este mes ya está cerrado.',
 ];

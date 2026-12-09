@@ -392,6 +392,12 @@ export const routes: Routes = [
       import('./features/accounting/journal-entries-page').then((m) => m.JournalEntriesPage),
   },
   {
+    // Close and reopen months of the books (ATB-16.6). The API lets in only the admin of the project.
+    path: 'projects/:id/periods',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/accounting/periods-page').then((m) => m.PeriodsPage),
+  },
+  {
     // Which account does each job of the books (ATB-16.2).
     path: 'projects/:id/accounts/mapping',
     canActivate: [authGuard],

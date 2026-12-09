@@ -220,6 +220,7 @@
     "sales": "Ventas",
     "accounts": "Catálogo de cuentas",
     "journal": "Asientos manuales",
+    "periods": "Cerrar un mes",
     "printAgents": "Agentes de impresión",
     "statsAccess": "Acceso a estadísticas",
     "dashboard": "Panel"
@@ -1962,5 +1963,16 @@
     "latest": "Últimos asientos",
     "reverse": "Anular",
     "reversed": "Anulado"
+  },
+  "periods": {
+    "title": "Cerrar un mes",
+    "hint": "Cuando un mes está cerrado, nada con fecha en él se puede registrar ni anular: ventas, compras, pagos, gastos, mermas y asientos manuales quedan detenidos. Reábrelo si algo debe cambiar. Solo se puede cerrar un mes que ya terminó.",
+    "month": "Mes",
+    "close": "Cerrar mes",
+    "closedAt": "Cerrado el",
+    "reopen": "Reabrir",
+    "empty": "Todavía no hay meses cerrados.",
+    "error": "No se pudo cambiar el mes.",
+    "loadError": "No se pudieron cargar los meses cerrados."
   }
 }
