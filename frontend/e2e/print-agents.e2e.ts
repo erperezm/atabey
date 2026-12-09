@@ -26,6 +26,7 @@ test.describe('print agents', () => {
         const agent = {
           id: 1,
           alias: 'Counter',
+          format: 'ticket',
           status: 'pending',
           pairing_expires_at: '2026-12-09T15:00:00Z',
           paired_at: null,

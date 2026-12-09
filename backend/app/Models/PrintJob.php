@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Printing\PrintFormat;
 use App\Printing\PrintJobStatus;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $sale_id
  * @property int $print_agent_id
  * @property PrintJobStatus $status
+ * @property PrintFormat $format
  * @property int $attempts
  * @property Carbon|null $claimed_at
  * @property Carbon|null $finished_at
@@ -29,7 +31,7 @@ class PrintJob extends Model
     use Audited, BelongsToProject;
 
     /** @var list<string> */
-    protected $fillable = ['sale_id', 'print_agent_id', 'status', 'attempts', 'claimed_at', 'finished_at', 'error'];
+    protected $fillable = ['sale_id', 'print_agent_id', 'status', 'format', 'attempts', 'claimed_at', 'finished_at', 'error'];
 
     protected function auditLogName(): string
     {
@@ -43,6 +45,7 @@ class PrintJob extends Model
     {
         return [
             'status' => PrintJobStatus::class,
+            'format' => PrintFormat::class,
             'claimed_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

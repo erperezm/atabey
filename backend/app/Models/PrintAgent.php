@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Printing\AgentStatus;
+use App\Printing\PrintFormat;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -16,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $project_id
  * @property string $alias
+ * @property PrintFormat $format
  * @property string|null $pairing_code_hash
  * @property Carbon|null $pairing_expires_at
  * @property string|null $token_hash
@@ -30,7 +32,7 @@ class PrintAgent extends Model
     use Audited, BelongsToProject;
 
     /** @var list<string> */
-    protected $fillable = ['alias'];
+    protected $fillable = ['alias', 'format'];
 
     protected function auditLogName(): string
     {
@@ -53,6 +55,7 @@ class PrintAgent extends Model
     protected function casts(): array
     {
         return [
+            'format' => PrintFormat::class,
             'pairing_expires_at' => 'datetime',
             'paired_at' => 'datetime',
             'last_seen_at' => 'datetime',

@@ -10,6 +10,7 @@ import { PrintAgentsPage } from './print-agents-page';
 const agent = (over: Partial<PrintAgent>): PrintAgent => ({
   id: 1,
   alias: 'Counter',
+  format: 'ticket',
   status: 'paired',
   pairing_expires_at: null,
   paired_at: '2026-12-09T10:00:00Z',
@@ -67,7 +68,7 @@ describe('PrintAgentsPage', () => {
     button('Pair a new agent').click();
 
     const req = http.expectOne({ method: 'POST', url });
-    expect(req.request.body).toEqual({ alias: 'Counter' });
+    expect(req.request.body).toEqual({ alias: 'Counter', format: 'ticket' });
     req.flush({ ...agent({ status: 'pending' }), pairing_code: 'ABCD2345' });
     list([agent({ status: 'pending' })]);
 
@@ -115,7 +116,7 @@ describe('PrintAgentsPage', () => {
     button('Save').click();
 
     const req = http.expectOne({ method: 'PATCH', url: `${url}/1` });
-    expect(req.request.body).toEqual({ alias: 'Back office' });
+    expect(req.request.body).toEqual({ alias: 'Back office', format: 'ticket' });
     req.flush(agent({ alias: 'Back office' }));
     list([agent({ alias: 'Back office' })]);
     expect(root().textContent).toContain('Back office');

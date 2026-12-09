@@ -12,6 +12,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { CanDirective } from '../../core/projects/can.directive';
+import { InvoicePrinter } from '../printing/invoice-printer';
 import { InvoiceDeliveries } from './invoice-deliveries';
 import { environment } from '../../../environments/environment';
 import { SaleDetail, SalesApi } from './sales-api';
@@ -26,7 +28,7 @@ export type InvoiceFormat = 'ticket' | 'letter';
  */
 @Component({
   selector: 'app-sale-invoice-page',
-  imports: [RouterLink, TranslocoPipe, InvoiceDeliveries],
+  imports: [RouterLink, TranslocoPipe, InvoiceDeliveries, InvoicePrinter, CanDirective],
   templateUrl: './sale-invoice-page.html',
   styleUrl: './sale-invoice-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

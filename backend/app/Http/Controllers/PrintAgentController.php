@@ -6,8 +6,10 @@ use App\Models\PrintAgent;
 use App\Models\Project;
 use App\Printing\AgentStatus;
 use App\Printing\PrintAgents;
+use App\Printing\PrintFormat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * The print agents of a project (ATB-13.13): the admin pairs one, renames it and cuts it off. The
@@ -26,17 +28,17 @@ class PrintAgentController extends Controller
     /** Makes an agent and its one-time code. */
     public function store(Request $request, Project $project): JsonResponse
     {
-        $data = $request->validate(['alias' => ['required', 'string', 'max:60']]);
+        $data = $request->validate(['alias' => ['required', 'string', 'max:60'], 'format' => ['nullable', Rule::enum(PrintFormat::class)]]);
 
-        $made = $this->agents->create(trim($data['alias']), $request->user()?->id);
+        $made = $this->agents->create(trim($data['alias']), $request->user()?->id, PrintFormat::tryFrom((string) ($data['format'] ?? '')) ?? PrintFormat::Ticket);
 
         return response()->json($this->present($made['agent']) + ['pairing_code' => $made['code']], 201);
     }
 
     public function update(Request $request, Project $project, PrintAgent $printAgent): JsonResponse
     {
-        $data = $request->validate(['alias' => ['required', 'string', 'max:60']]);
-        $printAgent->update(['alias' => trim($data['alias'])]);
+        $data = $request->validate(['alias' => ['required', 'string', 'max:60'], 'format' => ['nullable', Rule::enum(PrintFormat::class)]]);
+        $printAgent->update(['alias' => trim($data['alias'])] + (isset($data['format']) ? ['format' => $data['format']] : []));
 
         return response()->json($this->present($printAgent->refresh()));
     }
@@ -69,6 +71,7 @@ class PrintAgentController extends Controller
         return [
             'id' => $agent->id,
             'alias' => $agent->alias,
+            'format' => $agent->format->value,
             'status' => $agent->status()->value,
             'pairing_expires_at' => $agent->status() === AgentStatus::Pending ? $agent->pairing_expires_at?->toIso8601String() : null,
             'paired_at' => $agent->paired_at?->toIso8601String(),

@@ -104,5 +104,7 @@
     <a [routerLink]="newSaleLink">{{ 'invoice.newSale' | transloco }}</a>
   </p>
 
+  <app-invoice-printer *appCan="'sales.create'" [projectId]="projectId" [saleId]="saleId" />
+
   <app-invoice-deliveries [projectId]="projectId" [saleId]="saleId" />
 }

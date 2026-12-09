@@ -1669,6 +1669,28 @@
       "revoked": "Acceso cortado"
     },
     "online": "En línea",
-    "offline": "Sin conexión"
+    "offline": "Sin conexión",
+    "format": "Papel",
+    "formats": {
+      "ticket": "Ticket de 80 mm",
+      "letter": "Carta"
+    }
+  },
+  "invoicePrinter": {
+    "title": "Imprimir en una impresora",
+    "none": "Aún no hay impresoras emparejadas. Un admin puede emparejar una en la pantalla de agentes de impresión.",
+    "printer": "Impresora",
+    "send": "Enviar a la impresora",
+    "makeDefault": "Hacer mi predeterminada",
+    "default": "predeterminada",
+    "online": "en línea",
+    "offline": "sin conexión",
+    "sent": "Enviada a la impresora.",
+    "defaultSet": "Ahora es tu impresora predeterminada.",
+    "error": "No se pudo enviar a la impresora.",
+    "formats": {
+      "ticket": "Ticket de 80 mm",
+      "letter": "Carta"
+    }
   }
 }

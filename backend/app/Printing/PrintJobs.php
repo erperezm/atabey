@@ -18,7 +18,7 @@ class PrintJobs
     /** Queues the invoice for the agent. */
     public function queue(Sale $sale, PrintAgent $agent, ?int $userId): PrintJob
     {
-        $job = new PrintJob(['sale_id' => $sale->id, 'print_agent_id' => $agent->id, 'status' => PrintJobStatus::Pending, 'attempts' => 0]);
+        $job = new PrintJob(['sale_id' => $sale->id, 'print_agent_id' => $agent->id, 'status' => PrintJobStatus::Pending, 'attempts' => 0, 'format' => $agent->format]);
         $job->created_by = $userId;
         $job->save();
 
