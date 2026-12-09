@@ -14,6 +14,7 @@ enum DocumentType: string
     case Payment = 'payment';
     case Expense = 'expense';
     case SupplierPayment = 'supplier_payment';
+    case SaleReturn = 'sale_return';
 
     /** Short prefix shown before the number in screens and printed documents. */
     public function prefix(): string
@@ -24,6 +25,7 @@ enum DocumentType: string
             self::Payment => 'PAY',
             self::Expense => 'EXP',
             self::SupplierPayment => 'SPY',
+            self::SaleReturn => 'RET',
         };
     }
 

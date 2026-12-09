@@ -3,6 +3,7 @@
 namespace App\Sales;
 
 use App\Accounting\SalePoster;
+use App\Models\CustomerReturn;
 use App\Models\Sale;
 use App\Stock\MovementType;
 use App\Stock\StockLedger;
@@ -26,6 +27,8 @@ final class SaleVoider
         DB::transaction(function () use ($sale, $userId, $reason): void {
             $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
             abort_if($locked->isVoided(), 409, __('sales.already_voided'));
+            // The goods that came back were already put into stock: voiding would put them in twice.
+            abort_if(CustomerReturn::query()->where('sale_id', $locked->id)->exists(), 409, __('sales.has_returns'));
 
             $locked->load('lines.batches.batch', 'lines.batches.location');
             foreach ($locked->lines as $line) {

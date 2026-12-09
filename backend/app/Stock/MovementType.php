@@ -13,4 +13,6 @@ enum MovementType: string
     case Adjustment = 'adjustment';
     /** Puts back what a voided document had taken out (ATB-9.1). */
     case Reversal = 'reversal';
+    /** Goods a customer brought back go into their batch again (ATB-8.4). */
+    case CustomerReturn = 'customer_return';
 }

@@ -11,6 +11,8 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
+use App\Models\CustomerReturn;
+use App\Models\CustomerReturnLine;
 use App\Models\DailyRate;
 use App\Models\Delivery;
 use App\Models\Expense;
@@ -92,6 +94,8 @@ final class AuditedModels
         'permission_grant' => PermissionGrant::class,
         'print_agent' => PrintAgent::class,
         'print_job' => PrintJob::class,
+        'customer_return' => CustomerReturn::class,
+        'customer_return_line' => CustomerReturnLine::class,
         'sale' => Sale::class,
         'sale_line' => SaleLine::class,
         'sale_line_batch' => SaleLineBatch::class,

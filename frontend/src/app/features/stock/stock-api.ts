@@ -173,7 +173,14 @@ export interface KardexRow {
   id: number;
   created_at: string;
   type:
-    'receipt' | 'issue' | 'transfer_in' | 'transfer_out' | 'shrinkage' | 'adjustment' | 'reversal';
+    | 'receipt'
+    | 'issue'
+    | 'transfer_in'
+    | 'transfer_out'
+    | 'shrinkage'
+    | 'adjustment'
+    | 'reversal'
+    | 'customer_return';
   /** Signed, in the base unit. */
   quantity: string;
   balance: string;

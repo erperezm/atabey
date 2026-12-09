@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $batch_id
  * @property int $location_id
  * @property numeric-string $quantity In base units
+ * @property numeric-string $returned_quantity How much of it came back in customer returns (ATB-8.4)
  * @property numeric-string $unit_cost Cost of one base unit of the batch when it was sold
  * @property-read SaleLine $line
  * @property-read Batch $batch

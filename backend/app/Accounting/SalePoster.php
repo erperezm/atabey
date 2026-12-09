@@ -3,6 +3,7 @@
 namespace App\Accounting;
 
 use App\Models\CustomerPayment;
+use App\Models\CustomerReturn;
 use App\Models\Sale;
 use App\Models\SaleLine;
 use App\Payments\PaymentMethod;
@@ -20,6 +21,8 @@ final class SalePoster
     public const SALE = 'sale';
 
     public const COLLECTION = 'customer_payment';
+
+    public const RETURN = 'customer_return';
 
     public function __construct(private readonly Journal $journal) {}
 
@@ -55,6 +58,27 @@ final class SalePoster
         $this->journal->post(self::COLLECTION, $payment->id, $payment->paid_on, __('accounting.collection', ['number' => $payment->number]), [
             PostingLine::debit($this->moneyRole($payment->method), $payment->amount),
             PostingLine::credit(AccountRole::Receivable, $payment->amount),
+        ], $userId);
+    }
+
+    /**
+     * Posts the goods a customer brought back: the sale is taken back into sales returns and the
+     * ITBIS charged, the customer's balance goes down or the money is handed back, and the cost of
+     * the goods leaves cost of goods sold into inventory again.
+     */
+    public function postReturn(CustomerReturn $return, ?int $userId): void
+    {
+        $return->loadMissing('customer');
+        $cost = $return->customer?->is_internal === true ? AccountRole::InternalUse : AccountRole::CostOfGoodsSold;
+        $money = $return->refund_method === null ? AccountRole::Cash : $this->moneyRole($return->refund_method);
+
+        $this->journal->post(self::RETURN, $return->id, $return->returned_on, __('accounting.customer_return', ['number' => $return->number]), [
+            PostingLine::debit(AccountRole::SalesReturns, $return->subtotal),
+            PostingLine::debit(AccountRole::ItbisCharged, $return->itbis_total),
+            PostingLine::credit(AccountRole::Receivable, $return->balance_applied),
+            PostingLine::credit($money, $return->refunded),
+            PostingLine::debit(AccountRole::Inventory, $return->cost_total),
+            PostingLine::credit($cost, $return->cost_total),
         ], $userId);
     }
 

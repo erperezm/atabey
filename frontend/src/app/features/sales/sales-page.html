@@ -73,6 +73,11 @@
                   'sales.invoice' | transloco
                 }}</a>
                 @if (!sale.voided) {
+                  <a
+                    *appCan="'sale_returns.create'"
+                    [routerLink]="['/projects', projectId, 'sales', sale.id, 'return']"
+                    >{{ 'saleReturn.link' | transloco }}</a
+                  >
                   <app-void-panel
                     *appCan="'sales.void'"
                     [busy]="busy()"

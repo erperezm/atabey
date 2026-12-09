@@ -5,6 +5,7 @@ namespace App\Sales;
 use App\Accounting\SalePoster;
 use App\Delivery\DeliveryQueue;
 use App\Models\Batch;
+use App\Models\CustomerReturn;
 use App\Models\Location;
 use App\Models\Packaging;
 use App\Models\Product;
@@ -109,6 +110,7 @@ final class SaleProcessor
         return DB::transaction(function () use ($project, $sale, $admin, $warehouse, $data, $reason): Sale {
             $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
             abort_if($locked->isVoided(), 409, __('sales.correct_voided'));
+            abort_if(CustomerReturn::query()->where('sale_id', $locked->id)->exists(), 409, __('sales.has_returns'));
 
             $locked->load('lines.batches.batch', 'lines.batches.location');
             foreach ($locked->lines as $line) {

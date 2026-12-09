@@ -291,6 +291,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sales/sale-page').then((m) => m.SalePage),
   },
   {
+    // Goods a customer brings back from a sale (ATB-8.4).
+    path: 'projects/:id/sales/:saleId/return',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/sales/sale-return-page').then((m) => m.SaleReturnPage),
+  },
+  {
     // An invoice laid out for paper: 80 mm ticket or letter (ATB-13.7).
     path: 'projects/:id/sales/:saleId/invoice',
     canActivate: [authGuard],
