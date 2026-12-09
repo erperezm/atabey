@@ -30,11 +30,11 @@ final class PriceHistory
         $history = [];
         foreach ($entries as $entry) {
             $changes = $entry->attribute_changes;
-            $new = $changes?->get('attributes') ?? [];
+            $new = $changes->get('attributes') ?? [];
             if (! is_array($new) || ! array_key_exists('sale_price', $new)) {
                 continue;
             }
-            $old = $changes?->get('old') ?? [];
+            $old = $changes->get('old') ?? [];
             $causer = $entry->causer instanceof User ? $entry->causer : null;
             $history[] = [
                 'id' => $entry->id,
