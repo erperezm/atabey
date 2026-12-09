@@ -1,0 +1,60 @@
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.code {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.pairing-code {
+  font-family: monospace;
+  font-size: 1.75rem;
+  letter-spacing: 0.2em;
+  margin: 0.5rem 0;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+small {
+  display: block;
+}
+
+.status.paired {
+  color: var(--p-green-600);
+}
+
+.status.revoked,
+.status.expired {
+  color: var(--p-red-600);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

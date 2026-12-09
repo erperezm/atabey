@@ -117,6 +117,13 @@ export const routes: Routes = [
       import('./features/parties/customer-form-page').then((m) => m.CustomerFormPage),
   },
   {
+    // Pairing the print agents of the project (ATB-13.13). The API restricts it to the admin.
+    path: 'projects/:id/print-agents',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/printing/print-agents-page').then((m) => m.PrintAgentsPage),
+  },
+  {
     // What there is, by product, warehouse and batch (ATB-7.2). Members read.
     path: 'projects/:id/stock',
     canActivate: [authGuard],

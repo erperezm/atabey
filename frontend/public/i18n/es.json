@@ -215,7 +215,8 @@
     "inventoryValuation": "Valoración del inventario",
     "newSale": "Nueva venta",
     "sales": "Ventas",
-    "accounts": "Catálogo de cuentas"
+    "accounts": "Catálogo de cuentas",
+    "printAgents": "Agentes de impresión"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1638,6 +1639,34 @@
       "purchases": "Compras",
       "transfers": "Traslados",
       "expenses": "Gastos generales"
+    }
+  },
+  "printAgents": {
+    "title": "Agentes de impresión",
+    "hint": "Un agente de impresión es el programa pequeño de la computadora que tiene la impresora. Se empareja una vez con un código e imprime las facturas de este proyecto.",
+    "codeFor": "Código de emparejamiento de {{alias}}",
+    "codeOnce": "Escribe este código en el agente ahora. Sirve una sola vez, durante 15 minutos, y no se vuelve a mostrar.",
+    "codeDone": "Listo",
+    "alias": "Nombre del agente",
+    "pair": "Emparejar un agente nuevo",
+    "loadError": "No se pudieron cargar los agentes.",
+    "empty": "Aún no hay ningún agente emparejado.",
+    "status": "Estado",
+    "lastSeen": "Visto por última vez",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "validUntil": "válido hasta {{time}}",
+    "rename": "Renombrar",
+    "newCode": "Código nuevo",
+    "revoke": "Cortar acceso",
+    "confirmRevoke": "Toca otra vez para cortar",
+    "back": "Volver al proyecto",
+    "error": "No se pudo guardar el cambio.",
+    "statuses": {
+      "pending": "Esperando emparejamiento",
+      "expired": "Código vencido",
+      "paired": "Emparejado",
+      "revoked": "Acceso cortado"
     }
   }
 }

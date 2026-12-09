@@ -1,0 +1,109 @@
+<h1>{{ 'printAgents.title' | transloco }}</h1>
+<p class="hint">{{ 'printAgents.hint' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (shownCode(); as shown) {
+  <section class="code" aria-live="polite">
+    <p>{{ 'printAgents.codeFor' | transloco: { alias: shown.alias } }}</p>
+    <p class="pairing-code">{{ shown.code }}</p>
+    <p class="hint">{{ 'printAgents.codeOnce' | transloco }}</p>
+    <button type="button" (click)="shownCode.set(null)">
+      {{ 'printAgents.codeDone' | transloco }}
+    </button>
+  </section>
+}
+
+<form (submit)="$event.preventDefault(); pair()">
+  <label for="new-alias">{{ 'printAgents.alias' | transloco }}</label>
+  <input id="new-alias" [formControl]="newAlias" maxlength="60" autocomplete="off" />
+  <button type="submit" [disabled]="busy()">{{ 'printAgents.pair' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'printAgents.loadError' | transloco }}</p>
+} @else if (agents(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'printAgents.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'printAgents.alias' | transloco }}</th>
+          <th scope="col">{{ 'printAgents.status' | transloco }}</th>
+          <th scope="col">{{ 'printAgents.lastSeen' | transloco }}</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (agent of list; track agent.id) {
+          <tr>
+            <td>
+              @if (renaming() === agent.id) {
+                <form (submit)="$event.preventDefault(); saveRename(agent)">
+                  <input
+                    [attr.aria-label]="'printAgents.alias' | transloco"
+                    [formControl]="alias"
+                    maxlength="60"
+                  />
+                  <button type="submit" [disabled]="busy()">
+                    {{ 'printAgents.save' | transloco }}
+                  </button>
+                  <button type="button" (click)="renaming.set(null)">
+                    {{ 'printAgents.cancel' | transloco }}
+                  </button>
+                </form>
+              } @else {
+                {{ agent.alias }}
+              }
+            </td>
+            <td>
+              <span [class]="'status ' + agent.status">{{
+                'printAgents.statuses.' + agent.status | transloco
+              }}</span>
+              @if (agent.pairing_expires_at) {
+                <small>{{
+                  'printAgents.validUntil'
+                    | transloco: { time: (agent.pairing_expires_at | date: 'shortTime') }
+                }}</small>
+              }
+            </td>
+            <td>
+              @if (agent.last_seen_at) {
+                {{ agent.last_seen_at | date: 'short' }}
+              } @else {
+                —
+              }
+            </td>
+            <td class="actions">
+              @if (agent.status !== 'revoked' && renaming() !== agent.id) {
+                <button type="button" (click)="startRename(agent)">
+                  {{ 'printAgents.rename' | transloco }}
+                </button>
+              }
+              @if (agent.status === 'pending' || agent.status === 'expired') {
+                <button type="button" [disabled]="busy()" (click)="renewCode(agent)">
+                  {{ 'printAgents.newCode' | transloco }}
+                </button>
+              }
+              @if (agent.status !== 'revoked') {
+                <button type="button" [disabled]="busy()" (click)="revoke(agent)">
+                  {{
+                    (revoking() === agent.id ? 'printAgents.confirmRevoke' : 'printAgents.revoke')
+                      | transloco
+                  }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}
+
+<p>
+  <a [routerLink]="backLink">{{ 'printAgents.back' | transloco }}</a>
+</p>
