@@ -12,11 +12,12 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Granularity, ReportsApi, SalesByPeriod } from './reports-api';
+import { ExportLinks } from './export-links';
 
 /** Sales, cost and profit by day, week, month or year, against the period before (ATB-12.5). */
 @Component({
   selector: 'app-sales-by-period-page',
-  imports: [ReactiveFormsModule, TranslocoPipe],
+  imports: [ReactiveFormsModule, TranslocoPipe, ExportLinks],
   templateUrl: './sales-by-period-page.html',
   styleUrl: './sales-by-period-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +38,9 @@ export class SalesByPeriodPage implements OnInit {
   ];
   protected readonly report = signal<SalesByPeriod | null>(null);
   protected readonly failed = signal(false);
+  /** The filters of what is on screen, which the export links repeat. */
+  protected readonly applied = signal<Record<string, string>>({});
+  protected readonly exportPath = `projects/${this.projectId}/reports/sales-by-period`;
   protected readonly filters = inject(FormBuilder).nonNullable.group({
     preset: 'this_month',
     granularity: 'day' as Granularity,
@@ -49,6 +53,7 @@ export class SalesByPeriodPage implements OnInit {
   protected load(): void {
     this.failed.set(false);
     const { preset, granularity } = this.filters.getRawValue();
+    this.applied.set({ preset, granularity });
     this.api
       .salesByPeriod(this.projectId, preset, granularity)
       .pipe(takeUntilDestroyed(this.destroyRef))

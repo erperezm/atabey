@@ -1,6 +1,8 @@
 <h1>{{ 'salesPeriod.title' | transloco }}</h1>
 <p class="hint">{{ 'salesPeriod.hint' | transloco }}</p>
 
+<app-export-links [path]="exportPath" [query]="applied()" />
+
 <form class="filters" [formGroup]="filters" (ngSubmit)="load()">
   <label for="preset">{{ 'salesPeriod.range' | transloco }}</label>
   <select id="preset" formControlName="preset">

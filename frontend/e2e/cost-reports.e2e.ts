@@ -83,6 +83,8 @@ test.describe('cost reports', () => {
 
     await page.goto('/projects/4/reports/product-profitability');
     await expect(page.getByRole('row', { name: /Fungicide/ })).toContainText('25.00%');
+    await expect(page.getByRole('link', { name: 'Excel' })).toHaveAttribute('href', /format=xlsx/);
+    await expect(page.getByRole('link', { name: 'PDF' })).toHaveAttribute('href', /format=pdf/);
   });
 
   test('compares the projects of the user', async ({ page }) => {

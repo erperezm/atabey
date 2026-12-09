@@ -13,11 +13,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { ProductProfitability, ReportsApi } from './reports-api';
+import { ExportLinks } from './export-links';
 
 /** What each product sold and earned in a period (ATB-12.3). */
 @Component({
   selector: 'app-product-profitability-page',
-  imports: [ReactiveFormsModule, TranslocoPipe, InputTextModule],
+  imports: [ReactiveFormsModule, TranslocoPipe, InputTextModule, ExportLinks],
   templateUrl: './product-profitability-page.html',
   styleUrl: './product-profitability-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,9 @@ export class ProductProfitabilityPage implements OnInit {
 
   protected readonly rows = signal<ProductProfitability[] | null>(null);
   protected readonly failed = signal(false);
+  /** The filters of what is on screen, which the export links repeat. */
+  protected readonly applied = signal<Record<string, string>>({});
+  protected readonly exportPath = `projects/${this.projectId}/reports/product-profitability`;
   protected readonly range = inject(FormBuilder).nonNullable.group({ from: '', to: '' });
 
   ngOnInit(): void {
@@ -38,6 +42,7 @@ export class ProductProfitabilityPage implements OnInit {
   protected load(): void {
     this.failed.set(false);
     const { from, to } = this.range.getRawValue();
+    this.applied.set({ from, to });
     this.api
       .productProfitability(this.projectId, from, to)
       .pipe(takeUntilDestroyed(this.destroyRef))

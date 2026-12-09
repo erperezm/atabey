@@ -1936,5 +1936,10 @@
       "month": "Month",
       "year": "Year"
     }
+  },
+  "export": {
+    "label": "Download",
+    "excel": "Excel",
+    "pdf": "PDF"
   }
 }

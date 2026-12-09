@@ -1,6 +1,8 @@
 <h1>{{ 'valuation.title' | transloco }}</h1>
 <p class="hint">{{ 'valuation.hint' | transloco }}</p>
 
+<app-export-links [path]="exportPath" />
+
 @if (failed()) {
   <p class="error" role="alert">{{ 'valuation.loadError' | transloco }}</p>
 } @else if (valuation(); as current) {
