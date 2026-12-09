@@ -6,6 +6,7 @@ use App\Stats\FinanceFigures;
 use App\Stats\Period;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Carbon;
 
 /**
  * Indicator 16: supplier payment calendar for the 30 days after the period (ATB-14.6). What is
@@ -46,6 +47,7 @@ final class SupplierCalendar extends RowsIndicator
     {
         $names = $this->figures->supplierNames();
         $limit = $period->to->copy()->addDays(self::DAYS);
+        /** @var array<int, array{overdue: BigDecimal, next: BigDecimal, first: Carbon}> $perSupplier */
         $perSupplier = [];
         $total = BigDecimal::zero();
         foreach ($this->figures->payables($period->to) as $row) {
@@ -53,11 +55,11 @@ final class SupplierCalendar extends RowsIndicator
                 continue; // Falls due after the calendar.
             }
             $late = $row['due']->lt($period->to);
-            $entry = &$perSupplier[$row['supplier_id']];
-            $entry ??= ['overdue' => BigDecimal::zero(), 'next' => BigDecimal::zero(), 'first' => $row['due']];
-            $entry[$late ? 'overdue' : 'next'] = $entry[$late ? 'overdue' : 'next']->plus($row['balance']);
+            $entry = $perSupplier[$row['supplier_id']] ?? ['overdue' => BigDecimal::zero(), 'next' => BigDecimal::zero(), 'first' => $row['due']];
+            $kind = $late ? 'overdue' : 'next';
+            $entry[$kind] = $entry[$kind]->plus($row['balance']);
             $entry['first'] = $entry['first']->lt($row['due']) ? $entry['first'] : $row['due'];
-            unset($entry);
+            $perSupplier[$row['supplier_id']] = $entry;
             $total = $total->plus($row['balance']);
         }
 
