@@ -1872,6 +1872,25 @@
       "difference": "Diferencia (pesos)"
     },
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "actions": {
+      "products_below_margin": "Suba el precio o renegocie el costo.",
+      "inventory_days": "Compre menos, o con más frecuencia.",
+      "tied_up_capital": "Liquide, promueva o deje de comprar estos productos.",
+      "expiry_risk": "Descuente o mueva esos lotes ahora.",
+      "days_of_cover": "Haga el pedido que sugiere el detalle.",
+      "customers_at_risk": "Llame a estos clientes esta semana.",
+      "customer_concentration": "Se depende de pocos clientes: busque nuevos.",
+      "seller_discounts": "Ponga límites de descuento a los vendedores.",
+      "seller_overdue": "Revise quién vende a crédito sin cobrar.",
+      "receivables_aging": "Considere suspender el crédito a los clientes marcados.",
+      "cash_forecast": "Los pagos superan los cobros: retenga la próxima compra.",
+      "net_profit": "El período cerró con pérdida: revise este proyecto.",
+      "purchase_vs_expected": "Piénselo antes de repetir estas compras.",
+      "import_cost_share": "Compare con comprar localmente.",
+      "shrinkage_share": "Mejore el almacenamiento y el manejo.",
+      "cost_increase": "Actualice los precios de venta.",
+      "dollar_effect": "Piense en comprar dólares o ajustar precios."
+    }
   }
 }

@@ -11,6 +11,8 @@ use Brick\Math\RoundingMode;
  */
 class Dashboard
 {
+    public function __construct(private readonly AlertRules $alerts) {}
+
     /** The statistics categories, each with its permission `stats.<category>.view`. */
     public const CATEGORIES = ['sales', 'purchases', 'inventory', 'finance'];
 
@@ -29,6 +31,7 @@ class Dashboard
                 'format' => $indicator->format(),
                 'higher_is_better' => $indicator->higherIsBetter(),
                 'has_detail' => $indicator instanceof DetailedIndicator,
+                'alert' => $this->alerts->raised($indicator->key(), $value),
                 'value' => $value,
                 'previous' => $before,
                 'change' => $this->change($value, $before),

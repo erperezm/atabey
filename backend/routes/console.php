@@ -5,6 +5,7 @@ use App\Printing\AgentMonitor;
 use App\Printing\PrintJobs;
 use App\Projects\PermissionSync;
 use App\Scheduling\SchedulerHeartbeat;
+use App\Stats\WeeklySummary;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -50,4 +51,11 @@ Schedule::call(fn () => app(AgentMonitor::class)->check())
 Schedule::call(fn () => app(PrintJobs::class)->sweep())
     ->name('sweep-print-jobs')
     ->everyMinute()
+    ->withoutOverlapping();
+
+// The red alerts of the dashboard, by email every Monday at 7:00 (ATB-14.8).
+Schedule::call(fn () => app(WeeklySummary::class)->send())
+    ->name('weekly-alert-summary')
+    ->weeklyOn(1, '7:00')
+    ->timezone(config('app.timezone'))
     ->withoutOverlapping();

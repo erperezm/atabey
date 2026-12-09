@@ -31,6 +31,8 @@ export interface DashboardIndicator {
   higher_is_better: boolean | null;
   /** Whether the number comes from a list the user can open (ATB-14.3). */
   has_detail: boolean;
+  /** Whether the value is a problem by the rules of the project: shown in red (ATB-14.8). */
+  alert: boolean;
   value: string;
   previous: string;
   /** The change in percent over the previous period; null when there was nothing to compare with. */

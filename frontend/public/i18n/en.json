@@ -1872,6 +1872,25 @@
       "difference": "Difference (pesos)"
     },
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "actions": {
+      "products_below_margin": "Raise the price or renegotiate the cost.",
+      "inventory_days": "Buy less, or more often.",
+      "tied_up_capital": "Clear out, promote or stop buying these products.",
+      "expiry_risk": "Discount or move those batches now.",
+      "days_of_cover": "Order what the details list suggests.",
+      "customers_at_risk": "Call these customers this week.",
+      "customer_concentration": "Too much depends on few customers: look for new ones.",
+      "seller_discounts": "Set discount limits for sellers.",
+      "seller_overdue": "Review who sells on credit without collecting.",
+      "receivables_aging": "Consider cutting off the customers marked to suspend.",
+      "cash_forecast": "Payments exceed collections: hold the next purchase.",
+      "net_profit": "The period closed with a loss: review this project.",
+      "purchase_vs_expected": "Think twice before repeating these purchases.",
+      "import_cost_share": "Compare with buying locally.",
+      "shrinkage_share": "Improve storage and handling.",
+      "cost_increase": "Update the sale prices.",
+      "dollar_effect": "Think about buying dollars or adjusting prices."
+    }
   }
 }

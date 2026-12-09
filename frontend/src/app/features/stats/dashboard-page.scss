@@ -114,3 +114,14 @@ td {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+.card.alert {
+  border-color: var(--p-red-600, #dc2626);
+  border-width: 2px;
+}
+
+.alert-text {
+  margin: 0.5rem 0 0;
+  color: var(--p-red-700, #b91c1c);
+  font-weight: 600;
+}
