@@ -23,6 +23,7 @@ const dashboard = (category: string, preset: string) => ({
             format: 'money',
             higher_is_better: true,
             has_detail: true,
+            alert: false,
             value: preset === 'last_7_days' ? '900' : '12500.5',
             previous: '10000',
             change: '25.0',

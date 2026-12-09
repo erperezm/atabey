@@ -19,6 +19,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       format: 'money',
       higher_is_better: true,
       has_detail: true,
+      alert: false,
       value: '12500.5',
       previous: '10000',
       change: '25.0',
@@ -28,6 +29,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       format: 'percent',
       higher_is_better: false,
       has_detail: false,
+      alert: false,
       value: '4',
       previous: '2',
       change: '100.0',
@@ -37,6 +39,7 @@ const answer = (category: StatsCategory, over: Partial<Dashboard> = {}): Dashboa
       format: 'number',
       higher_is_better: null,
       has_detail: false,
+      alert: false,
       value: '7',
       previous: '0',
       change: null,
@@ -178,6 +181,23 @@ describe('DashboardPage', () => {
     TestBed.tick();
 
     expect(root().textContent).toContain('You cannot see any statistics');
+  });
+
+  describe('alerts', () => {
+    it('shows an indicator in alert in red with what to do', () => {
+      first('sales', {
+        indicators: [
+          { ...answer('sales').indicators[0], key: 'net_profit', alert: true },
+          { ...answer('sales').indicators[1], key: 'revenue' },
+        ],
+      });
+
+      const cards = root().querySelectorAll('.card');
+      expect(cards[0].classList).toContain('alert');
+      expect(cards[0].textContent).toContain('The period closed with a loss');
+      expect(cards[1].classList).not.toContain('alert');
+      expect(root().querySelectorAll('.alert-text').length).toBe(1);
+    });
   });
 
   describe('details', () => {

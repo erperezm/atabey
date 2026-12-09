@@ -57,7 +57,7 @@
     } @else {
       <ul class="cards" [attr.aria-busy]="loading()">
         @for (indicator of dashboard.indicators; track indicator.key) {
-          <li class="card">
+          <li class="card" [class.alert]="indicator.alert">
             <h2>{{ 'dashboard.indicators.' + indicator.key | transloco }}</h2>
             <p class="value">
               @switch (indicator.format) {
@@ -89,6 +89,11 @@
                 <span [class]="'change ' + tone(indicator)">{{ text }}</span>
               }
             </p>
+            @if (indicator.alert) {
+              <p class="alert-text" role="alert">
+                {{ 'dashboard.actions.' + indicator.key | transloco }}
+              </p>
+            }
             @if (indicator.has_detail) {
               <button
                 type="button"

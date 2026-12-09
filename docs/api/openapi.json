@@ -2993,6 +2993,9 @@
                           "has_detail": {
                             "type": "string"
                           },
+                          "alert": {
+                            "type": "boolean"
+                          },
                           "value": {
                             "type": "string"
                           },
@@ -3008,6 +3011,7 @@
                           "format",
                           "higher_is_better",
                           "has_detail",
+                          "alert",
                           "value",
                           "previous",
                           "change"

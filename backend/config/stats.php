@@ -65,4 +65,35 @@ return [
         'target_days' => 30,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Red alerts (ATB-14.8)
+    |--------------------------------------------------------------------------
+    |
+    | When an indicator is a problem: `above` the threshold or `below` it. A card of the
+    | dashboard shows the alert in red with what to do, and the weekly email lists them.
+    | Indicators that are only information have no rule. Percentages are in percent, money in pesos.
+    |
+    */
+
+    'alerts' => [
+        'products_below_margin' => ['when' => 'above', 'threshold' => '0'],
+        'inventory_days' => ['when' => 'above', 'threshold' => '90'],
+        'tied_up_capital' => ['when' => 'above', 'threshold' => '0'],
+        'expiry_risk' => ['when' => 'above', 'threshold' => '0'],
+        'days_of_cover' => ['when' => 'above', 'threshold' => '0'],
+        'customers_at_risk' => ['when' => 'above', 'threshold' => '0'],
+        'customer_concentration' => ['when' => 'above', 'threshold' => '60'],
+        'seller_discounts' => ['when' => 'above', 'threshold' => '10'],
+        'seller_overdue' => ['when' => 'above', 'threshold' => '0'],
+        'receivables_aging' => ['when' => 'above', 'threshold' => '20'],
+        'cash_forecast' => ['when' => 'below', 'threshold' => '0'],
+        'net_profit' => ['when' => 'below', 'threshold' => '0'],
+        'purchase_vs_expected' => ['when' => 'below', 'threshold' => '-5'],
+        'import_cost_share' => ['when' => 'above', 'threshold' => '30'],
+        'shrinkage_share' => ['when' => 'above', 'threshold' => '2'],
+        'cost_increase' => ['when' => 'above', 'threshold' => '0'],
+        'dollar_effect' => ['when' => 'above', 'threshold' => '0'],
+    ],
+
 ];
