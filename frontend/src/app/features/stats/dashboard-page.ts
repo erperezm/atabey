@@ -20,6 +20,7 @@ import {
   Dashboard,
   DashboardApi,
   DashboardIndicator,
+  IndicatorDetail,
   PERIOD_PRESETS,
   PeriodPreset,
   STATS_CATEGORIES,
@@ -54,6 +55,10 @@ export class DashboardPage {
   protected readonly preset = signal<PeriodPreset>('this_month');
   protected readonly data = signal<Dashboard | null>(null);
   protected readonly loading = signal(false);
+  /** The indicator whose rows are open, and the rows once they arrive. */
+  protected readonly openKey = signal<string | null>(null);
+  protected readonly detail = signal<IndicatorDetail | null>(null);
+  protected readonly detailError = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly backLink = ['/projects', this.projectId];
 
@@ -81,7 +86,25 @@ export class DashboardPage {
   }
 
   protected openTab(category: StatsCategory): void {
+    this.closeDetail();
     this.category.set(category);
+  }
+
+  /** Opens the rows behind an indicator, or closes them when they are already open. */
+  protected toggleDetail(indicator: DashboardIndicator): void {
+    const category = this.category();
+    if (this.openKey() === indicator.key || category === null) {
+      this.closeDetail();
+      return;
+    }
+    this.openKey.set(indicator.key);
+    this.loadDetail(category, indicator.key);
+  }
+
+  protected closeDetail(): void {
+    this.openKey.set(null);
+    this.detail.set(null);
+    this.detailError.set(false);
   }
 
   protected setPreset(event: Event): void {
@@ -113,7 +136,24 @@ export class DashboardPage {
     return change > 0 === indicator.higher_is_better ? 'good' : 'bad';
   }
 
+  private loadDetail(category: StatsCategory, key: string): void {
+    this.detail.set(null);
+    this.detailError.set(false);
+    this.api
+      .detail(this.projectId, category, key, this.preset(), this.from.value, this.to.value)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detail) => {
+          if (this.openKey() === key) {
+            this.detail.set(detail);
+          }
+        },
+        error: () => this.detailError.set(true),
+      });
+  }
+
   private load(category: StatsCategory, preset: PeriodPreset): void {
+    this.closeDetail();
     this.loading.set(true);
     this.error.set(null);
     this.api

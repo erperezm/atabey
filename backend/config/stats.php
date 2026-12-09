@@ -1,5 +1,7 @@
 <?php
 
+use App\Stats\Indicators;
+
 return [
 
     /*
@@ -13,10 +15,33 @@ return [
     */
 
     'indicators' => [
-        'sales' => [],
+        'sales' => [
+            Indicators\ProductsBelowMargin::class,
+            Indicators\ProductAbc::class,
+        ],
         'purchases' => [],
-        'inventory' => [],
+        'inventory' => [
+            Indicators\InventoryDays::class,
+            Indicators\TiedUpCapital::class,
+            Indicators\ExpiryRisk::class,
+            Indicators\DaysOfCover::class,
+        ],
         'finance' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reorder suggestion (ATB-14.3)
+    |--------------------------------------------------------------------------
+    |
+    | A product with fewer days of cover than `below_days` should be ordered; the suggestion
+    | brings it to `target_days` of cover at the pace it sold in the period.
+    |
+    */
+
+    'reorder' => [
+        'below_days' => 15,
+        'target_days' => 30,
     ],
 
 ];
