@@ -85,6 +85,30 @@ test.describe('cost reports', () => {
     await expect(page.getByRole('row', { name: /Fungicide/ })).toContainText('25.00%');
   });
 
+  test('compares the projects of the user', async ({ page }) => {
+    await page.route('**/api/reports/projects-comparison**', (route) =>
+      route.fulfill({
+        json: {
+          data: [
+            {
+              project: { id: 4, name: 'Cibao' },
+              sales: '1000.00',
+              cost: '750.00',
+              profit: '250.00',
+              margin: '25.00',
+              inventory_value: '2250.00',
+              receivable: '300.00',
+              payable: '120.00',
+            },
+          ],
+        },
+      }),
+    );
+
+    await page.goto('/reports/projects-comparison');
+    await expect(page.getByRole('row', { name: /Cibao/ })).toContainText('2250.00');
+  });
+
   test('shows the value of the stock per warehouse', async ({ page }) => {
     await page.route('**/api/projects/4/reports/inventory-valuation', (route) =>
       route.fulfill({
