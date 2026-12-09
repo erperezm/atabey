@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
 import { InvoicePrinter } from './invoice-printer';
-import { Printer } from './printers-api';
+import { PrintJob, Printer } from './printers-api';
 
 const printer = (over: Partial<Printer>): Printer => ({
   id: 1,
@@ -23,11 +23,23 @@ describe('InvoicePrinter', () => {
     Array.from(root().querySelectorAll('button')).find((b) => b.textContent?.includes(text)) as
       HTMLButtonElement | undefined;
 
-  const open = (list: Printer[]) => {
+  const job = (over: Partial<PrintJob>): PrintJob => ({
+    id: 9,
+    print_agent_id: 1,
+    status: 'printed',
+    attempts: 1,
+    is_copy: false,
+    error: null,
+    created_at: '2026-12-09T10:00:00Z',
+    ...over,
+  });
+
+  const open = (list: Printer[], jobs: PrintJob[] = []) => {
     fixture = TestBed.createComponent(InvoicePrinter);
     fixture.componentRef.setInput('projectId', 4);
     fixture.componentRef.setInput('saleId', 5);
     fixture.detectChanges();
+    http.expectOne('api/projects/4/sales/5/print-jobs').flush(jobs);
     http.expectOne('api/projects/4/printers').flush(list);
     fixture.detectChanges();
   };
@@ -70,7 +82,8 @@ describe('InvoicePrinter', () => {
 
     const req = http.expectOne({ method: 'POST', url: 'api/projects/4/sales/5/print-jobs' });
     expect(req.request.body).toEqual({ print_agent_id: 1 });
-    req.flush({ id: 9, print_agent_id: 1, status: 'pending' });
+    req.flush(job({ status: 'pending' }));
+    http.expectOne('api/projects/4/sales/5/print-jobs').flush([job({ status: 'pending' })]);
     fixture.detectChanges();
     expect(root().textContent).toContain('Sent to the printer.');
   });
@@ -106,5 +119,24 @@ describe('InvoicePrinter', () => {
     expect(root().querySelector('[role=alert]')?.textContent).toContain(
       'Choose a paired print agent.',
     );
+  });
+
+  it('lists what was sent, with copies marked, and offers a reprint of a printed invoice', () => {
+    open(
+      [printer({})],
+      [job({ id: 2, is_copy: true }), job({ id: 1, status: 'expired', created_at: null })],
+    );
+    const text = root().textContent!.replace(/\s+/g, ' ');
+
+    expect(text).toContain('Counter · printed · copy');
+    expect(text).toContain('Counter · expired, nobody took it');
+    expect(button('Reprint (copy)')).toBeDefined();
+  });
+
+  it('keeps the plain send button while nothing was printed', () => {
+    open([printer({})], [job({ status: 'failed', error: 'Out of paper' })]);
+
+    expect(button('Send to printer')).toBeDefined();
+    expect(root().textContent).toContain('Out of paper');
   });
 });

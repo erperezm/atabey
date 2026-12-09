@@ -19,4 +19,5 @@ return [
     'mail_greeting' => 'Hello :customer,',
     'mail_body' => 'Attached is your invoice :reference from :issuer, for a total of :total.',
     'mail_thanks' => 'Thank you for your business.',
+    'copy' => 'COPY',
 ];

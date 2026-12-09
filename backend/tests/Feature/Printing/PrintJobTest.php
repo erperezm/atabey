@@ -207,7 +207,8 @@ class PrintJobTest extends TestCase
         $this->postJson("/api/agent/jobs/{$ok}/printed", [], $this->bearer($made['token']))
             ->assertOk()->assertJsonPath('status', 'printed');
         $this->postJson("/api/agent/jobs/{$bad}/failed", ['error' => 'Out of paper'], $this->bearer($made['token']))
-            ->assertOk()->assertJsonPath('status', 'failed');
+            // A failed attempt goes back to the queue (ATB-13.17).
+            ->assertOk()->assertJsonPath('status', 'pending');
         $this->postJson("/api/agent/jobs/{$bad}/failed", [], $this->bearer($made['token']))->assertStatus(422);
 
         $okJob = PrintJob::query()->withoutGlobalScopes()->findOrFail($ok);

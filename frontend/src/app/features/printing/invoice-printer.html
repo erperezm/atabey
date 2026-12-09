@@ -17,7 +17,7 @@
         }
       </select>
       <button type="button" [disabled]="busy()" (click)="send()">
-        {{ 'invoicePrinter.send' | transloco }}
+        {{ (printedBefore() ? 'invoicePrinter.reprint' : 'invoicePrinter.send') | transloco }}
       </button>
       @if (!isDefault()) {
         <button type="button" [disabled]="busy()" (click)="makeDefault()">
@@ -30,6 +30,26 @@
       @if (error(); as text) {
         <p class="error" role="alert">{{ text }}</p>
       }
+    }
+    @if (jobs().length > 0) {
+      <h3>{{ 'invoicePrinter.history' | transloco }}</h3>
+      <ul class="jobs">
+        @for (job of jobs(); track job.id) {
+          <li [class]="'job ' + job.status">
+            {{ aliasOf(job) }} ·
+            {{ 'invoicePrinter.statuses.' + job.status | transloco }}
+            @if (job.is_copy) {
+              · {{ 'invoicePrinter.copy' | transloco }}
+            }
+            @if (job.created_at) {
+              · {{ job.created_at | date: 'short' }}
+            }
+            @if (job.error && (job.status === 'failed' || job.status === 'pending')) {
+              <small>{{ job.error }}</small>
+            }
+          </li>
+        }
+      </ul>
     }
   </section>
 }

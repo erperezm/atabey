@@ -44,6 +44,9 @@ test.describe('print the invoice on a printer', () => {
       return route.fulfill({ json: { print_agent_id: 2 } });
     });
     await page.route('**/api/projects/4/sales/5/print-jobs', (route) => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({ json: [] });
+      }
       posted.push(route.request().postDataJSON());
       return route.fulfill({
         status: 201,

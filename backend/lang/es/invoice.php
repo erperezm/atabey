@@ -19,4 +19,5 @@ return [
     'mail_greeting' => 'Hola :customer,',
     'mail_body' => 'Adjunto está su factura :reference de :issuer, por un total de :total.',
     'mail_thanks' => 'Gracias por su compra.',
+    'copy' => 'COPIA',
 ];

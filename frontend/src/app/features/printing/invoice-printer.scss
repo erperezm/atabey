@@ -13,3 +13,17 @@
 select {
   margin: 0 0.5rem;
 }
+
+.jobs {
+  padding-left: 1.25rem;
+}
+
+.job small {
+  display: block;
+  color: var(--p-text-muted-color);
+}
+
+.job.failed,
+.job.expired {
+  color: var(--p-red-600);
+}

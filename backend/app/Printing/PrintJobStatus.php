@@ -9,4 +9,5 @@ enum PrintJobStatus: string
     case Printing = 'printing';
     case Printed = 'printed';
     case Failed = 'failed';
+    case Expired = 'expired';
 }

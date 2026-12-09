@@ -16,7 +16,12 @@ export interface Printer {
 export interface PrintJob {
   id: number;
   print_agent_id: number;
-  status: 'pending' | 'printing' | 'printed' | 'failed';
+  status: 'pending' | 'printing' | 'printed' | 'failed' | 'expired';
+  attempts: number;
+  /** A reprint of an invoice that was already printed. */
+  is_copy: boolean;
+  error: string | null;
+  created_at: string | null;
 }
 
 /** The printers of the project, the default one of the user, and sending an invoice to one. */
@@ -33,6 +38,11 @@ export class PrintersApi {
     return this.api.put<unknown>(`projects/${projectId}/printers/default`, {
       print_agent_id: printerId,
     });
+  }
+
+  /** What was sent to printers for this invoice, newest first. */
+  jobs(projectId: number, saleId: number): Observable<PrintJob[]> {
+    return this.api.get<PrintJob[]>(`projects/${projectId}/sales/${saleId}/print-jobs`);
   }
 
   /** Queues the invoice for the printer; without one it goes to the user's default. */
