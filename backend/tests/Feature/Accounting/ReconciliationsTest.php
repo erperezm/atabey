@@ -75,7 +75,12 @@ class ReconciliationsTest extends TestCase
     {
         $response = $this->getJson($this->url('/books/reconciliations'))->assertOk();
 
-        return collect($response->json('rows'))->keyBy('control')->all();
+        $rows = [];
+        foreach ($response->json('rows') as $row) {
+            $rows[$row['control']] = $row;
+        }
+
+        return $rows;
     }
 
     public function test_a_credit_sale_is_in_the_list_and_in_the_books_so_receivables_match(): void
