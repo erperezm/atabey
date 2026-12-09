@@ -7,4 +7,6 @@ return [
     'mapped' => 'Esta cuenta cumple una función en la contabilidad (ver la asignación o las categorías de gasto). Asigna esa función a otra cuenta primero.',
     'mapping_inactive' => 'Una cuenta desactivada no se puede usar. Actívala primero.',
     'mapping_type' => 'Esta función necesita una cuenta de tipo :type.',
+    'line_one_side' => 'Cada línea es un débito o un crédito, con un monto mayor que cero.',
+    'entry_unbalanced' => 'El asiento no cuadra: débitos :debits, créditos :credits.',
 ];

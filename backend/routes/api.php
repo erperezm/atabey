@@ -23,6 +23,7 @@ use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\JournalEntryController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PackagingController;
 use App\Http\Controllers\PayableController;
@@ -239,6 +240,10 @@ Route::prefix('projects/{project}')
         Route::post('/accounts', [AccountController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounts.store');
         Route::patch('/accounts/{account}', [AccountController::class, 'update'])->middleware('can:accounts.manage')->name('projects.accounts.update');
         Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->middleware('can:accounts.manage')->name('projects.accounts.destroy');
+        // Manual entries of the books (ATB-16.4).
+        Route::get('/journal-entries', [JournalEntryController::class, 'index'])->middleware('can:accounts.view')->name('projects.journal-entries.index');
+        Route::post('/journal-entries', [JournalEntryController::class, 'store'])->middleware('can:accounts.manage')->name('projects.journal-entries.store');
+        Route::post('/journal-entries/{entry}/reverse', [JournalEntryController::class, 'reverse'])->middleware('can:accounts.manage')->whereNumber('entry')->name('projects.journal-entries.reverse');
         Route::get('/account-mappings', [AccountMappingController::class, 'index'])->middleware('can:accounts.view')->name('projects.account-mappings.index');
         Route::put('/account-mappings/{role}', [AccountMappingController::class, 'update'])->middleware('can:accounts.manage')->name('projects.account-mappings.update');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');

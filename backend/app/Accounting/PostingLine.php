@@ -33,4 +33,10 @@ final readonly class PostingLine
     {
         return new self(null, $account, $amount, true);
     }
+
+    /** A credit on a specific account, as typed in a manual entry (ATB-16.4). */
+    public static function creditAccount(Account $account, string|BigDecimal $amount): self
+    {
+        return new self(null, $account, $amount, false);
+    }
 }
