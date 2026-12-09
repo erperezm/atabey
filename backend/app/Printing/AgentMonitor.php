@@ -17,7 +17,7 @@ use Throwable;
 
 /**
  * Watches the paired print agents from the scheduler (ATB-13.15). An agent that has not been seen
- * for a while during business hours is reported once to the admins of its project; when it is seen
+ * for a while, at any hour of any day, is reported once to the admins of its project; when it is seen
  * again the mark is cleared, so the next outage is reported too.
  */
 class AgentMonitor
@@ -45,7 +45,7 @@ class AgentMonitor
 
                     return;
                 }
-                if ($agent->offline_alerted_at !== null || ! $this->inBusinessHours($now)) {
+                if ($agent->offline_alerted_at !== null) {
                     return;
                 }
                 $minutes = (int) config('printing.offline_alert_minutes');
@@ -57,15 +57,6 @@ class AgentMonitor
         }
 
         return $sent;
-    }
-
-    private function inBusinessHours(Carbon $now): bool
-    {
-        /** @var array{days: list<int>, start_hour: int, end_hour: int} $hours */
-        $hours = config('printing.business_hours');
-
-        return in_array($now->dayOfWeekIso, $hours['days'], true)
-            && $now->hour >= $hours['start_hour'] && $now->hour < $hours['end_hour'];
     }
 
     /** Emails the active admins, each in their language; returns how many were sent. */
