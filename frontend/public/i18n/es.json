@@ -213,6 +213,7 @@
     "customerPayments": "Cobros a clientes",
     "purchaseProfitability": "Rentabilidad por compra",
     "productProfitability": "Rentabilidad por producto",
+    "projectsComparison": "Comparar proyectos",
     "inventoryValuation": "Valoración del inventario",
     "newSale": "Nueva venta",
     "sales": "Ventas",
@@ -1901,5 +1902,14 @@
     "quantity": "Cantidad vendida",
     "cost": "Costo",
     "empty": "No hay ventas en este rango."
+  },
+  "comparison": {
+    "title": "Comparar proyectos",
+    "hint": "Tus proyectos lado a lado: ventas, costo, ganancia y margen del rango, más lo que vale el inventario y lo que se debe cobrar y pagar hoy. Solo aparecen los proyectos donde puedes ver reportes.",
+    "project": "Proyecto",
+    "inventory": "Valor del inventario",
+    "receivable": "Por cobrar",
+    "payable": "Por pagar",
+    "empty": "No hay proyectos para comparar."
   }
 }

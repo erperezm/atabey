@@ -60,6 +60,18 @@ export interface ProductProfitability {
   margin: string | null;
 }
 
+/** One project in the comparison of projects (ATB-12.4). Amounts are pesos, the margin a percent. */
+export interface ProjectComparison {
+  project: { id: number; name: string };
+  sales: string;
+  cost: string;
+  profit: string;
+  margin: string | null;
+  inventory_value: string;
+  receivable: string;
+  payable: string;
+}
+
 /** Reports for admins that show costs. */
 @Injectable({ providedIn: 'root' })
 export class ReportsApi {
@@ -89,5 +101,13 @@ export class ReportsApi {
       `projects/${projectId}/reports/product-profitability`,
       { from: from || undefined, to: to || undefined },
     );
+  }
+
+  /** The projects the user may see reports of, side by side. Not tied to one project. */
+  projectsComparison(from?: string, to?: string): Observable<{ data: ProjectComparison[] }> {
+    return this.api.get<{ data: ProjectComparison[] }>('reports/projects-comparison', {
+      from: from || undefined,
+      to: to || undefined,
+    });
   }
 }

@@ -1,0 +1,47 @@
+<h1>{{ 'comparison.title' | transloco }}</h1>
+<p class="hint">{{ 'comparison.hint' | transloco }}</p>
+
+<form class="filters" [formGroup]="range" (ngSubmit)="load()">
+  <label for="from">{{ 'profitability.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'profitability.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  <button type="submit">{{ 'profitability.show' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'profitability.loadError' | transloco }}</p>
+} @else if (rows(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'comparison.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'comparison.project' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.sales' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'productProfit.cost' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.profit' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'profitability.margin' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'comparison.inventory' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'comparison.receivable' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'comparison.payable' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list; track row.project.id) {
+          <tr>
+            <th scope="row">{{ row.project.name }}</th>
+            <td class="amount">{{ row.sales }}</td>
+            <td class="amount">{{ row.cost }}</td>
+            <td class="amount" [class.negative]="losing(row.profit)">{{ row.profit }}</td>
+            <td class="amount">{{ row.margin === null ? '—' : row.margin + '%' }}</td>
+            <td class="amount">{{ row.inventory_value }}</td>
+            <td class="amount">{{ row.receivable }}</td>
+            <td class="amount">{{ row.payable }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

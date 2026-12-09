@@ -213,6 +213,7 @@
     "customerPayments": "Collections from customers",
     "purchaseProfitability": "Profitability per purchase",
     "productProfitability": "Profitability per product",
+    "projectsComparison": "Compare projects",
     "inventoryValuation": "Inventory valuation",
     "newSale": "New sale",
     "sales": "Sales",
@@ -1901,5 +1902,14 @@
     "quantity": "Quantity sold",
     "cost": "Cost",
     "empty": "There are no sales in this range."
+  },
+  "comparison": {
+    "title": "Compare projects",
+    "hint": "Your projects side by side: sales, cost, profit and margin of the range, plus what the stock is worth and what is owed to and by the business today. Only projects where you may see reports are listed.",
+    "project": "Project",
+    "inventory": "Stock value",
+    "receivable": "Owed to us",
+    "payable": "We owe",
+    "empty": "There are no projects to compare."
   }
 }

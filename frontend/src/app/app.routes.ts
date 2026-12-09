@@ -316,6 +316,13 @@ export const routes: Routes = [
       ),
   },
   {
+    // The projects of the user side by side (ATB-12.4); not tied to one project.
+    path: 'reports/projects-comparison',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/projects-comparison-page').then((m) => m.ProjectsComparisonPage),
+  },
+  {
     path: 'projects/:id/reports/inventory-valuation',
     canActivate: [authGuard],
     loadComponent: () =>

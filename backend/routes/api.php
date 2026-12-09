@@ -34,6 +34,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProjectBackupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\ProjectsComparisonController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReceivableController;
@@ -106,6 +107,8 @@ Route::middleware(['session.password', 'auth:sanctum', 'user.active'])->group(fu
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/user', [SessionController::class, 'show'])->name('user');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // The user's projects side by side, only those where they may see reports (ATB-12.4).
+    Route::get('/reports/projects-comparison', ProjectsComparisonController::class)->name('reports.projects-comparison');
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
 
