@@ -258,6 +258,7 @@ Route::prefix('projects/{project}')
         Route::get('/dashboard', [DashboardController::class, 'show'])->name('projects.dashboard');
         Route::get('/dashboard/{category}/{key}', [DashboardController::class, 'detail'])->name('projects.dashboard.detail');
         Route::get('/reports/purchase-profitability', [ReportController::class, 'purchaseProfitability'])->middleware('can:reports.view')->name('projects.reports.purchase-profitability');
+        Route::get('/reports/product-profitability', [ReportController::class, 'productProfitability'])->middleware('can:reports.view')->name('projects.reports.product-profitability');
         Route::get('/reports/inventory-valuation', [ReportController::class, 'inventoryValuation'])->middleware('can:reports.view')->name('projects.reports.inventory-valuation');
         Route::get('/receivables', [ReceivableController::class, 'index'])->middleware('can:receivables.view')->name('projects.receivables.index');
         Route::get('/receivables/aging', [ReceivableController::class, 'aging'])->middleware('can:receivables.view')->name('projects.receivables.aging');

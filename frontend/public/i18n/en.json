@@ -212,6 +212,7 @@
     "receivables": "Accounts receivable",
     "customerPayments": "Collections from customers",
     "purchaseProfitability": "Profitability per purchase",
+    "productProfitability": "Profitability per product",
     "inventoryValuation": "Inventory valuation",
     "newSale": "New sale",
     "sales": "Sales",
@@ -1892,5 +1893,13 @@
       "cost_increase": "Update the sale prices.",
       "dollar_effect": "Think about buying dollars or adjusting prices."
     }
+  },
+  "productProfit": {
+    "title": "Profitability per product",
+    "hint": "For each product sold in the range: quantity, sales without ITBIS, cost, profit and real margin. Voided sales are left out.",
+    "product": "Product",
+    "quantity": "Quantity sold",
+    "cost": "Cost",
+    "empty": "There are no sales in this range."
   }
 }

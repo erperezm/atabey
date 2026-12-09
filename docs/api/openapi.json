@@ -12552,6 +12552,121 @@
         }
       }
     },
+    "/projects/{project}/reports/product-profitability": {
+      "get": {
+        "operationId": "projects.reports.product-profitability",
+        "summary": "What each product sold and earned in a period (ATB-12.3)",
+        "tags": ["Report"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": ["integer", "null"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "code", "name"]
+                          },
+                          "sold_quantity": {
+                            "type": "string"
+                          },
+                          "sales": {
+                            "type": "string"
+                          },
+                          "cost": {
+                            "type": "string"
+                          },
+                          "profit": {
+                            "type": "string"
+                          },
+                          "margin": {
+                            "type": ["string", "null"],
+                            "description": "Percent of the sales; empty when nothing was earned from a sale of zero."
+                          }
+                        },
+                        "required": [
+                          "product",
+                          "sold_quantity",
+                          "sales",
+                          "cost",
+                          "profit",
+                          "margin"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/reports/inventory-valuation": {
       "get": {
         "operationId": "projects.reports.inventory-valuation",

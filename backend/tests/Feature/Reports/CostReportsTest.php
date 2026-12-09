@@ -114,6 +114,44 @@ class CostReportsTest extends TestCase
             ->assertJsonPath('data.0.batches.0.profit', '250.00');
     }
 
+    public function test_a_product_shows_what_it_sold_and_earned(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $this->purchase();
+        $this->sell('5');
+        $this->sell('3');
+
+        $this->getJson($this->url('reports/product-profitability'))->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.product.id', $this->product->id)
+            ->assertJsonPath('data.0.sold_quantity', '8.000')
+            ->assertJsonPath('data.0.sales', '1600.00')
+            ->assertJsonPath('data.0.cost', '1200.00')
+            ->assertJsonPath('data.0.profit', '400.00')
+            ->assertJsonPath('data.0.margin', '25.00');
+    }
+
+    public function test_product_profitability_leaves_out_voided_sales_and_filters_by_date_and_category(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $this->purchase();
+        $voided = $this->sell('5');
+        $this->postJson($this->url("sales/{$voided}/void"), ['reason' => 'Returned'])->assertOk();
+        $this->sell('2');
+
+        $this->getJson($this->url('reports/product-profitability'))->assertJsonPath('data.0.sold_quantity', '2.000');
+        $this->getJson($this->url('reports/product-profitability?from=2999-01-01'))->assertJsonCount(0, 'data');
+        $categoryId = app(CurrentProject::class)->runAs($this->project, fn () => $this->product->category_id);
+        $this->getJson($this->url('reports/product-profitability?category_id='.$categoryId))->assertJsonCount(1, 'data');
+        $this->getJson($this->url('reports/product-profitability?from=2026-12-02&to=2026-12-01'))->assertUnprocessable();
+    }
+
+    public function test_product_profitability_needs_the_report_permission(): void
+    {
+        $this->as(ProjectRole::Operator);
+        $this->getJson($this->url('reports/product-profitability'))->assertForbidden();
+    }
+
     public function test_voided_sales_and_shrinkage_count_for_nothing(): void
     {
         $this->as(ProjectRole::Admin);
