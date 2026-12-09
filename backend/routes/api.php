@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\BarcodeController;
+use App\Http\Controllers\BooksController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPaymentController;
@@ -249,6 +250,10 @@ Route::prefix('projects/{project}')
         Route::get('/accounting-periods', [AccountingPeriodController::class, 'index'])->middleware('can:accounts.view')->name('projects.accounting-periods.index');
         Route::post('/accounting-periods', [AccountingPeriodController::class, 'store'])->middleware('can:accounts.manage')->name('projects.accounting-periods.store');
         Route::delete('/accounting-periods/{month}', [AccountingPeriodController::class, 'destroy'])->middleware('can:accounts.manage')->name('projects.accounting-periods.destroy');
+        // The books: journal, ledger and trial balance (ATB-16.7).
+        Route::get('/books/journal', [BooksController::class, 'journal'])->middleware('can:accounts.view')->name('projects.books.journal');
+        Route::get('/books/ledger', [BooksController::class, 'ledger'])->middleware('can:accounts.view')->name('projects.books.ledger');
+        Route::get('/books/trial-balance', [BooksController::class, 'trialBalance'])->middleware('can:accounts.view')->name('projects.books.trial-balance');
         Route::get('/account-mappings', [AccountMappingController::class, 'index'])->middleware('can:accounts.view')->name('projects.account-mappings.index');
         Route::put('/account-mappings/{role}', [AccountMappingController::class, 'update'])->middleware('can:accounts.manage')->name('projects.account-mappings.update');
         Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->middleware('can:expense_categories.view')->name('projects.expense-categories.index');

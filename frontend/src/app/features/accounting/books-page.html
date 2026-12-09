@@ -1,0 +1,172 @@
+<p>
+  <a [routerLink]="homeLink">{{ 'journal.back' | transloco }}</a>
+</p>
+<h1>{{ 'books.title' | transloco }}</h1>
+<p class="hint">{{ 'books.hint' | transloco }}</p>
+
+<nav class="tabs" role="tablist">
+  @for (item of tabs; track item) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === item"
+      [class.active]="tab() === item"
+      (click)="show(item)"
+    >
+      {{ 'books.tabs.' + item | transloco }}
+    </button>
+  }
+</nav>
+
+<form class="filters" [formGroup]="filters" (ngSubmit)="load()">
+  <label for="from">{{ 'profitability.from' | transloco }}</label>
+  <input pInputText id="from" type="date" formControlName="from" />
+  <label for="to">{{ 'profitability.to' | transloco }}</label>
+  <input pInputText id="to" type="date" formControlName="to" />
+  @if (tab() === 'ledger') {
+    <label for="account">{{ 'journal.account' | transloco }}</label>
+    <select id="account" formControlName="account_id">
+      <option value="">—</option>
+      @for (account of accounts(); track account.id) {
+        <option [value]="account.id">{{ label(account) }}</option>
+      }
+    </select>
+  }
+  <button type="submit">{{ 'profitability.show' | transloco }}</button>
+</form>
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'books.loadError' | transloco }}</p>
+} @else {
+  @if (tab() !== 'ledger' || ledger()) {
+    <app-export-links [path]="exportPath()" [query]="applied()" />
+  }
+
+  @switch (tab()) {
+    @case ('journal') {
+      @if (journal(); as list) {
+        @if (list.data.length === 0) {
+          <p class="hint">{{ 'books.emptyJournal' | transloco }}</p>
+        } @else {
+          @for (entry of list.data; track entry.id) {
+            <section class="entry" [class.reversal]="entry.is_reversal">
+              <h3>
+                {{ entry.entry_date }} · {{ entry.description }}
+                <span class="badge">{{ 'books.sources.' + entry.source_type | transloco }}</span>
+                @if (entry.is_reversal) {
+                  <span class="badge">{{ 'books.reversal' | transloco }}</span>
+                }
+              </h3>
+              <table>
+                <tbody>
+                  @for (line of entry.lines; track $index) {
+                    <tr>
+                      <th scope="row">{{ label(line.account) }}</th>
+                      <td class="amount">{{ line.debit }}</td>
+                      <td class="amount">{{ line.credit }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          }
+          <div class="pager">
+            <button type="button" (click)="load(page() - 1)" [disabled]="page() <= 1">
+              {{ 'books.previous' | transloco }}
+            </button>
+            <span>{{ page() }} / {{ lastPage() }}</span>
+            <button type="button" (click)="load(page() + 1)" [disabled]="page() >= lastPage()">
+              {{ 'books.next' | transloco }}
+            </button>
+          </div>
+        }
+      }
+    }
+    @case ('ledger') {
+      @if (ledger(); as book) {
+        <h2>{{ label(book.account) }}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'books.date' | transloco }}</th>
+              <th scope="col">{{ 'journal.description' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'journal.debit' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'journal.credit' | transloco }}</th>
+              <th scope="col" class="amount">{{ 'books.balance' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="opening">
+              <th scope="row" colspan="4">{{ 'books.opening' | transloco }}</th>
+              <td class="amount">{{ book.opening }}</td>
+            </tr>
+            @for (row of book.rows; track $index) {
+              <tr>
+                <td>{{ row.entry_date }}</td>
+                <th scope="row">{{ row.description }}</th>
+                <td class="amount">{{ row.debit }}</td>
+                <td class="amount">{{ row.credit }}</td>
+                <td class="amount" [class.negative]="negative(row.balance)">{{ row.balance }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="closing">
+              <th scope="row" colspan="2">{{ 'books.totals' | transloco }}</th>
+              <td class="amount">{{ book.debit }}</td>
+              <td class="amount">{{ book.credit }}</td>
+              <td class="amount" [class.negative]="negative(book.closing)">{{ book.closing }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      } @else {
+        <p class="hint">{{ 'books.pickAccount' | transloco }}</p>
+      }
+    }
+    @case ('trial-balance') {
+      @if (trial(); as book) {
+        @if (book.rows.length === 0) {
+          <p class="hint">{{ 'books.emptyJournal' | transloco }}</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'journal.account' | transloco }}</th>
+                <th scope="col" class="amount">{{ 'books.opening' | transloco }}</th>
+                <th scope="col" class="amount">{{ 'journal.debit' | transloco }}</th>
+                <th scope="col" class="amount">{{ 'journal.credit' | transloco }}</th>
+                <th scope="col" class="amount">{{ 'books.debitBalance' | transloco }}</th>
+                <th scope="col" class="amount">{{ 'books.creditBalance' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of book.rows; track row.account.id) {
+                <tr>
+                  <th scope="row">{{ label(row.account) }}</th>
+                  <td class="amount">{{ row.opening }}</td>
+                  <td class="amount">{{ row.debit }}</td>
+                  <td class="amount">{{ row.credit }}</td>
+                  <td class="amount">{{ row.debit_balance }}</td>
+                  <td class="amount">{{ row.credit_balance }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr class="closing" [class.unbalanced]="!book.balanced">
+                <th scope="row">{{ 'books.totals' | transloco }}</th>
+                <td></td>
+                <td class="amount">{{ book.totals.debit }}</td>
+                <td class="amount">{{ book.totals.credit }}</td>
+                <td class="amount">{{ book.totals.debit_balance }}</td>
+                <td class="amount">{{ book.totals.credit_balance }}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="balance-check" [class.unbalanced]="!book.balanced">
+            {{ (book.balanced ? 'books.balanced' : 'books.unbalanced') | transloco }}
+          </p>
+        }
+      }
+    }
+  }
+}

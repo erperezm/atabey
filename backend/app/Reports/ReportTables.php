@@ -2,6 +2,7 @@
 
 namespace App\Reports;
 
+use App\Accounting\Books;
 use App\Export\Table;
 
 /**
@@ -124,5 +125,82 @@ final class ReportTables
     private static function filter(string $name, ?string $value): array
     {
         return ['label' => __('exports.filters.'.$name), 'value' => $value ?? __('exports.filters.all')];
+    }
+
+    /**
+     * The journal as one row per line of each entry.
+     *
+     * @param  list<array<string, mixed>>  $entries  The entries of {@see Books::journal()}.
+     */
+    public static function journal(array $entries, ?string $from, ?string $to): Table
+    {
+        $rows = [];
+        foreach ($entries as $entry) {
+            foreach ($entry['lines'] as $line) {
+                $rows[] = [
+                    'date' => $entry['entry_date'], 'description' => $entry['description'], 'account' => self::account($line['account']),
+                    'debit' => $line['debit'], 'credit' => $line['credit'],
+                ];
+            }
+        }
+
+        return new Table(
+            __('exports.titles.journal'),
+            self::dates($from, $to),
+            self::columns(['date' => 'text', 'description' => 'text', 'account' => 'text', 'debit' => 'number', 'credit' => 'number']),
+            $rows,
+        );
+    }
+
+    /**
+     * The ledger of an account, opening balance first and closing balance last.
+     *
+     * @param  array{account: array<string, mixed>, opening: string, rows: list<array<string, mixed>>, debit: string, credit: string, closing: string}  $ledger
+     */
+    public static function ledger(array $ledger, ?string $from, ?string $to): Table
+    {
+        $rows = [['description' => __('exports.opening'), 'balance' => $ledger['opening']]];
+        foreach ($ledger['rows'] as $row) {
+            $rows[] = ['date' => $row['entry_date'], 'description' => $row['description'], 'debit' => $row['debit'], 'credit' => $row['credit'], 'balance' => $row['balance']];
+        }
+        $rows[] = ['description' => __('exports.total'), 'debit' => $ledger['debit'], 'credit' => $ledger['credit'], 'balance' => $ledger['closing']];
+
+        return new Table(
+            __('exports.titles.ledger'),
+            [['label' => __('exports.filters.account'), 'value' => self::account($ledger['account'])], ...self::dates($from, $to)],
+            self::columns(['date' => 'text', 'description' => 'text', 'debit' => 'number', 'credit' => 'number', 'balance' => 'number']),
+            $rows,
+        );
+    }
+
+    /**
+     * @param  array{rows: list<array<string, mixed>>, totals: array<string, string>}  $balance  The answer of {@see Books::trialBalance()}.
+     */
+    public static function trialBalance(array $balance, ?string $from, ?string $to): Table
+    {
+        $rows = array_map(fn (array $row): array => [
+            'account' => self::account($row['account']), 'opening' => $row['opening'], 'debit' => $row['debit'], 'credit' => $row['credit'],
+            'debit_balance' => $row['debit_balance'], 'credit_balance' => $row['credit_balance'],
+        ], $balance['rows']);
+        $rows[] = ['account' => __('exports.total')] + $balance['totals'];
+
+        return new Table(
+            __('exports.titles.trial_balance'),
+            self::dates($from, $to),
+            self::columns(['account' => 'text', 'opening' => 'number', 'debit' => 'number', 'credit' => 'number', 'debit_balance' => 'number', 'credit_balance' => 'number']),
+            $rows,
+        );
+    }
+
+    /**
+     * An account as people read it: its code and its name in the language of the app.
+     *
+     * @param  array<string, mixed>  $account
+     */
+    private static function account(array $account): string
+    {
+        $name = app()->getLocale() === 'en' && is_string($account['name_en'] ?? null) ? $account['name_en'] : $account['name'];
+
+        return $account['code'].' · '.$name;
     }
 }

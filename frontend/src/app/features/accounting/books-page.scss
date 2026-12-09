@@ -1,0 +1,86 @@
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tabs button.active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error,
+.unbalanced {
+  color: var(--p-red-600);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.negative {
+  color: var(--p-red-600);
+}
+
+.opening,
+.closing {
+  font-weight: 600;
+}
+
+.entry {
+  margin-bottom: 1.25rem;
+}
+
+.entry.reversal {
+  color: var(--p-text-muted-color);
+}
+
+.badge {
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 999px;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+// On a phone the tables scroll sideways inside their own box instead of the whole page.
+@media (max-width: 40rem) {
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}

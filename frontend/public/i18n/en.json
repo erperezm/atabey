@@ -221,6 +221,7 @@
     "accounts": "Chart of accounts",
     "journal": "Manual entries",
     "periods": "Close a month",
+    "books": "The books",
     "printAgents": "Print agents",
     "statsAccess": "Statistics access",
     "dashboard": "Dashboard"
@@ -1974,5 +1975,38 @@
     "empty": "No month is closed yet.",
     "error": "The month could not be changed.",
     "loadError": "The closed months could not be loaded."
+  },
+  "books": {
+    "title": "The books",
+    "hint": "The journal, the ledger of an account and the trial balance of this project, for a date range. Undone entries show as mirror entries, so they net out. A positive balance is a debit and a negative one a credit.",
+    "tabs": {
+      "journal": "Journal",
+      "ledger": "Ledger",
+      "trial-balance": "Trial balance"
+    },
+    "date": "Date",
+    "balance": "Balance",
+    "opening": "Opening balance",
+    "totals": "Totals",
+    "debitBalance": "Debit balance",
+    "creditBalance": "Credit balance",
+    "balanced": "Debits and credits match.",
+    "unbalanced": "Debits and credits do not match.",
+    "emptyJournal": "There is nothing in the books for this range.",
+    "pickAccount": "Pick an account to see its ledger.",
+    "previous": "Previous",
+    "next": "Next",
+    "reversal": "Undo",
+    "loadError": "The books could not be loaded.",
+    "sources": {
+      "manual": "Manual",
+      "sale": "Sale",
+      "purchase": "Purchase",
+      "expense": "Expense",
+      "customer_payment": "Collection",
+      "supplier_payment": "Payment",
+      "shrinkage": "Shrinkage",
+      "stock_count": "Stock count"
+    }
   }
 }
