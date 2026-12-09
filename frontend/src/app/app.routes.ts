@@ -373,6 +373,13 @@ export const routes: Routes = [
       import('./features/expenses/expense-form-page').then((m) => m.ExpenseFormPage),
   },
   {
+    // Monthly expenses that become drafts by themselves (ATB-5.9). The API lets in only the admin.
+    path: 'projects/:id/recurring-expenses',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/expenses/recurring-expenses-page').then((m) => m.RecurringExpensesPage),
+  },
+  {
     path: 'projects/:id/expense-categories',
     canActivate: [authGuard],
     loadComponent: () =>

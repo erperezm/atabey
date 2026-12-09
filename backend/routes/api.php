@@ -41,6 +41,7 @@ use App\Http\Controllers\ProjectsComparisonController;
 use App\Http\Controllers\ProjectSettingsController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReceivableController;
+use App\Http\Controllers\RecurringExpenseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\ShrinkageController;
@@ -304,6 +305,12 @@ Route::prefix('projects/{project}')
         Route::post('/expenses/{expense}/confirm', [ExpenseController::class, 'confirm'])->middleware('can:expenses.update')->name('projects.expenses.confirm');
         Route::post('/expenses/{expense}/void', [ExpenseController::class, 'void'])->middleware('can:expenses.void')->name('projects.expenses.void');
         Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('can:expenses.delete')->name('projects.expenses.destroy');
+
+        // Monthly expenses that become drafts by themselves (ATB-5.9).
+        Route::get('/recurring-expenses', [RecurringExpenseController::class, 'index'])->middleware('can:recurring_expenses.manage')->name('projects.recurring-expenses.index');
+        Route::post('/recurring-expenses', [RecurringExpenseController::class, 'store'])->middleware('can:recurring_expenses.manage')->name('projects.recurring-expenses.store');
+        Route::patch('/recurring-expenses/{recurringExpense}', [RecurringExpenseController::class, 'update'])->middleware('can:recurring_expenses.manage')->name('projects.recurring-expenses.update');
+        Route::delete('/recurring-expenses/{recurringExpense}', [RecurringExpenseController::class, 'destroy'])->middleware('can:recurring_expenses.manage')->name('projects.recurring-expenses.destroy');
         Route::get('/exchange-rates', [ExchangeRateController::class, 'index'])->name('projects.exchange-rates.index');
         Route::get('/exchange-rates/today', [ExchangeRateController::class, 'today'])->name('projects.exchange-rates.today');
         Route::get('/backup', ProjectBackupController::class)->name('projects.backup');

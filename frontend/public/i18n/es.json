@@ -224,7 +224,8 @@
     "books": "Los libros",
     "printAgents": "Agentes de impresión",
     "statsAccess": "Acceso a estadísticas",
-    "dashboard": "Panel"
+    "dashboard": "Panel",
+    "recurringExpenses": "Gastos mensuales"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -2048,5 +2049,27 @@
     },
     "reconciled": "Los libros concuerdan con todos los listados.",
     "notReconciled": "Hay diferencias: falta un asiento o se registró dos veces."
+  },
+  "recurring": {
+    "title": "Gastos mensuales",
+    "hint": "Gastos que se repiten cada mes, como el alquiler. Desde su día del mes el sistema crea un borrador de cada uno, que luego revisas y confirmas en la lista de gastos. Un mes nunca recibe dos borradores y un mes que se pasó no se recupera. Un gasto en dólares espera a la tasa del día.",
+    "back": "Volver a los gastos",
+    "newTitle": "Nuevo gasto mensual",
+    "editTitle": "Cambiar gasto mensual",
+    "day": "Día del mes (1–28)",
+    "active": "Activo",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "lastMonth": "Último borrador",
+    "status": "Estado",
+    "on": "Activo",
+    "off": "Apagado",
+    "edit": "Editar",
+    "switchOn": "Encender",
+    "switchOff": "Apagar",
+    "delete": "Eliminar",
+    "empty": "Todavía no hay gastos mensuales.",
+    "error": "No pudimos guardar eso. Inténtalo de nuevo.",
+    "loadError": "No pudimos cargar los gastos mensuales. Inténtalo de nuevo."
   }
 }

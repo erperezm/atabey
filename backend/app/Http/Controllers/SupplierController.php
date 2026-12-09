@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
+use App\Models\RecurringExpense;
 use App\Models\Supplier;
 use App\Parties\TaxId;
 use Illuminate\Http\JsonResponse;
@@ -79,7 +80,8 @@ class SupplierController extends Controller
     {
         if (Expense::query()->where('supplier_id', $supplier->id)->exists()
             || Purchase::query()->where('supplier_id', $supplier->id)->exists()
-            || PurchaseExpense::query()->where('supplier_id', $supplier->id)->exists()) {
+            || PurchaseExpense::query()->where('supplier_id', $supplier->id)->exists()
+            || RecurringExpense::query()->where('supplier_id', $supplier->id)->exists()) {
             return response()->json(['message' => __('parties.supplier_in_use')], 409);
         }
 
