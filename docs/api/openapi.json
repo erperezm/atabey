@@ -9351,6 +9351,14 @@
               "type": ["string", "null"],
               "format": "date"
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
           }
         ],
         "responses": {
@@ -9359,16 +9367,36 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": ["data"]
+                    },
+                    {
+                      "type": "string"
                     }
-                  },
-                  "required": ["data"]
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
                 }
               }
             }
@@ -12548,6 +12576,14 @@
             "schema": {
               "type": ["integer", "null"]
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
           }
         ],
         "responses": {
@@ -12556,34 +12592,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "purchase": {},
-                          "profit": {
-                            "type": "string"
-                          },
-                          "margin": {
-                            "type": ["string", "null"]
-                          },
-                          "batches": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": {}
-                            }
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "purchase": {},
+                              "profit": {
+                                "type": "string"
+                              },
+                              "margin": {
+                                "type": ["string", "null"]
+                              },
+                              "batches": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": {}
+                                }
+                              }
+                            },
+                            "required": ["purchase", "profit", "margin", "batches"],
+                            "additionalProperties": {}
                           }
-                        },
-                        "required": ["purchase", "profit", "margin", "batches"],
-                        "additionalProperties": {}
-                      }
+                        }
+                      },
+                      "required": ["data"]
+                    },
+                    {
+                      "type": "string"
                     }
-                  },
-                  "required": ["data"]
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
                 }
               }
             }
@@ -12640,6 +12696,14 @@
             "schema": {
               "type": ["integer", "null"]
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
           }
         ],
         "responses": {
@@ -12648,57 +12712,77 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "product": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "integer"
+                              "product": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["id", "code", "name"]
                               },
-                              "code": {
+                              "sold_quantity": {
                                 "type": "string"
                               },
-                              "name": {
+                              "sales": {
                                 "type": "string"
+                              },
+                              "cost": {
+                                "type": "string"
+                              },
+                              "profit": {
+                                "type": "string"
+                              },
+                              "margin": {
+                                "type": ["string", "null"],
+                                "description": "Percent of the sales; empty when nothing was earned from a sale of zero."
                               }
                             },
-                            "required": ["id", "code", "name"]
-                          },
-                          "sold_quantity": {
-                            "type": "string"
-                          },
-                          "sales": {
-                            "type": "string"
-                          },
-                          "cost": {
-                            "type": "string"
-                          },
-                          "profit": {
-                            "type": "string"
-                          },
-                          "margin": {
-                            "type": ["string", "null"],
-                            "description": "Percent of the sales; empty when nothing was earned from a sale of zero."
+                            "required": [
+                              "product",
+                              "sold_quantity",
+                              "sales",
+                              "cost",
+                              "profit",
+                              "margin"
+                            ]
                           }
-                        },
-                        "required": [
-                          "product",
-                          "sold_quantity",
-                          "sales",
-                          "cost",
-                          "profit",
-                          "margin"
-                        ]
-                      }
+                        }
+                      },
+                      "required": ["data"]
+                    },
+                    {
+                      "type": "string"
                     }
-                  },
-                  "required": ["data"]
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
                 }
               }
             }
@@ -12763,6 +12847,14 @@
               "type": ["string", "null"],
               "format": "date"
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
           }
         ],
         "responses": {
@@ -12771,81 +12863,101 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "period": {
+                  "anyOf": [
+                    {
                       "type": "object",
                       "properties": {
-                        "from": {
-                          "type": "string"
+                        "period": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "days": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["from", "to", "days"]
                         },
-                        "to": {
-                          "type": "string"
+                        "granularity": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "string",
+                              "enum": ["day"]
+                            }
+                          ]
                         },
-                        "days": {
-                          "type": "integer"
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {}
+                          }
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "sales": {
+                              "type": "string"
+                            },
+                            "cost": {
+                              "type": "string"
+                            },
+                            "profit": {
+                              "type": "string"
+                            },
+                            "margin": {
+                              "type": ["string", "null"],
+                              "description": "Percent of the sales; empty when nothing was sold."
+                            }
+                          },
+                          "required": ["sales", "cost", "profit", "margin"]
+                        },
+                        "previous": {
+                          "type": "object",
+                          "properties": {
+                            "sales": {
+                              "type": "string"
+                            },
+                            "cost": {
+                              "type": "string"
+                            },
+                            "profit": {
+                              "type": "string"
+                            },
+                            "margin": {
+                              "type": ["string", "null"],
+                              "description": "Percent of the sales; empty when nothing was sold."
+                            }
+                          },
+                          "required": ["sales", "cost", "profit", "margin"]
                         }
                       },
-                      "required": ["from", "to", "days"]
+                      "required": ["period", "granularity", "rows", "total", "previous"]
                     },
-                    "granularity": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "string",
-                          "enum": ["day"]
-                        }
-                      ]
-                    },
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "array",
-                        "items": {}
-                      }
-                    },
-                    "total": {
-                      "type": "object",
-                      "properties": {
-                        "sales": {
-                          "type": "string"
-                        },
-                        "cost": {
-                          "type": "string"
-                        },
-                        "profit": {
-                          "type": "string"
-                        },
-                        "margin": {
-                          "type": ["string", "null"],
-                          "description": "Percent of the sales; empty when nothing was sold."
-                        }
-                      },
-                      "required": ["sales", "cost", "profit", "margin"]
-                    },
-                    "previous": {
-                      "type": "object",
-                      "properties": {
-                        "sales": {
-                          "type": "string"
-                        },
-                        "cost": {
-                          "type": "string"
-                        },
-                        "profit": {
-                          "type": "string"
-                        },
-                        "margin": {
-                          "type": ["string", "null"],
-                          "description": "Percent of the sales; empty when nothing was sold."
-                        }
-                      },
-                      "required": ["sales", "cost", "profit", "margin"]
+                    {
+                      "type": "string"
                     }
-                  },
-                  "required": ["period", "granularity", "rows", "total", "previous"]
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
                 }
               }
             }
@@ -12893,6 +13005,14 @@
             "schema": {
               "type": ["integer", "null"]
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["xlsx", "pdf", null]
+            }
           }
         ],
         "responses": {
@@ -12901,42 +13021,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "minItems": 0,
-                      "maxItems": 0
-                    },
-                    "warehouses": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {
                             "type": "string"
                           },
-                          "name": {
-                            "type": "string"
-                          },
-                          "value": {
-                            "type": "string"
-                          },
-                          "in_transit": {
-                            "type": "string"
+                          "minItems": 0,
+                          "maxItems": 0
+                        },
+                        "warehouses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "in_transit": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name", "value", "in_transit"]
                           }
                         },
-                        "required": ["id", "name", "value", "in_transit"]
-                      }
+                        "total": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["rows", "warehouses", "total"]
                     },
-                    "total": {
+                    {
                       "type": "string"
                     }
-                  },
-                  "required": ["rows", "warehouses", "total"]
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
                 }
               }
             }

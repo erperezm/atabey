@@ -73,6 +73,25 @@ describe('ProductProfitabilityPage', () => {
     http.expectOne(`${url}?from=2026-12-01`).flush({ data: [row] });
   });
 
+  it('offers the Excel and PDF files with the range that is showing', () => {
+    http.expectOne(url).flush({ data: [] });
+    fixture.detectChanges();
+    const from = root().querySelector<HTMLInputElement>('#from')!;
+    from.value = '2026-12-01';
+    from.dispatchEvent(new Event('input'));
+    root().querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne(`${url}?from=2026-12-01`).flush({ data: [] });
+    fixture.detectChanges();
+
+    const hrefs = Array.from(root().querySelectorAll('app-export-links a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs).toEqual([
+      `${url}?from=2026-12-01&format=xlsx`,
+      `${url}?from=2026-12-01&format=pdf`,
+    ]);
+  });
+
   it('says so when the report cannot be loaded', () => {
     http.expectOne(url).flush({}, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();

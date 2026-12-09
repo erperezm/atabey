@@ -75,7 +75,7 @@ jobs:
         if: ${{ inputs.mode == 'full' }}
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_mysql, bcmath, intl, gd
+          extensions: mbstring, pdo_mysql, bcmath, intl, gd, zip
           coverage: none
           tools: composer:v2
 

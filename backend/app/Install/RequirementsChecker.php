@@ -8,7 +8,7 @@ namespace App\Install;
 class RequirementsChecker
 {
     /** PHP extensions Laravel and Atabey need. */
-    private const EXTENSIONS = ['ctype', 'fileinfo', 'gd', 'json', 'mbstring', 'openssl', 'pdo', 'pdo_mysql', 'tokenizer', 'xml'];
+    private const EXTENSIONS = ['ctype', 'fileinfo', 'gd', 'json', 'mbstring', 'openssl', 'pdo', 'pdo_mysql', 'tokenizer', 'xml', 'dom', 'simplexml', 'xmlreader', 'xmlwriter', 'zip', 'zlib'];
 
     /** Folders the web server must be able to write to. */
     private const WRITABLE = ['storage', 'storage/app', 'storage/framework', 'storage/logs', 'bootstrap/cache'];

@@ -1,6 +1,8 @@
 <h1>{{ 'profitability.title' | transloco }}</h1>
 <p class="hint">{{ 'profitability.hint' | transloco }}</p>
 
+<app-export-links [path]="exportPath" [query]="applied()" />
+
 <form class="filters" [formGroup]="range" (ngSubmit)="load()">
   <label for="from">{{ 'profitability.from' | transloco }}</label>
   <input pInputText id="from" type="date" formControlName="from" />
