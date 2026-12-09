@@ -14,6 +14,11 @@
     [routerLink]="['/projects', projectId, 'expense-categories']"
     >{{ 'projects.expenseCategories' | transloco }}</a
   >
+  <a
+    *appCan="'recurring_expenses.manage'"
+    [routerLink]="['/projects', projectId, 'recurring-expenses']"
+    >{{ 'projects.recurringExpenses' | transloco }}</a
+  >
 </p>
 
 <form class="filters" [formGroup]="filters" (ngSubmit)="search()" role="search">

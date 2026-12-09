@@ -224,7 +224,8 @@
     "books": "The books",
     "printAgents": "Print agents",
     "statsAccess": "Statistics access",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "recurringExpenses": "Monthly expenses"
   },
   "members": {
     "title": "Project members",
@@ -2048,5 +2049,27 @@
     },
     "reconciled": "The books agree with every list.",
     "notReconciled": "There are differences: an entry is missing or was posted twice."
+  },
+  "recurring": {
+    "title": "Monthly expenses",
+    "hint": "Expenses that repeat every month, such as rent. From its day of the month the system makes a draft of each one, which you then review and confirm in the expenses list. A month never gets two drafts and a missed month is not made up. A dollar expense waits for the rate of the day.",
+    "back": "Back to expenses",
+    "newTitle": "New monthly expense",
+    "editTitle": "Change monthly expense",
+    "day": "Day of the month (1–28)",
+    "active": "Active",
+    "save": "Save",
+    "cancel": "Cancel",
+    "lastMonth": "Last draft",
+    "status": "Status",
+    "on": "Active",
+    "off": "Switched off",
+    "edit": "Edit",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "delete": "Delete",
+    "empty": "There are no monthly expenses yet.",
+    "error": "We could not save that. Try again.",
+    "loadError": "We could not load the monthly expenses. Try again."
   }
 }

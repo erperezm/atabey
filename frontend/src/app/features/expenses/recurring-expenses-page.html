@@ -1,0 +1,115 @@
+<p>
+  <a [routerLink]="homeLink">{{ 'recurring.back' | transloco }}</a>
+</p>
+<h1>{{ 'recurring.title' | transloco }}</h1>
+<p class="hint">{{ 'recurring.hint' | transloco }}</p>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2>{{ (editing() ? 'recurring.editTitle' : 'recurring.newTitle') | transloco }}</h2>
+
+  <label for="description">{{ 'expenses.description' | transloco }}</label>
+  <input pInputText id="description" formControlName="description" maxlength="255" />
+
+  <label for="category">{{ 'expenses.category' | transloco }}</label>
+  <select id="category" formControlName="expense_category_id">
+    <option [ngValue]="null">{{ 'expenses.choose' | transloco }}</option>
+    @for (category of categories(); track category.id) {
+      <option [ngValue]="category.id">{{ category.name }}</option>
+    }
+  </select>
+
+  <label for="amount">{{ 'expenses.amount' | transloco }}</label>
+  <input pInputText id="amount" type="number" step="0.01" min="0.01" formControlName="amount" />
+
+  <label for="currency">{{ 'expenses.currency' | transloco }}</label>
+  <select id="currency" formControlName="currency">
+    <option value="DOP">RD$</option>
+    <option value="USD">US$</option>
+  </select>
+
+  <label for="day">{{ 'recurring.day' | transloco }}</label>
+  <input pInputText id="day" type="number" min="1" max="28" formControlName="day_of_month" />
+
+  <label for="terms">{{ 'expenses.paymentTerms' | transloco }}</label>
+  <select id="terms" formControlName="payment_terms">
+    <option value="cash">{{ 'expenses.cash' | transloco }}</option>
+    <option value="credit">{{ 'expenses.credit' | transloco }}</option>
+  </select>
+
+  @if (form.controls.payment_terms.value === 'credit') {
+    <label for="supplier">{{ 'expenses.supplier' | transloco }}</label>
+    <select id="supplier" formControlName="supplier_id">
+      <option [ngValue]="null">{{ 'expenses.choose' | transloco }}</option>
+      @for (supplier of suppliers(); track supplier.id) {
+        <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+      }
+    </select>
+  }
+
+  <label for="type606">{{ 'expenses.type606' | transloco }}</label>
+  <select id="type606" formControlName="type_606">
+    <option value="">—</option>
+    @for (code of types606; track code) {
+      <option [value]="code">{{ code }}</option>
+    }
+  </select>
+
+  <label class="check">
+    <input type="checkbox" formControlName="active" />
+    {{ 'recurring.active' | transloco }}
+  </label>
+
+  <div class="actions">
+    <button type="submit" [disabled]="busy()">{{ 'recurring.save' | transloco }}</button>
+    @if (editing()) {
+      <button type="button" (click)="cancel()">{{ 'recurring.cancel' | transloco }}</button>
+    }
+  </div>
+</form>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'recurring.loadError' | transloco }}</p>
+} @else if (items(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'recurring.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'expenses.description' | transloco }}</th>
+          <th scope="col">{{ 'recurring.day' | transloco }}</th>
+          <th scope="col" class="amount">{{ 'expenses.amount' | transloco }}</th>
+          <th scope="col">{{ 'recurring.lastMonth' | transloco }}</th>
+          <th scope="col">{{ 'recurring.status' | transloco }}</th>
+          <th scope="col"><span class="visually-hidden">…</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of list; track item.id) {
+          <tr [class.off]="!item.active">
+            <th scope="row">{{ item.description }}</th>
+            <td>{{ item.day_of_month }}</td>
+            <td class="amount">{{ item.currency }} {{ item.amount }}</td>
+            <td>{{ item.last_generated_month ?? '—' }}</td>
+            <td>{{ (item.active ? 'recurring.on' : 'recurring.off') | transloco }}</td>
+            <td class="actions">
+              <button type="button" (click)="edit(item)" [disabled]="busy()">
+                {{ 'recurring.edit' | transloco }}
+              </button>
+              <button type="button" (click)="toggle(item)" [disabled]="busy()">
+                {{ (item.active ? 'recurring.switchOff' : 'recurring.switchOn') | transloco }}
+              </button>
+              <button type="button" (click)="remove(item)" [disabled]="busy()">
+                {{ 'recurring.delete' | transloco }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

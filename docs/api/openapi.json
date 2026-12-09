@@ -1090,6 +1090,7 @@
                 "location",
                 "expense_category",
                 "expense",
+                "recurring_expense",
                 "purchase",
                 "purchase_line",
                 "purchase_expense",
@@ -13779,6 +13780,403 @@
         }
       }
     },
+    "/projects/{project}/recurring-expenses": {
+      "get": {
+        "operationId": "projects.recurring-expenses.index",
+        "summary": "All of them, by the day of the month they fall on",
+        "tags": ["RecurringExpense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "supplier": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["id", "name"]
+                          },
+                          "type_606": {
+                            "type": ["string", "null"]
+                          },
+                          "payment_terms": {
+                            "type": "string",
+                            "enum": ["cash", "credit"]
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "day_of_month": {
+                            "type": "integer"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "last_generated_month": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "category",
+                          "description",
+                          "supplier",
+                          "type_606",
+                          "payment_terms",
+                          "currency",
+                          "amount",
+                          "day_of_month",
+                          "active",
+                          "last_generated_month"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      },
+      "post": {
+        "operationId": "projects.recurring-expenses.store",
+        "tags": ["RecurringExpense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "day_of_month": {
+                      "type": "integer"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "last_generated_month": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "description",
+                    "supplier",
+                    "type_606",
+                    "payment_terms",
+                    "currency",
+                    "amount",
+                    "day_of_month",
+                    "active",
+                    "last_generated_month"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/recurring-expenses/{recurringExpense}": {
+      "patch": {
+        "operationId": "projects.recurring-expenses.update",
+        "tags": ["RecurringExpense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "recurringExpense",
+            "in": "path",
+            "required": true,
+            "description": "The recurring expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringExpenseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "category": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supplier": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "type_606": {
+                      "type": ["string", "null"]
+                    },
+                    "payment_terms": {
+                      "type": "string",
+                      "enum": ["cash", "credit"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "day_of_month": {
+                      "type": "integer"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "last_generated_month": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "description",
+                    "supplier",
+                    "type_606",
+                    "payment_terms",
+                    "currency",
+                    "amount",
+                    "day_of_month",
+                    "active",
+                    "last_generated_month"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projects.recurring-expenses.destroy",
+        "summary": "Deleting it stops the drafts; the ones already made stay",
+        "tags": ["RecurringExpense"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "recurringExpense",
+            "in": "path",
+            "required": true,
+            "description": "The recurring expense ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
     "/projects/{project}/reports/purchase-profitability": {
       "get": {
         "operationId": "projects.reports.purchase-profitability",
@@ -22414,6 +22812,52 @@
         "description": "Where a purchase is in its life: a draft is edited and leaves inventory alone (ATB-5.1).\n| |\n|---|\n| `draft` <br/>  |\n| `confirmed` <br/> Set by confirming (ATB-5.5): the goods are in inventory. |\n| `voided` <br/> Set by the void action (ATB-9.1), never by editing. |",
         "enum": ["draft", "confirmed", "voided"],
         "title": "PurchaseStatus"
+      },
+      "RecurringExpenseRequest": {
+        "type": "object",
+        "description": "The data of a monthly expense (ATB-5.9). Used to create one and to change it.",
+        "properties": {
+          "expense_category_id": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "day_of_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 28
+          },
+          "supplier_id": {
+            "type": ["integer", "null"]
+          },
+          "type_606": {
+            "type": ["string", "null"],
+            "enum": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", null]
+          },
+          "payment_terms": {
+            "$ref": "#/components/schemas/PaymentTerms"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expense_category_id",
+          "description",
+          "amount",
+          "currency",
+          "day_of_month",
+          "payment_terms"
+        ],
+        "title": "RecurringExpenseRequest"
       },
       "ResetPasswordRequest": {
         "type": "object",

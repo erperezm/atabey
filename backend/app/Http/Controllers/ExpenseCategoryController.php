@@ -7,6 +7,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Project;
 use App\Models\PurchaseExpense;
+use App\Models\RecurringExpense;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -42,7 +43,8 @@ class ExpenseCategoryController extends Controller
     public function destroy(Project $project, ExpenseCategory $expenseCategory): Response|JsonResponse
     {
         if (Expense::query()->where('expense_category_id', $expenseCategory->id)->exists()
-            || PurchaseExpense::query()->where('expense_category_id', $expenseCategory->id)->exists()) {
+            || PurchaseExpense::query()->where('expense_category_id', $expenseCategory->id)->exists()
+            || RecurringExpense::query()->where('expense_category_id', $expenseCategory->id)->exists()) {
             return response()->json(['message' => __('expenses.category_in_use')], 409);
         }
 

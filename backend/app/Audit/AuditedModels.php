@@ -28,6 +28,7 @@ use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
+use App\Models\RecurringExpense;
 use App\Models\Sale;
 use App\Models\SaleLine;
 use App\Models\SaleLineBatch;
@@ -75,6 +76,7 @@ final class AuditedModels
         'location' => Location::class,
         'expense_category' => ExpenseCategory::class,
         'expense' => Expense::class,
+        'recurring_expense' => RecurringExpense::class,
         'purchase' => Purchase::class,
         'purchase_line' => PurchaseLine::class,
         'purchase_expense' => PurchaseExpense::class,

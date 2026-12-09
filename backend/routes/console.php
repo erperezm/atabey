@@ -1,6 +1,7 @@
 <?php
 
 use App\Delivery\DeliveryRunner;
+use App\Expenses\RecurringExpenses;
 use App\Printing\AgentMonitor;
 use App\Printing\PrintJobs;
 use App\Projects\PermissionSync;
@@ -57,5 +58,12 @@ Schedule::call(fn () => app(PrintJobs::class)->sweep())
 Schedule::call(fn () => app(WeeklySummary::class)->send())
     ->name('weekly-alert-summary')
     ->weeklyOn(1, '7:00')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();
+
+// Creates the drafts of the monthly expenses once their day arrives (ATB-5.9).
+Schedule::call(fn () => app(RecurringExpenses::class)->generate())
+    ->name('recurring-expenses')
+    ->dailyAt('6:00')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
