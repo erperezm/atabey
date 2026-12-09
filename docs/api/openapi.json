@@ -1084,6 +1084,7 @@
                 "warehouse",
                 "account",
                 "account_mapping",
+                "accounting_period",
                 "journal_entry",
                 "journal_line",
                 "location",
