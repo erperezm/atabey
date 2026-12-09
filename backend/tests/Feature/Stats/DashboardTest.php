@@ -102,6 +102,7 @@ class DashboardTest extends TestCase
 
     public function test_a_category_without_indicators_is_empty(): void
     {
+        config(['stats.indicators.purchases' => []]);
         $this->dashboard(['category' => 'purchases'])->assertOk()->assertJsonPath('indicators', []);
     }
 

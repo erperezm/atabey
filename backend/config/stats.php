@@ -25,8 +25,11 @@ return [
             Indicators\SellerProfit::class,
             Indicators\SellerDiscounts::class,
             Indicators\SellerOverdue::class,
+            Indicators\CategoryMargin::class,
         ],
-        'purchases' => [],
+        'purchases' => [
+            Indicators\PurchaseVsExpected::class,
+        ],
         'inventory' => [
             Indicators\InventoryDays::class,
             Indicators\TiedUpCapital::class,
@@ -38,6 +41,7 @@ return [
             Indicators\ReceivablesAging::class,
             Indicators\SupplierCalendar::class,
             Indicators\CashForecast::class,
+            Indicators\NetProfit::class,
         ],
     ],
 
