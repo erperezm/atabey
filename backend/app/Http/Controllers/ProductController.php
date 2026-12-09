@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
+use App\Pricing\PriceHistory;
 use App\Pricing\ProductPricing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
  */
 class ProductController extends Controller
 {
-    public function __construct(private readonly ImageStore $images) {}
+    public function __construct(private readonly ImageStore $images, private readonly PriceHistory $history) {}
 
     /**
      * The products of the project, one page at a time. `q` looks in the code and the name,
@@ -87,6 +88,12 @@ class ProductController extends Controller
         $product->refresh();
 
         return response()->json($this->present($product->load(['category', 'unit', 'packagings', 'barcodes'])));
+    }
+
+    /** The changes of the sale price with date and user (ATB-6.4). Only whoever reads the audit log. */
+    public function priceHistory(Project $project, Product $product): JsonResponse
+    {
+        return response()->json(['data' => $this->history->for($product)]);
     }
 
     /** The photo, scaled down to 400 px and served from the core with cache headers (ATB-3.5). */

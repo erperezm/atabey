@@ -167,6 +167,7 @@ Route::prefix('projects/{project}')
         Route::get('/products/{product}', [ProductController::class, 'show'])->middleware('can:products.view')->name('projects.products.show');
         Route::patch('/products/{product}', [ProductController::class, 'update'])->middleware('can:products.update')->name('projects.products.update');
         Route::get('/products/{product}/pricing', [ProductController::class, 'pricing'])->middleware('can:cost.view')->name('projects.products.pricing');
+        Route::get('/products/{product}/price-history', [ProductController::class, 'priceHistory'])->middleware('can:audit.view')->name('projects.products.price-history');
         Route::get('/products/{product}/photo', [ProductController::class, 'photo'])->middleware('can:products.view')->name('projects.products.photo');
         Route::post('/products/{product}/photo', [ProductController::class, 'storePhoto'])->middleware('can:products.update')->name('projects.products.photo.store');
         Route::delete('/products/{product}/photo', [ProductController::class, 'destroyPhoto'])->middleware('can:products.update')->name('projects.products.photo.destroy');

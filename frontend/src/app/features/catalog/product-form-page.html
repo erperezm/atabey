@@ -62,6 +62,32 @@
     />
   }
 
+  @if (priceHistory().length > 0) {
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">{{ 'products.history.title' | transloco }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'products.history.date' | transloco }}</th>
+            <th scope="col">{{ 'products.history.user' | transloco }}</th>
+            <th scope="col">{{ 'products.history.old' | transloco }}</th>
+            <th scope="col">{{ 'products.history.new' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (change of priceHistory(); track change.id) {
+            <tr>
+              <td>{{ change.date?.slice(0, 16)?.replace('T', ' ') }}</td>
+              <td>{{ change.user?.name ?? '—' }}</td>
+              <td>{{ change.old_price ?? '—' }}</td>
+              <td>{{ change.new_price ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
   @if (pricing(); as p) {
     <section class="pricing" aria-labelledby="pricing-title">
       <h2 id="pricing-title">{{ 'products.pricing.title' | transloco }}</h2>

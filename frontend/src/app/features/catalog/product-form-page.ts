@@ -21,7 +21,7 @@ import { Notifier } from '../../core/notifications/notifier';
 import { CategoriesApi, Category } from './categories-api';
 import { BarcodesPanel } from './barcodes-panel';
 import { PackagingsPanel } from './packagings-panel';
-import { Product, ProductInput, ProductPricing, ProductsApi } from './products-api';
+import { PriceChange, Product, ProductInput, ProductPricing, ProductsApi } from './products-api';
 import { Unit, UnitsApi } from './units-api';
 
 /**
@@ -76,6 +76,8 @@ export class ProductFormPage implements OnInit {
   protected readonly photoError = signal<string | null>(null);
   /** Costs, suggested price and profit (ATB-6.1 to 6.3); only for those who may see costs. */
   protected readonly pricing = signal<ProductPricing | null>(null);
+  /** The changes of the sale price (ATB-6.4); only for those who may read the audit log. */
+  protected readonly priceHistory = signal<PriceChange[]>([]);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(40), Validators.pattern(/^\S+$/)]],
@@ -106,6 +108,7 @@ export class ProductFormPage implements OnInit {
           if (product) {
             this.fill(product);
             this.loadPricing();
+            this.loadHistory(product.id);
           }
           this.loaded.set(true);
         },
@@ -178,6 +181,14 @@ export class ProductFormPage implements OnInit {
     this.form.controls.sale_price.setValue(Number(suggested.published));
     this.form.controls.sale_price.markAsDirty();
     this.loadPricing(Number(suggested.published));
+  }
+
+  private loadHistory(productId: number): void {
+    if (!this.permissions.can('audit.view')) return;
+    this.products
+      .priceHistory(this.projectId, productId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (r) => this.priceHistory.set(r.data) });
   }
 
   private loadPricing(price?: number | null): void {
