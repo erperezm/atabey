@@ -11,6 +11,7 @@ use App\Stats\Indicator;
 use App\Stats\Period;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Concerns\RefreshesDatabase;
 use Tests\TestCase;
 
@@ -69,7 +70,10 @@ class DashboardTest extends TestCase
         return $user;
     }
 
-    /** @param array<string, string> $query */
+    /**
+     * @param  array<string, string>  $query
+     * @return TestResponse<Response>
+     */
     private function dashboard(array $query): TestResponse
     {
         return $this->getJson("/api/projects/{$this->project->id}/dashboard?".http_build_query($query));
