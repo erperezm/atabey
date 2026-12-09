@@ -9,4 +9,7 @@ return [
     'mapping_type' => 'This job needs an account of type :type.',
     'line_one_side' => 'Each line is either a debit or a credit, with an amount above zero.',
     'entry_unbalanced' => 'The entry does not balance: debits :debits, credits :credits.',
+    'period_closed' => 'The month :month is closed. Reopen it to post or undo anything dated in it.',
+    'period_not_ended' => 'A month can only be closed once it has ended.',
+    'period_already_closed' => 'This month is already closed.',
 ];

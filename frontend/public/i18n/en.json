@@ -220,6 +220,7 @@
     "sales": "Sales",
     "accounts": "Chart of accounts",
     "journal": "Manual entries",
+    "periods": "Close a month",
     "printAgents": "Print agents",
     "statsAccess": "Statistics access",
     "dashboard": "Dashboard"
@@ -1962,5 +1963,16 @@
     "latest": "Latest entries",
     "reverse": "Undo",
     "reversed": "Undone"
+  },
+  "periods": {
+    "title": "Close a month",
+    "hint": "Once a month is closed, nothing dated in it can be posted or undone: sales, purchases, payments, expenses, shrinkage and manual entries are all held back. Reopen it if something must change. Only a month that has ended can be closed.",
+    "month": "Month",
+    "close": "Close month",
+    "closedAt": "Closed on",
+    "reopen": "Reopen",
+    "empty": "No month is closed yet.",
+    "error": "The month could not be changed.",
+    "loadError": "The closed months could not be loaded."
   }
 }

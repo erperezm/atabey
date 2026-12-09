@@ -1,0 +1,50 @@
+<p>
+  <a [routerLink]="homeLink">{{ 'journal.back' | transloco }}</a>
+</p>
+<h1>{{ 'periods.title' | transloco }}</h1>
+<p class="hint">{{ 'periods.hint' | transloco }}</p>
+
+<form [formGroup]="form" (ngSubmit)="close()">
+  <label for="month">{{ 'periods.month' | transloco }}</label>
+  <input pInputText id="month" type="month" formControlName="month" />
+  <button type="submit" [disabled]="busy() || form.invalid">
+    {{ 'periods.close' | transloco }}
+  </button>
+</form>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'periods.loadError' | transloco }}</p>
+} @else if (months(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'periods.empty' | transloco }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'periods.month' | transloco }}</th>
+          <th scope="col">{{ 'periods.closedAt' | transloco }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'periods.reopen' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of list; track item.month) {
+          <tr>
+            <th scope="row">{{ item.month }}</th>
+            <td>{{ item.closed_at.slice(0, 10) }}</td>
+            <td class="actions">
+              <button type="button" (click)="reopen(item)" [disabled]="busy()">
+                {{ 'periods.reopen' | transloco }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

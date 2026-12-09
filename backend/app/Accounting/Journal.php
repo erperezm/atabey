@@ -17,7 +17,7 @@ use LogicException;
  */
 final class Journal
 {
-    public function __construct(private readonly MappedAccounts $accounts) {}
+    public function __construct(private readonly MappedAccounts $accounts, private readonly Periods $periods) {}
 
     /**
      * Posts the entry of a document, replacing the one it had: a corrected document leaves the old
@@ -34,6 +34,7 @@ final class Journal
             if ($lines === []) {
                 return null;
             }
+            $this->periods->assertOpen($date);
             $this->assertBalanced($lines, $sourceType, $sourceId);
 
             $entry = JournalEntry::query()->create([
@@ -64,6 +65,8 @@ final class Journal
             ->with('lines')->get();
 
         foreach ($live as $entry) {
+            // A closed month cannot change, not even to undo what was posted in it.
+            $this->periods->assertOpen($entry->entry_date);
             $mirror = JournalEntry::query()->create([
                 'entry_date' => $entry->entry_date->toDateString(), 'source_type' => $sourceType, 'source_id' => $sourceId,
                 'description' => $entry->description, 'reverses_id' => $entry->id, 'created_by' => $userId,

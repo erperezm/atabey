@@ -118,6 +118,11 @@ interface ExpirySummary {
             'projects.journal' | transloco
           }}</a>
         </p>
+        <p>
+          <a [routerLink]="['/projects', current.id, 'periods']">{{
+            'projects.periods' | transloco
+          }}</a>
+        </p>
       }
       @if (current.permissions.includes('purchases.view')) {
         <p>
