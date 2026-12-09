@@ -38,7 +38,7 @@ export interface DashboardIndicator {
 }
 
 /** How a cell of a detail table is shown. */
-export type ColumnFormat = 'text' | 'money' | 'number' | 'percent' | 'date';
+export type ColumnFormat = 'text' | 'money' | 'number' | 'percent' | 'date' | 'yesno';
 
 /** The rows behind one indicator, with the columns to show (ATB-14.3). */
 export interface IndicatorDetail {

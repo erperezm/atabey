@@ -144,6 +144,9 @@
                                 @case ('number') {
                                   {{ cell | number: '1.0-3' }}
                                 }
+                                @case ('yesno') {
+                                  {{ 'dashboard.' + cell | transloco }}
+                                }
                                 @default {
                                   {{ cell }}
                                 }

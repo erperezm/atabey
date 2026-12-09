@@ -189,8 +189,11 @@ describe('DashboardPage', () => {
         { key: 'margin', format: 'percent' },
         { key: 'net', format: 'money' },
         { key: 'last_sale', format: 'date' },
+        { key: 'suspend', format: 'yesno' },
       ],
-      rows: [{ product: 'Fungicide', margin: '20.00', net: '1000', last_sale: null }],
+      rows: [
+        { product: 'Fungicide', margin: '20.00', net: '1000', last_sale: null, suspend: 'yes' },
+      ],
     };
 
     it('offers the rows only where an indicator has them', () => {
@@ -211,6 +214,7 @@ describe('DashboardPage', () => {
       expect(text).toContain('20%');
       expect(text).toContain('RD$ 1,000.00');
       expect(text).toContain('–');
+      expect(text).toContain('Yes');
 
       root().querySelector<HTMLButtonElement>('.card .link')!.click();
       fixture.detectChanges();

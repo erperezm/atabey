@@ -33,7 +33,12 @@ return [
             Indicators\ExpiryRisk::class,
             Indicators\DaysOfCover::class,
         ],
-        'finance' => [],
+        'finance' => [
+            Indicators\CollectionDays::class,
+            Indicators\ReceivablesAging::class,
+            Indicators\SupplierCalendar::class,
+            Indicators\CashForecast::class,
+        ],
     ],
 
     /*
