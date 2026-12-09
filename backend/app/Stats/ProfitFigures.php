@@ -59,6 +59,6 @@ class ProfitFigures
 
     private function sum(Builder $query, string $column): BigDecimal
     {
-        return BigDecimal::of((string) ($query->sum($column) ?? '0'));
+        return BigDecimal::of((string) $query->sum($column));
     }
 }
