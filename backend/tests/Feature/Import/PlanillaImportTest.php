@@ -3,15 +3,19 @@
 namespace Tests\Feature\Import;
 
 use App\Models\Batch;
+use App\Models\Expense;
+use App\Models\ExpenseCategory;
 use App\Models\JournalEntry;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Purchase;
+use App\Models\StockTransfer;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Projects\CurrentProject;
 use App\Projects\Members;
 use App\Projects\ProjectRole;
+use App\Warehouse\DefaultLocation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
@@ -154,6 +158,7 @@ class PlanillaImportTest extends TestCase
             'suppliers' => Supplier::query()->count(), 'products' => Product::query()->count(),
             'purchases' => Purchase::query()->count(), 'batches' => Batch::query()->count(),
             'entries' => JournalEntry::query()->count(),
+            'transfers' => StockTransfer::query()->count(), 'expenses' => Expense::query()->count(),
         ]);
     }
 
@@ -228,6 +233,88 @@ class PlanillaImportTest extends TestCase
 
         $this->import($sheets, simulate: true)->assertOk()
             ->assertJsonPath('problems.0.sheet', 'Compras')->assertJsonPath('saved', false);
+    }
+
+    /** @return array{0: string, 1: string} The name of a second warehouse and of its general location */
+    private function secondWarehouse(): array
+    {
+        $warehouse = $this->warehouseNamed($this->project, 'Second');
+        $location = app(CurrentProject::class)->runAs($this->project, fn () => app(DefaultLocation::class)->inWarehouse($warehouse));
+
+        return [$warehouse->name, $location->name];
+    }
+
+    public function test_transfers_move_stock_between_warehouses_and_are_not_repeated(): void
+    {
+        [$warehouse, $location] = $this->secondWarehouse();
+        $sheets = $this->sheets() + ['Traslados' => []];
+        $sheets['Traslados'] = [[
+            'Código producto' => 'FER-001', 'Lote' => 'L1', 'Cantidad en unidad base' => '80',
+            'Almacén origen' => $this->warehouse, 'Localización origen' => $this->location,
+            'Almacén destino' => $warehouse, 'Localización destino' => $location, 'Notas' => 'To the second',
+        ]];
+
+        $this->import($sheets, simulate: false)->assertOk()->assertJsonPath('counts.transfers.created', 1)->assertJsonPath('problems', []);
+        $this->assertSame(1, $this->totals()['transfers']);
+
+        $this->import($sheets, simulate: false)->assertOk()->assertJsonPath('counts.transfers.existing', 1);
+        $this->assertSame(1, $this->totals()['transfers']);
+
+        app(CurrentProject::class)->runAs($this->project, function () use ($location): void {
+            $transfer = StockTransfer::query()->firstOrFail();
+            $this->assertSame('received', $transfer->status->value);
+            $this->assertSame('80.000', $transfer->quantity);
+            $this->assertSame($location, $transfer->to->name);
+        });
+    }
+
+    public function test_a_transfer_of_more_than_there_is_is_a_problem_and_nothing_is_saved(): void
+    {
+        [$warehouse, $location] = $this->secondWarehouse();
+        $sheets = $this->sheets();
+        $sheets['Traslados'] = [[
+            'Código producto' => 'FER-001', 'Lote' => 'L1', 'Cantidad en unidad base' => '99999',
+            'Almacén origen' => $this->warehouse, 'Localización origen' => $this->location,
+            'Almacén destino' => $warehouse, 'Localización destino' => $location,
+        ]];
+        $before = $this->totals();
+
+        $this->import($sheets, simulate: false)->assertOk()
+            ->assertJsonPath('saved', false)->assertJsonPath('problems.0.sheet', 'Traslados');
+        $this->assertSame($before, $this->totals());
+    }
+
+    public function test_general_expenses_are_confirmed_and_not_repeated(): void
+    {
+        app(CurrentProject::class)->runAs($this->project, fn () => ExpenseCategory::query()->firstOrCreate(['name' => 'Internet y teléfono']));
+        $sheets = $this->sheets();
+        $sheets['Gastos generales'] = [[
+            'Fecha' => '2026-12-03', 'Categoría' => 'Internet y teléfono', 'Descripción' => 'Office internet',
+            'Moneda' => 'RD$', 'Total' => '2950', 'NCF / e-CF' => 'E310000000123',
+            'Tipo de gasto (606)' => '02 Trabajos, suministros y servicios', 'Contado o crédito' => 'Contado',
+        ]];
+
+        $this->import($sheets, simulate: false)->assertOk()->assertJsonPath('counts.expenses.created', 1)->assertJsonPath('problems', []);
+        app(CurrentProject::class)->runAs($this->project, function (): void {
+            $expense = Expense::query()->firstOrFail();
+            $this->assertSame('confirmed', $expense->status->value);
+            $this->assertSame('02', $expense->type_606);
+            $this->assertSame('2950.00', $expense->amount);
+        });
+
+        $this->import($sheets, simulate: false)->assertOk()->assertJsonPath('counts.expenses.existing', 1);
+        $this->assertSame(1, $this->totals()['expenses']);
+    }
+
+    public function test_an_unknown_expense_category_is_a_problem_of_its_row(): void
+    {
+        $sheets = $this->sheets();
+        $sheets['Gastos generales'] = [[
+            'Fecha' => '2026-12-03', 'Categoría' => 'Nope', 'Descripción' => 'x', 'Moneda' => 'RD$', 'Total' => '10', 'Contado o crédito' => 'Contado',
+        ]];
+
+        $this->import($sheets, simulate: true)->assertOk()
+            ->assertJsonPath('problems.0.sheet', 'Gastos generales')->assertJsonPath('problems.0.row', 2);
     }
 
     public function test_only_an_admin_imports(): void

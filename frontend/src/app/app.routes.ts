@@ -349,6 +349,12 @@ export const routes: Routes = [
       import('./features/accounting/account-mappings-page').then((m) => m.AccountMappingsPage),
   },
   {
+    // Import the planilla of purchases, transfers and expenses (ATB-5.10). Admin only, enforced by the API.
+    path: 'projects/:id/import',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/import/import-page').then((m) => m.ImportPage),
+  },
+  {
     // Who did what and when (ATB-9.4). The API lets in only the admin of the project.
     path: 'projects/:id/audit-log',
     canActivate: [authGuard],

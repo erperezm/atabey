@@ -51,6 +51,8 @@ export class SettingsPage implements OnInit {
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
   protected readonly errors = signal<Record<string, string>>({});
+  protected readonly importLink = ['/projects', this.projectId, 'import'];
+
   /** Where the project backup is downloaded from. */
   protected readonly backupUrl = `${environment.apiBaseUrl}/projects/${this.projectId}/backup`;
   protected readonly homeLink = ['/projects', this.projectId];
