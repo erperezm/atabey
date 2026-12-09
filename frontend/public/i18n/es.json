@@ -1763,7 +1763,10 @@
       "customer_abc": "Clientes por ganancia (ABC): clase A",
       "customers_at_risk": "Clientes en riesgo",
       "customer_ticket": "Ticket promedio",
-      "customer_concentration": "Ganancia de los 5 mejores clientes"
+      "customer_concentration": "Ganancia de los 5 mejores clientes",
+      "seller_profit": "Ganancia de los vendedores",
+      "seller_discounts": "Descuento promedio otorgado",
+      "seller_overdue": "Cuentas por cobrar vencidas de sus ventas"
     },
     "columns": {
       "product": "Producto",
@@ -1797,7 +1800,17 @@
       "usual_gap": "Días habituales entre compras",
       "purchases": "Compras",
       "ticket": "Ticket promedio",
-      "every_days": "Compra cada (días)"
+      "every_days": "Compra cada (días)",
+      "seller": "Vendedor",
+      "sales": "Ventas",
+      "previous_profit": "Período anterior",
+      "change": "Cambio",
+      "discount": "Descuentos",
+      "average_discount": "Descuento promedio",
+      "margin_lost": "Margen perdido (puntos)",
+      "invoices": "Facturas",
+      "amount": "Monto adeudado",
+      "oldest_due": "Vencimiento más antiguo"
     }
   }
 }
