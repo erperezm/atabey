@@ -1759,7 +1759,11 @@
       "inventory_days": "Days of inventory",
       "tied_up_capital": "Tied-up capital (no sales in 60 days)",
       "expiry_risk": "Value at risk of expiring",
-      "days_of_cover": "Products to reorder"
+      "days_of_cover": "Products to reorder",
+      "customer_abc": "Customers by profit (ABC): class A",
+      "customers_at_risk": "Customers at risk",
+      "customer_ticket": "Average ticket",
+      "customer_concentration": "Profit from the top 5 customers"
     },
     "columns": {
       "product": "Product",
@@ -1785,7 +1789,15 @@
       "at_risk_value": "Value at risk",
       "per_day": "Sold per day",
       "cover_days": "Days of cover",
-      "suggested_order": "Suggested order"
+      "suggested_order": "Suggested order",
+      "customer": "Customer",
+      "total": "Total",
+      "last_purchase": "Last purchase",
+      "days_without": "Days without buying",
+      "usual_gap": "Usual days between purchases",
+      "purchases": "Purchases",
+      "ticket": "Average ticket",
+      "every_days": "Buys every (days)"
     }
   }
 }

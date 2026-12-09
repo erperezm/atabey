@@ -259,7 +259,7 @@ class ProductIndicatorsTest extends TestCase
         $this->sale($weak, '2026-12-05', '10', '1000', '900');
 
         $dashboard = $this->getJson("/api/projects/{$this->project->id}/dashboard?category=sales&preset=last_30_days")->assertOk();
-        $this->assertSame(['products_below_margin', 'product_abc'], array_column($dashboard->json('indicators'), 'key'));
+        $this->assertSame(['products_below_margin', 'product_abc'], array_slice(array_column($dashboard->json('indicators'), 'key'), 0, 2));
         $dashboard->assertJsonPath('indicators.0.value', '1')->assertJsonPath('indicators.0.has_detail', true);
 
         $this->getJson("/api/projects/{$this->project->id}/dashboard/sales/products_below_margin?preset=last_30_days")->assertOk()
