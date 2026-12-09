@@ -216,7 +216,8 @@
     "newSale": "New sale",
     "sales": "Sales",
     "accounts": "Chart of accounts",
-    "printAgents": "Print agents"
+    "printAgents": "Print agents",
+    "statsAccess": "Statistics access"
   },
   "members": {
     "title": "Project members",
@@ -1701,6 +1702,21 @@
       "printed": "printed",
       "failed": "failed",
       "expired": "expired, nobody took it"
+    }
+  },
+  "statsAccess": {
+    "title": "Who sees the statistics",
+    "hint": "Each role already sees some statistics categories. Tick more for a member who needs them, for instance the finance numbers. A tick never takes anything away from the role.",
+    "member": "Member",
+    "loadError": "The statistics access could not be loaded.",
+    "saved": "Saved.",
+    "error": "The change could not be saved.",
+    "back": "Back to the project",
+    "categories": {
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "inventory": "Inventory",
+      "finance": "Finance"
     }
   }
 }

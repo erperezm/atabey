@@ -2,6 +2,7 @@
 
 namespace App\Projects;
 
+use App\Models\PermissionGrant;
 use App\Models\Project;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
@@ -35,6 +36,7 @@ class PermissionSync
                 $role = $project->roleOf($member);
                 if ($role !== null) {
                     $this->assign($member, $role);
+                    $this->applyGrants($project, $member);
                 }
             }
         });
@@ -44,6 +46,12 @@ class PermissionSync
     public function member(Project $project, User $user, ProjectRole $role): void
     {
         $this->inTeam($project, fn () => $this->assign($user, $role));
+    }
+
+    /** Puts the permissions an admin gave the member on top of their role into the permission tables. */
+    public function grants(Project $project, User $user): void
+    {
+        $this->inTeam($project, fn () => $this->applyGrants($project, $user));
     }
 
     /** Takes every role the user had in the project away. */
@@ -56,6 +64,12 @@ class PermissionSync
     public function all(): void
     {
         Project::query()->each(fn (Project $project) => $this->project($project));
+    }
+
+    private function applyGrants(Project $project, User $user): void
+    {
+        $user->syncPermissions(PermissionGrant::query()->withoutGlobalScopes()
+            ->where('project_id', $project->id)->where('user_id', $user->id)->pluck('permission')->all());
     }
 
     private function assign(User $user, ProjectRole $role): void

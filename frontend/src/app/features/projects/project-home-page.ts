@@ -209,6 +209,11 @@ interface ExpirySummary {
             'projects.members' | transloco
           }}</a>
         </p>
+        <p>
+          <a [routerLink]="['/projects', current.id, 'stats-access']">{{
+            'projects.statsAccess' | transloco
+          }}</a>
+        </p>
       }
     }
   `,

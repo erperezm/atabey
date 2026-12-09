@@ -940,6 +940,7 @@
                 "supplier_payment",
                 "supplier_payment_allocation",
                 "delivery",
+                "permission_grant",
                 "print_agent",
                 "print_job",
                 "sale",
@@ -14773,6 +14774,185 @@
           },
           "403": {
             "$ref": "#/components/responses/AuthorizationException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stats-access": {
+      "get": {
+        "operationId": "projects.stats-access.index",
+        "tags": ["StatsAccess"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "categories": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                          "const": "stats.sales.view"
+                        },
+                        {
+                          "type": "string",
+                          "const": "stats.purchases.view"
+                        },
+                        {
+                          "type": "string",
+                          "const": "stats.inventory.view"
+                        },
+                        {
+                          "type": "string",
+                          "const": "stats.finance.view"
+                        }
+                      ],
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "user_id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": ["viewer", "operator", "admin"]
+                          },
+                          "from_role": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "granted": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "minItems": 0,
+                                "maxItems": 0
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["user_id", "name", "role", "from_role", "granted"]
+                      }
+                    }
+                  },
+                  "required": ["categories", "members"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationException"
+          }
+        }
+      }
+    },
+    "/projects/{project}/stats-access/{user}": {
+      "put": {
+        "operationId": "projects.stats-access.update",
+        "summary": "Sets the categories given to one member on top of their role",
+        "tags": ["StatsAccess"],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "description": "The project ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "description": "The user ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "granted": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "stats.sales.view",
+                        "stats.purchases.view",
+                        "stats.inventory.view",
+                        "stats.finance.view"
+                      ]
+                    }
+                  }
+                },
+                "required": ["granted"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "granted": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": ["granted"]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ModelNotFoundException"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationException"
           },
           "401": {
             "$ref": "#/components/responses/AuthenticationException"

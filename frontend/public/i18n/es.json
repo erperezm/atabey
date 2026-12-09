@@ -216,7 +216,8 @@
     "newSale": "Nueva venta",
     "sales": "Ventas",
     "accounts": "Catálogo de cuentas",
-    "printAgents": "Agentes de impresión"
+    "printAgents": "Agentes de impresión",
+    "statsAccess": "Acceso a estadísticas"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1701,6 +1702,21 @@
       "printed": "impresa",
       "failed": "falló",
       "expired": "vencida, nadie la tomó"
+    }
+  },
+  "statsAccess": {
+    "title": "Quién ve las estadísticas",
+    "hint": "Cada rol ya ve algunas categorías de estadísticas. Marca más para un miembro que las necesite, por ejemplo las cifras de finanzas. Una marca nunca le quita nada al rol.",
+    "member": "Miembro",
+    "loadError": "No se pudo cargar el acceso a las estadísticas.",
+    "saved": "Guardado.",
+    "error": "No se pudo guardar el cambio.",
+    "back": "Volver al proyecto",
+    "categories": {
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "inventory": "Inventario",
+      "finance": "Finanzas"
     }
   }
 }

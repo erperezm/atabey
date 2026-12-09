@@ -26,6 +26,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/projects/members-page').then((m) => m.MembersPage),
   },
   {
+    // Who sees which statistics category (ATB-14.1). The API lets in only the project's admin.
+    path: 'projects/:id/stats-access',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/projects/stats-access-page').then((m) => m.StatsAccessPage),
+  },
+  {
     path: 'forgot-password',
     canActivate: [guestGuard],
     loadComponent: () =>
