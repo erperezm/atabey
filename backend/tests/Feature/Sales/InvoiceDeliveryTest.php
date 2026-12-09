@@ -49,7 +49,7 @@ class InvoiceDeliveryTest extends TestCase
         {
             public function __construct(private readonly InvoiceDeliveryTest $test) {}
 
-            public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter): string
+            public function render(Sale $sale, PrintFormat $format = PrintFormat::Letter, bool $copy = false): string
             {
                 return $this->test->pdf();
             }
