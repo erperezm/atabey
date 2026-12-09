@@ -219,6 +219,7 @@
     "newSale": "New sale",
     "sales": "Sales",
     "accounts": "Chart of accounts",
+    "journal": "Manual entries",
     "printAgents": "Print agents",
     "statsAccess": "Statistics access",
     "dashboard": "Dashboard"
@@ -1941,5 +1942,25 @@
     "label": "Download",
     "excel": "Excel",
     "pdf": "PDF"
+  },
+  "journal": {
+    "back": "Back to the project",
+    "title": "Manual entries",
+    "hint": "Entries that no sale, purchase or payment causes, such as salaries, a loan or depreciation. Debits and credits must match. An entry is never edited: undo it and type it again.",
+    "date": "Date",
+    "description": "Description",
+    "account": "Account",
+    "debit": "Debit",
+    "credit": "Credit",
+    "totals": "Totals",
+    "addLine": "Add line",
+    "remove": "Remove",
+    "save": "Post entry",
+    "saveError": "The entry could not be posted.",
+    "loadError": "The entries could not be loaded.",
+    "empty": "There are no manual entries yet.",
+    "latest": "Latest entries",
+    "reverse": "Undo",
+    "reversed": "Undone"
   }
 }

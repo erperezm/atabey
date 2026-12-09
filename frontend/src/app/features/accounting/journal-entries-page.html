@@ -1,0 +1,116 @@
+<p>
+  <a [routerLink]="homeLink">{{ 'journal.back' | transloco }}</a>
+</p>
+<h1>{{ 'journal.title' | transloco }}</h1>
+<p class="hint">{{ 'journal.hint' | transloco }}</p>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <label for="entry_date">{{ 'journal.date' | transloco }}</label>
+  <input pInputText id="entry_date" type="date" formControlName="entry_date" />
+  <label for="description">{{ 'journal.description' | transloco }}</label>
+  <input pInputText id="description" formControlName="description" maxlength="255" />
+
+  <table class="lines" formArrayName="lines">
+    <thead>
+      <tr>
+        <th scope="col">{{ 'journal.account' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'journal.debit' | transloco }}</th>
+        <th scope="col" class="amount">{{ 'journal.credit' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'journal.remove' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of form.controls.lines.controls; track line; let i = $index) {
+        <tr [formGroupName]="i">
+          <td>
+            <select formControlName="account_id" [attr.aria-label]="'journal.account' | transloco">
+              <option value="">—</option>
+              @for (account of accounts(); track account.id) {
+                <option [value]="account.id">{{ label(account) }}</option>
+              }
+            </select>
+          </td>
+          <td class="amount">
+            <input
+              pInputText
+              inputmode="decimal"
+              formControlName="debit"
+              [attr.aria-label]="'journal.debit' | transloco"
+            />
+          </td>
+          <td class="amount">
+            <input
+              pInputText
+              inputmode="decimal"
+              formControlName="credit"
+              [attr.aria-label]="'journal.credit' | transloco"
+            />
+          </td>
+          <td class="actions">
+            <button
+              type="button"
+              (click)="removeLine(i)"
+              [disabled]="form.controls.lines.length <= 2"
+            >
+              {{ 'journal.remove' | transloco }}
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr [class.balanced]="totals().balanced" [class.unbalanced]="!totals().balanced">
+        <th scope="row">{{ 'journal.totals' | transloco }}</th>
+        <td class="amount total-debit">{{ totals().debit }}</td>
+        <td class="amount total-credit">{{ totals().credit }}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <button type="button" (click)="addLine()">{{ 'journal.addLine' | transloco }}</button>
+  <button type="submit" [disabled]="busy() || form.invalid || !totals().balanced">
+    {{ 'journal.save' | transloco }}
+  </button>
+</form>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (failed()) {
+  <p class="error" role="alert">{{ 'journal.loadError' | transloco }}</p>
+} @else if (entries(); as list) {
+  @if (list.length === 0) {
+    <p class="hint">{{ 'journal.empty' | transloco }}</p>
+  } @else {
+    <h2>{{ 'journal.latest' | transloco }}</h2>
+    @for (entry of list; track entry.id) {
+      <section class="entry" [class.reversed]="entry.reversed">
+        <h3>
+          {{ entry.entry_date }} · {{ entry.description }}
+          @if (entry.reversed) {
+            <span class="badge">{{ 'journal.reversed' | transloco }}</span>
+          } @else {
+            <button type="button" (click)="reverse(entry)" [disabled]="busy()">
+              {{ 'journal.reverse' | transloco }}
+            </button>
+          }
+        </h3>
+        <table>
+          <tbody>
+            @for (line of entry.lines; track $index) {
+              <tr>
+                <th scope="row">{{ line.account.code }} · {{ line.account.name }}</th>
+                <td class="amount">{{ line.debit }}</td>
+                <td class="amount">{{ line.credit }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+}

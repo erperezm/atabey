@@ -7,4 +7,6 @@ return [
     'mapped' => 'This account does a job in the books (see the mapping or the expense categories). Point that job at another account first.',
     'mapping_inactive' => 'A switched-off account cannot be used. Switch it on first.',
     'mapping_type' => 'This job needs an account of type :type.',
+    'line_one_side' => 'Each line is either a debit or a credit, with an amount above zero.',
+    'entry_unbalanced' => 'The entry does not balance: debits :debits, credits :credits.',
 ];

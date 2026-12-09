@@ -219,6 +219,7 @@
     "newSale": "Nueva venta",
     "sales": "Ventas",
     "accounts": "Catálogo de cuentas",
+    "journal": "Asientos manuales",
     "printAgents": "Agentes de impresión",
     "statsAccess": "Acceso a estadísticas",
     "dashboard": "Panel"
@@ -1941,5 +1942,25 @@
     "label": "Descargar",
     "excel": "Excel",
     "pdf": "PDF"
+  },
+  "journal": {
+    "back": "Volver al proyecto",
+    "title": "Asientos manuales",
+    "hint": "Asientos que no causa una venta, compra o pago, como sueldos, un préstamo o la depreciación. Los débitos y créditos deben cuadrar. Un asiento nunca se edita: se anula y se vuelve a escribir.",
+    "date": "Fecha",
+    "description": "Descripción",
+    "account": "Cuenta",
+    "debit": "Débito",
+    "credit": "Crédito",
+    "totals": "Totales",
+    "addLine": "Agregar línea",
+    "remove": "Quitar",
+    "save": "Registrar asiento",
+    "saveError": "No se pudo registrar el asiento.",
+    "loadError": "No se pudieron cargar los asientos.",
+    "empty": "Todavía no hay asientos manuales.",
+    "latest": "Últimos asientos",
+    "reverse": "Anular",
+    "reversed": "Anulado"
   }
 }

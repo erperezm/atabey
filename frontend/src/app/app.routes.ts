@@ -385,6 +385,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/accounting/accounts-page').then((m) => m.AccountsPage),
   },
   {
+    // Manual entries of the books (ATB-16.4). The API lets in only the admin of the project.
+    path: 'projects/:id/journal',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/accounting/journal-entries-page').then((m) => m.JournalEntriesPage),
+  },
+  {
     // Which account does each job of the books (ATB-16.2).
     path: 'projects/:id/accounts/mapping',
     canActivate: [authGuard],
