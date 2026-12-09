@@ -1,0 +1,103 @@
+<h1>{{ 'dashboard.title' | transloco }}</h1>
+
+@if (tabs().length === 0) {
+  <p class="hint">{{ 'dashboard.noAccess' | transloco }}</p>
+} @else {
+  <div class="tabs" role="tablist">
+    @for (tab of tabs(); track tab) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="category() === tab"
+        [class.active]="category() === tab"
+        (click)="openTab(tab)"
+      >
+        {{ 'dashboard.categories.' + tab | transloco }}
+      </button>
+    }
+  </div>
+
+  <div class="period">
+    <label for="period">{{ 'dashboard.period' | transloco }}</label>
+    <select id="period" (change)="setPreset($event)">
+      @for (option of presets; track option) {
+        <option [value]="option" [selected]="option === preset()">
+          {{ 'dashboard.presets.' + option | transloco }}
+        </option>
+      }
+    </select>
+    @if (preset() === 'custom') {
+      <label for="from">{{ 'dashboard.from' | transloco }}</label>
+      <input id="from" type="date" [formControl]="from" />
+      <label for="to">{{ 'dashboard.to' | transloco }}</label>
+      <input id="to" type="date" [formControl]="to" />
+      <button type="button" (click)="applyCustom()">{{ 'dashboard.apply' | transloco }}</button>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (data(); as dashboard) {
+    <p class="hint">
+      {{
+        'dashboard.comparing'
+          | transloco
+            : {
+                from: dashboard.period.from,
+                to: dashboard.period.to,
+                previousFrom: dashboard.previous.from,
+                previousTo: dashboard.previous.to,
+              }
+      }}
+    </p>
+    @if (dashboard.indicators.length === 0) {
+      <p class="hint">{{ 'dashboard.empty' | transloco }}</p>
+    } @else {
+      <ul class="cards" [attr.aria-busy]="loading()">
+        @for (indicator of dashboard.indicators; track indicator.key) {
+          <li class="card">
+            <h2>{{ 'dashboard.indicators.' + indicator.key | transloco }}</h2>
+            <p class="value">
+              @switch (indicator.format) {
+                @case ('money') {
+                  RD$ {{ indicator.value | number: '1.2-2' }}
+                }
+                @case ('percent') {
+                  {{ indicator.value | number: '1.0-1' }}%
+                }
+                @default {
+                  {{ indicator.value | number: '1.0-3' }}
+                }
+              }
+            </p>
+            <p class="previous">
+              {{ 'dashboard.before' | transloco }}:
+              @switch (indicator.format) {
+                @case ('money') {
+                  RD$ {{ indicator.previous | number: '1.2-2' }}
+                }
+                @case ('percent') {
+                  {{ indicator.previous | number: '1.0-1' }}%
+                }
+                @default {
+                  {{ indicator.previous | number: '1.0-3' }}
+                }
+              }
+              @if (change(indicator); as text) {
+                <span [class]="'change ' + tone(indicator)">{{ text }}</span>
+              }
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  } @else if (loading()) {
+    <p class="hint">{{ 'dashboard.loading' | transloco }}</p>
+  }
+}
+
+<p>
+  <a [routerLink]="backLink">{{ 'dashboard.back' | transloco }}</a>
+</p>

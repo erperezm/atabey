@@ -217,7 +217,8 @@
     "sales": "Ventas",
     "accounts": "Catálogo de cuentas",
     "printAgents": "Agentes de impresión",
-    "statsAccess": "Acceso a estadísticas"
+    "statsAccess": "Acceso a estadísticas",
+    "dashboard": "Panel"
   },
   "members": {
     "title": "Miembros del proyecto",
@@ -1717,6 +1718,36 @@
       "purchases": "Compras",
       "inventory": "Inventario",
       "finance": "Finanzas"
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "noAccess": "No puedes ver estadísticas en este proyecto.",
+    "period": "Período",
+    "from": "Desde",
+    "to": "Hasta",
+    "apply": "Aplicar",
+    "comparing": "Comparando del {{from}} al {{to}} con del {{previousFrom}} al {{previousTo}}.",
+    "before": "Antes",
+    "empty": "Aún no hay indicadores en esta categoría.",
+    "loading": "Cargando…",
+    "loadError": "No se pudo cargar el panel.",
+    "back": "Volver al proyecto",
+    "categories": {
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "inventory": "Inventario",
+      "finance": "Finanzas"
+    },
+    "presets": {
+      "today": "Hoy",
+      "last_7_days": "Últimos 7 días",
+      "last_30_days": "Últimos 30 días",
+      "this_month": "Este mes",
+      "last_month": "Mes pasado",
+      "this_quarter": "Este trimestre",
+      "this_year": "Este año",
+      "custom": "Elegir los días"
     }
   }
 }

@@ -142,6 +142,13 @@ interface ExpirySummary {
           }}</a>
         </p>
       }
+      @if (hasStats(current.permissions)) {
+        <p>
+          <a [routerLink]="['/projects', current.id, 'dashboard']">{{
+            'projects.dashboard' | transloco
+          }}</a>
+        </p>
+      }
       @if (current.permissions.includes('printers.manage')) {
         <p>
           <a [routerLink]="['/projects', current.id, 'print-agents']">{{
@@ -229,6 +236,9 @@ export class ProjectHomePage {
   protected readonly failed = signal(false);
   /** Batches expired or about to expire, for the indicator (ATB-7.5). */
   protected readonly expiry = signal<ExpirySummary | null>(null);
+  /** Whether the user may see at least one statistics category. */
+  protected readonly hasStats = (permissions: string[]) =>
+    permissions.some((p) => p.startsWith('stats.') && p.endsWith('.view'));
   protected readonly isPlatformAdmin = () => this.session.user()?.is_platform_admin === true;
 
   constructor() {

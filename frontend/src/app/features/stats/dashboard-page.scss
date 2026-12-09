@@ -1,0 +1,80 @@
+.hint {
+  color: var(--p-text-muted-color);
+}
+
+.error {
+  color: var(--p-red-600);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.tabs button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  font-weight: 600;
+  border-bottom-color: var(--p-primary-color);
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.value {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.previous {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.change {
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
+
+.change.good {
+  color: var(--p-green-700, #15803d);
+}
+
+.change.bad {
+  color: var(--p-red-700, #b91c1c);
+}

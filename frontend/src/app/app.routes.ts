@@ -33,6 +33,12 @@ export const routes: Routes = [
       import('./features/projects/stats-access-page').then((m) => m.StatsAccessPage),
   },
   {
+    // The dashboard with a tab per statistics category (ATB-14.2). The API checks each category.
+    path: 'projects/:id/dashboard',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/stats/dashboard-page').then((m) => m.DashboardPage),
+  },
+  {
     path: 'forgot-password',
     canActivate: [guestGuard],
     loadComponent: () =>
