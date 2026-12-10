@@ -20,6 +20,8 @@ const existing: Customer = {
   preferred_channels: ['whatsapp', 'email'],
   credit_days: 15,
   credit_limit: '50000.00',
+  suspend_after_days: 45,
+  credit_suspended: false,
   active: true,
   is_internal: false,
 };
@@ -82,6 +84,7 @@ describe('CustomerFormPage', () => {
       preferred_channels: [],
       credit_days: 0,
       credit_limit: null,
+      suspend_after_days: 30,
     });
     request.flush({ ...existing, id: 10 });
     expect(navigate).toHaveBeenCalledWith(['/projects', 4, 'customers']);
@@ -117,6 +120,18 @@ describe('CustomerFormPage', () => {
     request.flush(existing);
   });
 
+  it('sends the days that suspend credit, or null when it is left empty', () => {
+    open(null);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    type('name', 'Juan');
+    type('suspend-after-days', '');
+    (root().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne({ method: 'POST', url: 'api/projects/4/customers' });
+    expect(request.request.body).toMatchObject({ suspend_after_days: null });
+    request.flush(existing);
+  });
+
   it('does not send a form without a name', () => {
     open(null);
     (root().querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
@@ -129,6 +144,7 @@ describe('CustomerFormPage', () => {
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     expect(field('name').value).toBe('Juan Almonte');
     expect(field('credit-limit').value).toBe('50000');
+    expect(field('suspend-after-days').value).toBe('45');
     const boxes = [...root().querySelectorAll('.channels input')] as HTMLInputElement[];
     expect(boxes.map((b) => b.checked)).toEqual([true, false, true]);
 

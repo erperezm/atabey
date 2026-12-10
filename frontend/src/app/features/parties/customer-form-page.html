@@ -154,6 +154,24 @@
       }
     </div>
 
+    <div class="field">
+      <label for="suspend-after-days">{{ 'customers.suspendAfterDays' | transloco }}</label>
+      <input
+        pInputText
+        id="suspend-after-days"
+        type="number"
+        min="1"
+        max="365"
+        step="1"
+        formControlName="suspend_after_days"
+        inputmode="numeric"
+      />
+      <span class="hint">{{ 'customers.suspendAfterDaysHint' | transloco }}</span>
+      @if (errors()['suspend_after_days']; as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      }
+    </div>
+
     @if (internal()) {
       <p class="hint">{{ 'customers.internalHint' | transloco }}</p>
     } @else if (customerId !== null) {

@@ -11,6 +11,7 @@ return [
     'allocation_total' => 'Los lotes suman :given pero la línea necesita :expected.',
     'customer_required' => 'Una venta a crédito necesita un cliente.',
     'customer_inactive' => 'Ese cliente no está activo.',
+    'credit_suspended' => 'El crédito de este cliente está suspendido: tiene facturas vencidas hace demasiado tiempo. Cobra esas facturas o vende al contado.',
     'warehouse_inactive' => 'Ese almacén no está activo.',
     'already_voided' => 'Esta venta ya fue anulada.',
     'delete_only_voided' => 'Solo se puede eliminar una venta anulada. Anúlala primero.',

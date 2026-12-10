@@ -158,6 +158,8 @@ class SalePaymentsTest extends TestCase
     public function test_a_credit_sale_warns_when_the_customer_goes_over_the_limit_or_has_overdue_invoices(): void
     {
         $customer = $this->customer(30, '300.00');
+        // Warnings only show while credit is not suspended, so this customer is never suspended.
+        $customer->forceFill(['suspend_after_days' => null])->save();
         $this->as(ProjectRole::Operator);
         $credit = ['payment_type' => 'credit', 'customer_id' => $customer->id];
 
@@ -167,6 +169,64 @@ class SalePaymentsTest extends TestCase
         $this->postJson($this->url(), $this->sale([], $credit + ['sold_on' => '2026-01-01']))->assertCreated();
         $this->postJson($this->url(), $this->sale([], $credit))->assertCreated()
             ->assertJsonPath('warnings', ['over_credit_limit', 'has_overdue_invoices']);
+    }
+
+    public function test_credit_is_suspended_for_a_customer_with_an_invoice_overdue_more_than_30_days(): void
+    {
+        $customer = $this->customer(10);
+        $this->as(ProjectRole::Operator);
+        $credit = ['payment_type' => 'credit', 'customer_id' => $customer->id];
+
+        // Due 40 days ago minus the 10 credit days: overdue by 30 days exactly is still allowed.
+        $this->postJson($this->url(), $this->sale([], $credit + ['sold_on' => now()->subDays(40)->toDateString()]))->assertCreated();
+        $this->postJson($this->url(), $this->sale([], $credit))->assertCreated();
+
+        // One more day overdue and credit is suspended, but cash sales still go through.
+        app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->where('customer_id', $customer->id)->orderBy('id')->firstOrFail()
+            ->forceFill(['due_date' => now()->subDays(31)->toDateString()])->save());
+        $this->postJson($this->url(), $this->sale([], $credit))
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+        $this->postJson($this->url(), $this->sale([], ['customer_id' => $customer->id]))->assertCreated();
+        $this->getJson($this->url("/customers/{$customer->id}"))->assertJsonPath('credit_suspended', true);
+    }
+
+    public function test_credit_comes_back_when_the_overdue_invoice_is_paid_or_the_limit_is_off_for_the_customer(): void
+    {
+        $customer = $this->customer(10);
+        $this->as(ProjectRole::Operator);
+        $credit = ['payment_type' => 'credit', 'customer_id' => $customer->id];
+        $old = $this->sold($credit + ['sold_on' => now()->subDays(60)->toDateString()]);
+        $this->postJson($this->url(), $this->sale([], $credit))->assertUnprocessable();
+
+        // The customer's own setting decides: empty means never suspend.
+        $this->as(ProjectRole::Admin)->patchJson($this->url("/customers/{$customer->id}"), [
+            'name' => 'Ana', 'credit_days' => 10, 'suspend_after_days' => null,
+        ])->assertOk()->assertJsonPath('suspend_after_days', null)->assertJsonPath('credit_suspended', false);
+        $this->postJson($this->url(), $this->sale([], $credit))->assertCreated();
+
+        // A longer limit also lifts it: 60 days overdue is not more than 90.
+        $this->patchJson($this->url("/customers/{$customer->id}"), [
+            'name' => 'Ana', 'credit_days' => 10, 'suspend_after_days' => 90,
+        ])->assertOk();
+        $this->postJson($this->url(), $this->sale([], $credit))->assertCreated();
+        $this->patchJson($this->url("/customers/{$customer->id}"), [
+            'name' => 'Ana', 'credit_days' => 10, 'suspend_after_days' => 30,
+        ])->assertOk()->assertJsonPath('credit_suspended', true);
+
+        // Paying the old invoice lifts it again.
+        app(CurrentProject::class)->runAs($this->project, fn () => Sale::query()->whereKey($old)->update(['amount_paid' => $this->row($old)->total]));
+        $this->patchJson($this->url("/customers/{$customer->id}"), [
+            'name' => 'Ana', 'credit_days' => 10, 'suspend_after_days' => 30,
+        ])->assertOk()->assertJsonPath('credit_suspended', false);
+    }
+
+    public function test_a_new_customer_is_suspended_after_30_days_by_default_and_the_value_is_validated(): void
+    {
+        $this->as(ProjectRole::Admin);
+        $this->postJson($this->url('/customers'), ['name' => 'Luis', 'credit_days' => 5])
+            ->assertCreated()->assertJsonPath('suspend_after_days', 30);
+        $this->postJson($this->url('/customers'), ['name' => 'Eva', 'credit_days' => 5, 'suspend_after_days' => 0])
+            ->assertUnprocessable()->assertJsonValidationErrors('suspend_after_days');
     }
 
     public function test_voiding_a_cash_sale_voids_its_payment(): void
@@ -261,6 +321,7 @@ class SalePaymentsTest extends TestCase
     public function test_the_receivables_list_filters_by_status_overdue_customer_and_search(): void
     {
         $customer = $this->customer(30);
+        $customer->forceFill(['suspend_after_days' => null])->save();
         $this->as(ProjectRole::Operator);
         $late = $this->sold(['payment_type' => 'credit', 'customer_id' => $customer->id, 'sold_on' => '2026-01-01']);
         $paid = $this->sold(['payment_type' => 'credit', 'customer_id' => $customer->id]);

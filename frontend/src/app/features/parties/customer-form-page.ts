@@ -68,6 +68,7 @@ export class CustomerFormPage implements OnInit {
     preferred_channels: [[] as Channel[]],
     credit_days: [0, [Validators.required, Validators.min(0), Validators.max(365)]],
     credit_limit: [null as number | null, [Validators.min(0)]],
+    suspend_after_days: [30 as number | null, [Validators.min(1), Validators.max(365)]],
     active: [true],
   });
 
@@ -154,6 +155,7 @@ export class CustomerFormPage implements OnInit {
       preferred_channels: customer.preferred_channels,
       credit_days: customer.credit_days,
       credit_limit: customer.credit_limit === null ? null : Number(customer.credit_limit),
+      suspend_after_days: customer.suspend_after_days,
       active: customer.active,
     });
   }

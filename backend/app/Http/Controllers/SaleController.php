@@ -16,6 +16,7 @@ use App\Models\SaleLineBatch;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
+use App\Sales\CreditSuspension;
 use App\Sales\CreditWarnings;
 use App\Sales\InvoicePdf;
 use App\Sales\SalePayments;
@@ -39,6 +40,7 @@ class SaleController extends Controller
         private readonly SaleVoider $voider,
         private readonly SalePayments $payments,
         private readonly CreditWarnings $warnings,
+        private readonly CreditSuspension $suspension,
     ) {}
 
     /** The sales made, newest first; filter by `customer_id`, `from` and `to` (dates). */
@@ -125,7 +127,7 @@ class SaleController extends Controller
         $data = $request->validated();
 
         $this->authorizeChanges($request, $data);
-        $this->assertCustomer($data);
+        $this->assertCustomer($data, $sale->id);
         $warehouse = $this->warehouse($project, $user, array_merge($data, ['warehouse_id' => $data['warehouse_id'] ?? $sale->warehouse_id]));
 
         $this->processor->correct($project, $sale, $user, $warehouse, $data, (string) $data['reason']);
@@ -193,12 +195,16 @@ class SaleController extends Controller
     }
 
     /** @param  array<string, mixed>  $data */
-    private function assertCustomer(array $data): void
+    private function assertCustomer(array $data, ?int $exceptSaleId = null): void
     {
         if (isset($data['customer_id'])) {
             $customer = Customer::query()->findOrFail($data['customer_id']);
             if (! $customer->active) {
                 throw ValidationException::withMessages(['customer_id' => __('sales.customer_inactive')]);
+            }
+            // Credit is suspended for a customer with invoices overdue too long; cash still goes.
+            if ($data['payment_type'] === 'credit' && $this->suspension->isSuspended($customer, $exceptSaleId)) {
+                throw ValidationException::withMessages(['customer_id' => __('sales.credit_suspended')]);
             }
         } elseif ($data['payment_type'] === 'credit') {
             throw ValidationException::withMessages(['customer_id' => __('sales.customer_required')]);

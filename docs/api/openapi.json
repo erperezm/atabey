@@ -2641,6 +2641,12 @@
                           "credit_limit": {
                             "type": ["string", "null"]
                           },
+                          "suspend_after_days": {
+                            "type": ["integer", "null"]
+                          },
+                          "credit_suspended": {
+                            "type": "boolean"
+                          },
                           "active": {
                             "type": "boolean"
                           },
@@ -2660,6 +2666,8 @@
                           "preferred_channels",
                           "credit_days",
                           "credit_limit",
+                          "suspend_after_days",
+                          "credit_suspended",
                           "active",
                           "is_internal"
                         ]
@@ -2771,6 +2779,12 @@
                     "credit_limit": {
                       "type": ["string", "null"]
                     },
+                    "suspend_after_days": {
+                      "type": ["integer", "null"]
+                    },
+                    "credit_suspended": {
+                      "type": "boolean"
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -2790,6 +2804,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
+                    "suspend_after_days",
+                    "credit_suspended",
                     "active",
                     "is_internal"
                   ]
@@ -2877,6 +2893,12 @@
                     "credit_limit": {
                       "type": "string"
                     },
+                    "suspend_after_days": {
+                      "type": "string"
+                    },
+                    "credit_suspended": {
+                      "type": "boolean"
+                    },
                     "active": {
                       "type": "string"
                     },
@@ -2896,6 +2918,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
+                    "suspend_after_days",
+                    "credit_suspended",
                     "active",
                     "is_internal"
                   ]
@@ -2991,6 +3015,12 @@
                     "credit_limit": {
                       "type": ["string", "null"]
                     },
+                    "suspend_after_days": {
+                      "type": ["integer", "null"]
+                    },
+                    "credit_suspended": {
+                      "type": "boolean"
+                    },
                     "active": {
                       "type": "boolean"
                     },
@@ -3010,6 +3040,8 @@
                     "preferred_channels",
                     "credit_days",
                     "credit_limit",
+                    "suspend_after_days",
+                    "credit_suspended",
                     "active",
                     "is_internal"
                   ]
@@ -22743,6 +22775,12 @@
           },
           "credit_limit": {
             "type": ["number", "null"]
+          },
+          "suspend_after_days": {
+            "type": ["integer", "null"],
+            "description": "Overdue days that suspend credit; null turns the suspension off for this customer.",
+            "minimum": 1,
+            "maximum": 365
           },
           "active": {
             "type": "boolean"

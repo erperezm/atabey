@@ -602,6 +602,8 @@
     "creditDaysHint": "0 means they pay on delivery.",
     "creditLimit": "Credit limit (RD$)",
     "creditLimitHint": "Optional. Leave empty for no limit.",
+    "suspendAfterDays": "Suspend credit after (days overdue)",
+    "suspendAfterDaysHint": "Credit sales are refused once an invoice is overdue by more than this. Empty never suspends.",
     "actions": "Actions",
     "edit": "Edit",
     "editOf": "Edit {{ name }}",

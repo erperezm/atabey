@@ -11,6 +11,7 @@ return [
     'allocation_total' => 'The batches add up to :given but the line needs :expected.',
     'customer_required' => 'A sale on credit needs a customer.',
     'customer_inactive' => 'That customer is not active.',
+    'credit_suspended' => 'Credit is suspended for this customer: they have invoices overdue for too long. Collect them or sell in cash.',
     'warehouse_inactive' => 'That warehouse is not active.',
     'already_voided' => 'This sale was already voided.',
     'delete_only_voided' => 'Only a voided sale can be deleted. Void it first.',

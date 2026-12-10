@@ -20,6 +20,8 @@ const customer = (id: number, name: string, active = true): Customer => ({
   preferred_channels: [],
   credit_days: 30,
   credit_limit: null,
+  suspend_after_days: 30,
+  credit_suspended: false,
   active,
   is_internal: false,
 });
