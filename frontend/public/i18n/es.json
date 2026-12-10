@@ -602,6 +602,8 @@
     "creditDaysHint": "0 significa que paga al recibir.",
     "creditLimit": "Límite de crédito (RD$)",
     "creditLimitHint": "Opcional. Déjalo vacío si no hay límite.",
+    "suspendAfterDays": "Suspender crédito tras (días de atraso)",
+    "suspendAfterDaysHint": "Se rechazan las ventas a crédito cuando una factura lleva más de estos días vencida. Vacío: nunca se suspende.",
     "actions": "Acciones",
     "edit": "Editar",
     "editOf": "Editar {{ name }}",

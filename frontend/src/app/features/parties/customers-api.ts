@@ -22,13 +22,20 @@ export interface Customer {
   credit_days: number;
   /** Pesos as a decimal string; null means no limit. */
   credit_limit: string | null;
+  /** Days overdue before credit is suspended (1–365); null never suspends. */
+  suspend_after_days: number | null;
+  /** True while an invoice is overdue by more than that; credit sales are refused. */
+  credit_suspended: boolean;
   active: boolean;
   /** The project's own customer for internal use; it cannot be deleted or deactivated. */
   is_internal: boolean;
 }
 
 /** What the form sends. */
-export type CustomerInput = Omit<Customer, 'id' | 'credit_limit' | 'is_internal'> & {
+export type CustomerInput = Omit<
+  Customer,
+  'id' | 'credit_limit' | 'is_internal' | 'credit_suspended'
+> & {
   credit_limit: number | null;
 };
 

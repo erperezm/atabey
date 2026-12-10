@@ -71,9 +71,13 @@ test.describe('customers', () => {
     await expect(page.getByText('The phone number is not valid.')).toBeVisible();
 
     await page.getByLabel('Phone', { exact: true }).fill('809-555-0101');
+    // Credit is suspended after 30 overdue days unless this customer's own limit says otherwise.
+    await expect(page.getByLabel(/^Suspend credit after/)).toHaveValue('30');
+    await page.getByLabel(/^Suspend credit after/).fill('45');
     await page.getByRole('button', { name: 'Save customer' }).click();
 
     await expect(page.getByRole('rowheader', { name: 'Colmado Sol' })).toBeVisible();
     await expect(page.getByRole('cell', { name: '+18095550101' })).toBeVisible();
+    expect(list[0].suspend_after_days).toBe(45);
   });
 });
