@@ -203,6 +203,32 @@ class PermissionsTest extends TestCase
         $this->assertFalse($user->fresh()->hasPermissionTo('members.manage'));
     }
 
+    public function test_an_old_migration_can_sync_before_the_grants_table_exists(): void
+    {
+        $project = Project::factory()->create();
+        $user = $this->member($project, ProjectRole::Operator);
+        DB::table('model_has_roles')->delete();
+
+        // Upgrading from a release older than the grants table: the sync must not read it.
+        $sync = new class extends PermissionSync
+        {
+            protected function grantsTableExists(): bool
+            {
+                return false;
+            }
+        };
+        $queries = [];
+        DB::listen(function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+        $sync->all();
+
+        $this->assertSame([], array_values(array_filter($queries, fn (string $sql): bool => str_contains($sql, 'permission_grants'))));
+        $this->assertSame(1, DB::table('model_has_roles')->count());
+        app(PermissionRegistrar::class)->setPermissionsTeamId($project->id);
+        $this->assertTrue($user->fresh()->hasPermissionTo('cost.view'));
+    }
+
     public function test_every_membership_has_the_matching_permission_role(): void
     {
         $project = Project::factory()->create();

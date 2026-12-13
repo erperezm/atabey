@@ -5,6 +5,7 @@ namespace App\Projects;
 use App\Models\PermissionGrant;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -68,8 +69,19 @@ class PermissionSync
 
     private function applyGrants(Project $project, User $user): void
     {
+        // Migrations older than the grants table sync permissions too; with no table there are no grants.
+        if (! $this->grantsTableExists()) {
+            return;
+        }
+
         $user->syncPermissions(PermissionGrant::query()->withoutGlobalScopes()
             ->where('project_id', $project->id)->where('user_id', $user->id)->pluck('permission')->all());
+    }
+
+    /** Whether `permission_grants` exists yet: it is created by a later migration than the first syncs. */
+    protected function grantsTableExists(): bool
+    {
+        return Schema::hasTable('permission_grants');
     }
 
     private function assign(User $user, ProjectRole $role): void
