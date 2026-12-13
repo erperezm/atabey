@@ -45,6 +45,9 @@ td {
   table {
     display: block;
     overflow-x: auto;
+    // The visually hidden labels inside are absolute: keep them in the scroll area, or they
+    // widen the whole page and the buttons of the last column cannot be reached.
+    position: relative;
   }
 }
 
