@@ -5,6 +5,8 @@
   },
   "layout": {
     "menu": {
+      "shrink": "Shrink menu",
+      "expiry": "Expiry",
       "toggle": "Toggle menu",
       "ariaLabel": "Main",
       "home": "Home",
@@ -12,6 +14,16 @@
       "profile": "Profile",
       "projects": "Projects",
       "users": "Users"
+    },
+    "sections": {
+      "general": "General",
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "inventory": "Inventory",
+      "accounting": "Accounting",
+      "reports": "Reports",
+      "settings": "Settings",
+      "platform": "Platform"
     },
     "language": {
       "label": "Language",
@@ -255,6 +267,10 @@
     "removeOf": "Remove {{ name }}"
   },
   "projectHome": {
+    "summary": "Summary of the project",
+    "rate": "Today's USD rate: {{ rate }}",
+    "rateMissing": "Today's USD rate is not set yet",
+    "menuHint": "Use the menu on the left to open any screen.",
     "role": "Your role: {{ role }}",
     "error": "We could not open this project.",
     "expiry": "{{ expired }} expired and {{ expiring }} expiring soon: see batches"

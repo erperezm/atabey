@@ -33,23 +33,77 @@
       id="side-menu"
       class="side-menu"
       [class.open]="menuOpen()"
+      [class.rail]="state.rail()"
       [attr.aria-label]="'layout.menu.ariaLabel' | transloco"
     >
-      <ul>
-        @for (item of menu(); track item.route) {
-          <li>
-            <a
-              [routerLink]="item.route"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-              (click)="closeMenu()"
-            >
-              <i [class]="item.icon" aria-hidden="true"></i>
-              <span>{{ item.labelKey | transloco }}</span>
-            </a>
-          </li>
-        }
-      </ul>
+      @for (section of sections(); track section.id) {
+        <section class="section">
+          <button
+            type="button"
+            class="section-title"
+            [attr.aria-expanded]="isOpen(section)"
+            [attr.aria-controls]="'section-' + section.id"
+            [disabled]="holdsCurrent(section)"
+            [title]="section.labelKey | transloco"
+            (click)="state.toggleSection(section.id)"
+          >
+            <i [class]="section.icon" aria-hidden="true"></i>
+            <span class="label">{{ section.labelKey | transloco }}</span>
+            <i
+              class="chevron pi"
+              [class.pi-chevron-down]="isOpen(section)"
+              [class.pi-chevron-right]="!isOpen(section)"
+              aria-hidden="true"
+            ></i>
+          </button>
+          @if (isOpen(section)) {
+            <ul [id]="'section-' + section.id">
+              @for (item of section.items; track item.link) {
+                <li>
+                  <a
+                    [routerLink]="item.link"
+                    [class.active]="item.link === current()"
+                    [class.featured]="item.featured"
+                    [attr.aria-current]="item.link === current() ? 'page' : null"
+                    [title]="item.labelKey | transloco"
+                    (click)="closeMenu()"
+                  >
+                    <i [class]="item.icon" aria-hidden="true"></i>
+                    <span class="label">{{ item.labelKey | transloco }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      <div class="foot">
+        <a
+          [routerLink]="profile.link"
+          [class.active]="url() === profile.link"
+          [title]="profile.labelKey | transloco"
+          (click)="closeMenu()"
+        >
+          <i [class]="profile.icon" aria-hidden="true"></i>
+          <span class="label">{{ profile.labelKey | transloco }}</span>
+        </a>
+        <button
+          type="button"
+          class="rail-toggle"
+          [attr.aria-label]="'layout.menu.shrink' | transloco"
+          [attr.aria-pressed]="state.rail()"
+          (click)="state.toggleRail()"
+        >
+          <i
+            class="pi"
+            [class.pi-angle-double-left]="!state.rail()"
+            [class.pi-angle-double-right]="state.rail()"
+            aria-hidden="true"
+          ></i>
+          <span class="label">{{ 'layout.menu.shrink' | transloco }}</span>
+        </button>
+      </div>
     </nav>
   }
 
@@ -57,7 +111,7 @@
     <div class="backdrop" (click)="closeMenu()" aria-hidden="true"></div>
   }
 
-  <main class="content">
+  <main class="content" [class.rail]="state.rail() && !!user()">
     <router-outlet />
   </main>
 </div>
