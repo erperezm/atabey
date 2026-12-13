@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounting\StockPoster;
 use App\Http\Requests\Shrinkage\ShrinkageRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Batch;
 use App\Models\Location;
 use App\Models\Project;
@@ -14,6 +16,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,14 +27,14 @@ use Illuminate\Validation\ValidationException;
  */
 class ShrinkageController extends Controller
 {
-    public function __construct(private readonly StockLedger $ledger) {}
+    public function __construct(private readonly StockLedger $ledger, private readonly StockPoster $books) {}
 
     /** The write-offs made, newest first; filter by `reason_id` or `batch_id`. */
     public function index(Request $request, Project $project): JsonResponse
     {
         /** @var LengthAwarePaginator<int, Shrinkage> $page */
         $page = Shrinkage::query()
-            ->with(['batch.product', 'location.warehouse', 'reason', 'creator'])
+            ->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])
             ->when($request->filled('reason_id'), fn ($q) => $q->where('shrinkage_reason_id', $request->integer('reason_id')))
             ->when($request->filled('batch_id'), fn ($q) => $q->where('batch_id', $request->integer('batch_id')))
             ->orderByDesc('id')
@@ -71,6 +74,7 @@ class ShrinkageController extends Controller
                 $shrinkage->save();
 
                 $this->ledger->move($batch, $location, MovementType::Shrinkage, (string) BigDecimal::of($quantity)->negated(), $shrinkage, $userId, $data['note'] ?? null);
+                $this->books->postShrinkage($shrinkage, $userId);
 
                 return $shrinkage;
             });
@@ -78,9 +82,38 @@ class ShrinkageController extends Controller
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         }
 
-        $shrinkage = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator'])->findOrFail($shrinkage->id);
+        $shrinkage = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])->findOrFail($shrinkage->id);
 
         return response()->json($this->present($shrinkage, $request->user()?->can('cost.view') === true), 201);
+    }
+
+    /** Voids a write-off with a reason (ATB-9.1): the goods come back to where they were taken from. */
+    public function void(VoidRequest $request, Project $project, Shrinkage $shrinkage): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($shrinkage, $userId, $reason): void {
+            $locked = Shrinkage::query()->whereKey($shrinkage->id)->lockForUpdate()->firstOrFail();
+            abort_if($locked->isVoided(), 409, __('shrinkage.already_voided'));
+
+            $this->ledger->move($locked->batch, $locked->location, MovementType::Reversal, $locked->quantity, $locked, $userId, $reason);
+            $this->books->voidShrinkage($locked, $userId);
+            $locked->markVoided($userId, $reason);
+        });
+
+        $fresh = Shrinkage::query()->with(['batch.product', 'location.warehouse', 'reason', 'creator', 'voider'])->findOrFail($shrinkage->id);
+
+        return response()->json($this->present($fresh, $request->user()?->can('cost.view') === true));
+    }
+
+    /** Deletes a voided write-off after review (ATB-9.2). The stock movements stay as history. */
+    public function destroy(Project $project, Shrinkage $shrinkage): Response
+    {
+        abort_unless($shrinkage->isVoided(), 409, __('shrinkage.delete_only_voided'));
+        $shrinkage->delete();
+
+        return response()->noContent();
     }
 
     /**
@@ -99,6 +132,7 @@ class ShrinkageController extends Controller
             'reason' => ['id' => $s->reason->id, 'name' => $s->reason->name],
             'quantity' => $s->quantity,
             'note' => $s->note,
+            'voided' => $s->voidSummary(),
             'created_by' => $s->creator?->name,
             'created_at' => $s->created_at?->toIso8601String(),
         ];

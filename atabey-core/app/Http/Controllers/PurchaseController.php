@@ -2,34 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Expenses\ExpenseAmounts;
-use App\Expenses\PaymentTerms;
+use App\Accounting\PurchasePoster;
+use App\Http\Requests\Purchasing\PurchaseCorrectionRequest;
 use App\Http\Requests\Purchasing\PurchaseListRequest;
 use App\Http\Requests\Purchasing\PurchaseRequest;
-use App\Models\Batch;
+use App\Http\Requests\VoidRequest;
 use App\Models\Project;
 use App\Models\Purchase;
 use App\Models\PurchaseExpense;
 use App\Models\PurchaseLine;
-use App\Models\Supplier;
 use App\Models\User;
 use App\Money\Currency;
-use App\Money\DailyRates;
 use App\Money\Money;
 use App\Money\Scale;
-use App\Numbering\DocumentNumbering;
-use App\Numbering\DocumentType;
-use App\Purchasing\PriceSuggester;
+use App\Payables\PayableLedger;
 use App\Purchasing\PurchaseCosting;
 use App\Purchasing\PurchaseStatus;
-use App\Stock\StockLedger;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
+use App\Purchasing\PurchaseVoider;
+use App\Purchasing\PurchaseWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,12 +35,11 @@ use Illuminate\Support\Facades\DB;
 class PurchaseController extends Controller
 {
     public function __construct(
-        private readonly DailyRates $rates,
-        private readonly ExpenseAmounts $amounts,
         private readonly PurchaseCosting $costing,
-        private readonly PriceSuggester $prices,
-        private readonly StockLedger $ledger,
-        private readonly DocumentNumbering $numbering,
+        private readonly PurchaseWriter $writer,
+        private readonly PurchaseVoider $voider,
+        private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
 
     /** One page of purchases, newest first; `q` looks in the supplier's name and its invoice number. */
@@ -55,7 +48,7 @@ class PurchaseController extends Controller
         $search = $request->string('q')->trim()->toString();
 
         $query = Purchase::query()
-            ->with(['supplier', 'creator', 'lines', 'expenses'])
+            ->with(['supplier', 'creator', 'voider', 'corrector', 'lines', 'expenses'])
             ->when($search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($inner) => $inner->where('supplier_invoice', 'like', $like)
@@ -91,11 +84,11 @@ class PurchaseController extends Controller
     public function store(PurchaseRequest $request, Project $project): JsonResponse
     {
         $purchase = DB::transaction(function () use ($request, $project): Purchase {
-            $purchase = new Purchase($this->header($request, $project));
+            $purchase = new Purchase($this->writer->header($request->validated(), $project));
             $purchase->created_by = $request->user()?->id;
             $purchase->save();
-            $this->saveLines($purchase, $request->validated('lines'));
-            $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
+            $this->writer->saveLines($purchase, $request->validated('lines'));
+            $this->writer->saveExpenses($purchase, $request->validated('expenses') ?? []);
 
             return $purchase;
         });
@@ -108,9 +101,9 @@ class PurchaseController extends Controller
         $this->assertEditable($purchase, $request->user());
 
         DB::transaction(function () use ($request, $project, $purchase): void {
-            $purchase->update($this->header($request, $project, $purchase));
-            $this->saveLines($purchase, $request->validated('lines'));
-            $this->saveExpenses($purchase, $request->validated('expenses') ?? []);
+            $purchase->update($this->writer->header($request->validated(), $project, $purchase));
+            $this->writer->saveLines($purchase, $request->validated('lines'));
+            $this->writer->saveExpenses($purchase, $request->validated('expenses') ?? []);
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
@@ -130,54 +123,66 @@ class PurchaseController extends Controller
             // Lock the row so two confirmations of the same draft cannot both receive the goods.
             $locked = Purchase::query()->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === PurchaseStatus::Draft, 409, __('purchases.already_confirmed'));
-            $locked->load(['lines.product', 'lines.packaging', 'lines.location.warehouse', 'expenses']);
 
-            foreach ($locked->lines as $line) {
-                abort_unless(BigDecimal::of($line->quantity)->isPositive(), 422, __('purchases.line_without_quantity'));
-                // A draft may lack the expiry while goods are still being received; the batch cannot.
-                abort_if($line->product->tracks_expiry && $line->expiry_date === null, 422, __('purchases.expiry_required'));
-                abort_unless($line->product->active, 422, __('purchases.product_inactive'));
-                abort_unless($line->location->active && $line->location->warehouse->active, 422, __('purchases.location_inactive'));
-            }
-
-            $costs = [];
-            foreach ($this->costing->for($locked) as $row) {
-                $costs[$row['line_id']] = $row;
-            }
-            foreach ($locked->lines as $line) {
-                $cost = $costs[$line->id];
-                $percent = $line->product->profit_percent ?? $project->profit_percent;
-                $suggestion = $this->prices->suggest($cost['final_unit_cost'], $percent, $project->profit_method);
-
-                $batch = new Batch([
-                    'product_id' => $line->product_id, 'batch_number' => $line->batch_number,
-                    'expiry_date' => $line->expiry_date, 'unit_cost' => $cost['final_unit_cost'],
-                ]);
-                $batch->save();
-                $this->ledger->receive($batch, $line->location, $cost['base_quantity'], $locked, $request->user()?->id, null);
-
-                $line->update([
-                    'batch_id' => $batch->id, 'final_unit_cost' => $cost['final_unit_cost'],
-                    'suggested_price' => $suggestion['price'], 'expected_margin' => $suggestion['margin'],
-                ]);
-            }
-
-            $locked->forceFill([
-                'status' => PurchaseStatus::Confirmed,
-                'number' => $this->numbering->next($project, DocumentType::Purchase),
-                'confirmed_at' => Carbon::now(),
-            ])->save();
+            $this->writer->confirm($locked, $project, $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($purchase), $request->user()));
     }
 
-    /** Only a draft is deleted here; removing confirmed records is ATB-9.2. */
+    /**
+     * Corrects a confirmed purchase as an admin (ATB-9.5): what it received leaves the stock, the
+     * header, lines and expenses are replaced by the corrected ones and the goods are received
+     * again at the new costs. The number and the date it was confirmed stay, and so does the rate
+     * of the document unless the admin sets another. Only possible while the goods are untouched,
+     * like voiding; otherwise the sale or movement that used them is voided first.
+     */
+    public function correct(PurchaseCorrectionRequest $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($request, $project, $purchase, $userId, $reason): void {
+            $locked = Purchase::query()->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === PurchaseStatus::Confirmed, 409, __('purchases.correct_only_confirmed'));
+
+            $this->voider->takeGoodsOut($locked, $userId, $reason);
+            $locked->update($this->writer->header($request->validated(), $project, $locked, keepRate: true));
+            $this->writer->saveLines($locked, $request->validated('lines'));
+            $this->writer->saveExpenses($locked, $request->validated('expenses') ?? []);
+            $this->writer->receive($locked->refresh(), $project, $userId);
+            $this->payables->sync($locked->refresh());
+            $this->books->post($locked, $userId);
+            $locked->markCorrected($userId, $reason);
+        });
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    /**
+     * Voids a confirmed purchase with a reason (ATB-9.1). The goods it received leave the stock;
+     * that is only possible while none of them was sold or moved.
+     */
+    public function void(VoidRequest $request, Project $project, Purchase $purchase): JsonResponse
+    {
+        $this->voider->void($purchase, $request->user()?->id, $request->string('reason')->toString());
+
+        return response()->json($this->present($this->fresh($purchase), $request->user()));
+    }
+
+    /**
+     * A draft is deleted by anyone who may delete; a voided purchase is deleted after review
+     * (ATB-9.2). A confirmed one stands: it is voided first. Its batches and stock movements stay,
+     * since they are the history of the stock.
+     */
     public function destroy(Request $request, Project $project, Purchase $purchase): Response
     {
-        $this->assertEditable($purchase, $request->user());
+        if ($purchase->status !== PurchaseStatus::Voided) {
+            $this->assertEditable($purchase, $request->user());
+        }
 
         DB::transaction(function () use ($purchase): void {
+            $this->payables->forget($purchase);
             $purchase->lines()->each(fn (PurchaseLine $line) => $line->delete());
             $purchase->expenses()->each(fn (PurchaseExpense $expense) => $expense->delete());
             $purchase->delete();
@@ -198,145 +203,9 @@ class PurchaseController extends Controller
         return $user !== null && ($purchase->created_by === $user->id || $user->can('purchases.correct'));
     }
 
-    /**
-     * The header as saved: the typed data plus what depends on it (rate, due date).
-     *
-     * @return array<string, mixed>
-     */
-    private function header(PurchaseRequest $request, Project $project, ?Purchase $purchase = null): array
-    {
-        $data = $request->safe()->except(['lines', 'expenses', 'exchange_rate']);
-        $currency = Currency::from($data['currency']);
-        $supplier = Supplier::query()->findOrFail($data['supplier_id']);
-
-        $data['proration_method'] ??= $project->proration_method->value;
-
-        return $data + $this->rate($request, $currency, $purchase) + [
-            // What is owed falls due the supplier's credit days after the purchase date.
-            'due_date' => $data['payment_terms'] === PaymentTerms::Credit->value
-                ? Carbon::parse($data['purchase_date'])->addDays($supplier->credit_days)->toDateString()
-                : null,
-        ];
-    }
-
-    /**
-     * The rate the document is saved with (ATB-5.2): pesos are 1; an admin's own rate for this
-     * document wins and is kept on later edits; otherwise the rate of the day, and without one
-     * nothing in dollars is saved (ATB-2.7).
-     *
-     * @return array{exchange_rate: string, rate_overridden: bool}
-     */
-    private function rate(PurchaseRequest $request, Currency $currency, ?Purchase $purchase): array
-    {
-        if ($currency === Currency::DOP) {
-            return ['exchange_rate' => '1.000000', 'rate_overridden' => false];
-        }
-        if ($request->filled('exchange_rate')) {
-            return ['exchange_rate' => (string) BigDecimal::of((string) $request->input('exchange_rate'))->toScale(Scale::RATE, RoundingMode::HalfUp), 'rate_overridden' => true];
-        }
-        if ($purchase !== null && $purchase->rate_overridden && $purchase->currency === $currency->value) {
-            return ['exchange_rate' => $purchase->exchange_rate, 'rate_overridden' => true];
-        }
-
-        return ['exchange_rate' => $this->rates->requireToday()->value(), 'rate_overridden' => false];
-    }
-
-    /**
-     * Makes the purchase's lines the ones sent: those with an `id` are updated, the rest created,
-     * and any line not sent is removed.
-     *
-     * @param  list<array<string, mixed>>  $lines
-     */
-    private function saveLines(Purchase $purchase, array $lines): void
-    {
-        $existing = $purchase->lines()->get()->keyBy('id');
-        $kept = [];
-
-        // The validator may hand the lines back out of order (those with an id first); typed order rules.
-        ksort($lines);
-        foreach (array_values($lines) as $position => $data) {
-            $values = [
-                'position' => $position + 1,
-                'product_id' => $data['product_id'],
-                'packaging_id' => $data['packaging_id'] ?? null,
-                'quantity' => $data['quantity'],
-                'expected_quantity' => $data['expected_quantity'] ?? null,
-                'unit_cost' => $data['unit_cost'],
-                'batch_number' => $data['batch_number'] ?? null,
-                'expiry_date' => $data['expiry_date'] ?? null,
-                'location_id' => $data['location_id'],
-                'proration_percent' => $data['proration_percent'] ?? null,
-            ];
-            $line = ! empty($data['id']) ? $existing->get($data['id']) : null;
-            if ($line === null) {
-                $line = new PurchaseLine($values);
-                $line->purchase_id = $purchase->id;
-                $line->save();
-            } else {
-                $line->update($values);
-            }
-            $kept[] = $line->id;
-        }
-
-        $existing->except($kept)->each(fn (PurchaseLine $line) => $line->delete());
-    }
-
-    /**
-     * Makes the purchase's expenses the ones sent, like the lines. Each takes today's rate when it
-     * is in dollars, and keeps its own rate on later edits while its currency does not change.
-     *
-     * @param  list<array<string, mixed>>  $expenses
-     */
-    private function saveExpenses(Purchase $purchase, array $expenses): void
-    {
-        $existing = $purchase->expenses()->get()->keyBy('id');
-        $kept = [];
-
-        ksort($expenses);
-        foreach (array_values($expenses) as $position => $data) {
-            $currency = Currency::from($data['currency']);
-            $expense = ! empty($data['id']) ? $existing->get($data['id']) : null;
-            $amounts = $this->amounts->for($currency, (string) $data['amount']);
-            if ($expense !== null && $expense->currency === $currency->value && $currency !== Currency::DOP) {
-                // Same dollars, same rate as before: editing a draft does not move its cost.
-                $amounts = $this->amountsAt($expense->exchange_rate, $currency, (string) $data['amount']);
-            }
-            $values = [
-                'position' => $position + 1,
-                'expense_category_id' => $data['expense_category_id'],
-                'description' => $data['description'],
-                'supplier_id' => $data['supplier_id'] ?? null,
-                'currency' => $currency->value,
-                'amount' => $data['amount'],
-            ] + $amounts;
-            if ($expense === null) {
-                $expense = new PurchaseExpense($values);
-                $expense->purchase_id = $purchase->id;
-                $expense->save();
-            } else {
-                $expense->update($values);
-            }
-            $kept[] = $expense->id;
-        }
-
-        $existing->except($kept)->each(fn (PurchaseExpense $expense) => $expense->delete());
-    }
-
-    /**
-     * An amount in pesos at a rate already stored.
-     *
-     * @return array{exchange_rate: string, amount_dop: string}
-     */
-    private function amountsAt(string $rate, Currency $currency, string $amount): array
-    {
-        $pesos = Money::of($amount, $currency)->times($rate)->rounded(Scale::TOTAL);
-
-        return ['exchange_rate' => $rate, 'amount_dop' => $pesos->amount(Scale::TOTAL)];
-    }
-
     private function fresh(Purchase $purchase): Purchase
     {
-        return $purchase->refresh()->load(['supplier', 'creator', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse', 'expenses.category', 'expenses.supplier']);
+        return $purchase->refresh()->load(['supplier', 'creator', 'voider', 'corrector', 'lines.product.unit', 'lines.packaging', 'lines.location.warehouse', 'expenses.category', 'expenses.supplier']);
     }
 
     /**
@@ -371,6 +240,8 @@ class PurchaseController extends Controller
             'total_dop' => $this->inPesos($total, $purchase)->amount(Scale::TOTAL),
             'created_by' => $purchase->creator === null ? null : ['id' => $purchase->creator->id, 'name' => $purchase->creator->name],
             'confirmed_at' => $purchase->confirmed_at?->toIso8601String(),
+            'voided' => $purchase->voidSummary(),
+            'corrected' => $purchase->correctionSummary(),
             // Whether the person asking may change it, so the screen can offer it.
             'editable' => $purchase->status === PurchaseStatus::Draft && $this->mayEdit($purchase, $user),
         ];

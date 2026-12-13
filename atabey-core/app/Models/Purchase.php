@@ -4,6 +4,11 @@ namespace App\Models;
 
 use App\Audit\Audited;
 use App\Expenses\PaymentTerms;
+use App\Models\Concerns\CanBeCorrected;
+use App\Models\Concerns\CanBeVoided;
+use App\Money\Currency;
+use App\Money\Money;
+use App\Money\Scale;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
 use App\Projects\ProrationMethod;
@@ -43,7 +48,7 @@ use Illuminate\Support\Carbon;
  */
 class Purchase extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeCorrected, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -70,6 +75,8 @@ class Purchase extends Model
             'rate_overridden' => 'boolean',
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
+            'voided_at' => 'datetime',
+            'corrected_at' => 'datetime',
             'number' => 'integer',
         ];
     }
@@ -98,9 +105,27 @@ class Purchase extends Model
         return $this->hasMany(PurchaseExpense::class)->orderBy('position');
     }
 
+    /** The number of the supplier's own invoice, as printed on it. */
+    public function supplierDocument(): ?string
+    {
+        return $this->supplier_invoice;
+    }
+
     /** `PUR-000012`, or null while it is a draft. */
     public function reference(): ?string
     {
         return $this->number === null ? null : DocumentType::Purchase->reference($this->number);
+    }
+
+    /** What the supplier invoiced: the sum of the lines, in the currency of the purchase. */
+    public function invoiceTotal(): Money
+    {
+        $currency = Currency::from($this->currency);
+        $total = Money::zero($currency);
+        foreach ($this->lines as $line) {
+            $total = $total->plus(Money::of($line->unit_cost, $currency)->times($line->quantity)->rounded(Scale::TOTAL));
+        }
+
+        return $total;
     }
 }

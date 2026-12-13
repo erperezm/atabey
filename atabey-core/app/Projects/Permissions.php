@@ -37,6 +37,7 @@ final class Permissions
         'stats.purchases.view' => ProjectRole::Viewer,
         'stats.inventory.view' => ProjectRole::Viewer,
         'stats.finance.view' => ProjectRole::Admin,
+        'reports.view' => ProjectRole::Admin,      // profitability and valuation reports (ATB-12.1, ATB-12.2)
         'members.manage' => ProjectRole::Admin,
         'settings.manage' => ProjectRole::Admin,
         'exchange_rate.set' => ProjectRole::Admin,
@@ -44,9 +45,14 @@ final class Permissions
         'stock.view' => ProjectRole::Viewer,       // see what there is and where (ATB-7.2)
         'stock.transfer' => ProjectRole::Operator, // move stock between locations of a warehouse (ATB-7.3)
         'stock.shrink' => ProjectRole::Operator,   // write off goods as shrinkage (ATB-7.4)
+        'stock.delete' => ProjectRole::Admin,      // delete voided transfers and write-offs after review (ATB-9.2)
         'stock.count' => ProjectRole::Admin,       // count the stock and adjust the differences (ATB-7.6)
         'warehouses.manage' => ProjectRole::Admin, // define the warehouses of the project (ATB-7.1)
         'locations.manage' => ProjectRole::Admin,  // define where in the warehouse batches are kept (ATB-7.1)
+        'accounts.view' => ProjectRole::Admin,     // read the chart of accounts and the books (ATB-16.1)
+        'accounts.manage' => ProjectRole::Admin,   // add, rename and switch off accounts (ATB-16.1)
+        'recurring_expenses.manage' => ProjectRole::Admin, // keep the monthly expenses that become drafts by themselves (ATB-5.9)
+        'printers.manage' => ProjectRole::Admin,   // pair, rename and revoke print agents (ATB-13.13)
     ];
 
     /**

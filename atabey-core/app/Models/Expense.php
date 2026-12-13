@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Audit\Audited;
 use App\Expenses\ExpenseStatus;
 use App\Expenses\PaymentTerms;
+use App\Models\Concerns\CanBeVoided;
 use App\Numbering\DocumentType;
 use App\Projects\BelongsToProject;
 use Illuminate\Database\Eloquent\Model;
@@ -38,7 +39,7 @@ use Illuminate\Support\Carbon;
  */
 class Expense extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = [
@@ -62,6 +63,7 @@ class Expense extends Model
             'expense_date' => 'date',
             'due_date' => 'date',
             'confirmed_at' => 'datetime',
+            'voided_at' => 'datetime',
             'number' => 'integer',
         ];
     }
@@ -82,6 +84,12 @@ class Expense extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** The number of the supplier's own receipt (NCF), as printed on it. */
+    public function supplierDocument(): ?string
+    {
+        return $this->receipt_number;
     }
 
     /** `EXP-000012`, or null while it is a draft. */

@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $batch_id
  * @property int $location_id
  * @property numeric-string $quantity In base units
+ * @property numeric-string $returned_quantity How much of it came back in customer returns (ATB-8.4)
  * @property numeric-string $unit_cost Cost of one base unit of the batch when it was sold
+ * @property-read SaleLine $line
  * @property-read Batch $batch
  * @property-read Location $location
  */
@@ -30,6 +32,12 @@ class SaleLineBatch extends Model
     protected function auditLogName(): string
     {
         return 'sale_line_batches';
+    }
+
+    /** @return BelongsTo<SaleLine, $this> */
+    public function line(): BelongsTo
+    {
+        return $this->belongsTo(SaleLine::class, 'sale_line_id');
     }
 
     /** @return BelongsTo<Batch, $this> */

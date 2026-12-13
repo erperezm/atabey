@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\AuthenticateAgent;
 use App\Http\Middleware\EndSessionsWithOldPassword;
 use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnsurePlatformAdmin;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Per-user request limit for the whole API; the limiter itself is defined in AppServiceProvider.
         $middleware->throttleApi();
         $middleware->alias([
+            'agent.token' => AuthenticateAgent::class,
             'project.member' => EnsureProjectMember::class,
             'platform.admin' => EnsurePlatformAdmin::class,
             'project.manager' => EnsureProjectManager::class,

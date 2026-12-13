@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Accounting\DefaultChart;
+use App\Accounting\MappedAccounts;
 use App\Audit\Audited;
 use App\Expenses\DefaultExpenseCategories;
 use App\Money\Currency;
@@ -53,6 +55,10 @@ class Project extends Model
             app(InternalCustomer::class)->ensureFor($project);
             // ...and the main warehouse, with its general location, where goods are kept (ATB-7.1).
             app(DefaultLocation::class)->ensureFor($project);
+            // ...and the chart of accounts of its books (ATB-16.1).
+            app(DefaultChart::class)->ensureFor($project);
+            // ...and each job of the books pointed at its standard account (ATB-16.2).
+            app(MappedAccounts::class)->ensureDefaultsFor($project);
             // ...and the usual expense categories (ATB-5.8).
             app(DefaultExpenseCategories::class)->ensureFor($project);
             // ...and the usual reasons for losing goods (ATB-7.4).

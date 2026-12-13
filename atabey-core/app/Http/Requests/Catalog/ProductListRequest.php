@@ -28,6 +28,8 @@ class ProductListRequest extends FormRequest
             'sort' => ['sometimes', Rule::in(self::SORTS)],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            // Also send each product's packagings, for screens that sell by the box (ATB-13.12).
+            'with_packagings' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Requests\Parties\CustomerRequest;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Parties\TaxId;
+use App\Sales\CreditSuspension;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -17,6 +18,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  */
 class CustomerController extends Controller
 {
+    public function __construct(private readonly CreditSuspension $suspension) {}
+
     /** One page of customers by name; `q` looks in name, email, tax number and phones. */
     public function index(CustomerListRequest $request, Project $project): JsonResponse
     {
@@ -106,6 +109,8 @@ class CustomerController extends Controller
             'preferred_channels' => $customer->preferred_channels,
             'credit_days' => $customer->credit_days,
             'credit_limit' => $customer->credit_limit,
+            'suspend_after_days' => $customer->suspend_after_days,
+            'credit_suspended' => $this->suspension->isSuspended($customer),
             'active' => $customer->active,
             'is_internal' => $customer->is_internal,
         ];

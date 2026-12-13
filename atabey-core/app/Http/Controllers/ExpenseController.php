@@ -2,23 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Expenses\ExpenseAmounts;
+use App\Accounting\PurchasePoster;
 use App\Expenses\ExpenseStatus;
-use App\Expenses\PaymentTerms;
+use App\Expenses\ExpenseWriter;
 use App\Http\Requests\Expenses\ExpenseListRequest;
 use App\Http\Requests\Expenses\ExpenseRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Supplier;
 use App\Models\User;
-use App\Money\Currency;
-use App\Numbering\DocumentNumbering;
-use App\Numbering\DocumentType;
+use App\Payables\PayableLedger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,8 +28,9 @@ use Illuminate\Support\Facades\DB;
 class ExpenseController extends Controller
 {
     public function __construct(
-        private readonly ExpenseAmounts $amounts,
-        private readonly DocumentNumbering $numbering,
+        private readonly ExpenseWriter $writer,
+        private readonly PayableLedger $payables,
+        private readonly PurchasePoster $books,
     ) {}
 
     /** One page of expenses, newest first; `q` looks in description, receipt number and supplier. */
@@ -40,7 +39,7 @@ class ExpenseController extends Controller
         $search = $request->string('q')->trim()->toString();
 
         $query = Expense::query()
-            ->with(['category', 'supplier', 'creator'])
+            ->with(['category', 'supplier', 'creator', 'voider'])
             ->when($search !== '', function ($q) use ($search): void {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($inner) => $inner->where('description', 'like', $like)
@@ -71,12 +70,12 @@ class ExpenseController extends Controller
 
     public function show(Request $request, Project $project, Expense $expense): JsonResponse
     {
-        return response()->json($this->present($expense->load(['category', 'supplier', 'creator']), $request->user()));
+        return response()->json($this->present($expense->load(['category', 'supplier', 'creator', 'voider']), $request->user()));
     }
 
     public function store(ExpenseRequest $request, Project $project): JsonResponse
     {
-        $expense = new Expense($this->values($request));
+        $expense = new Expense($this->writer->values($request->validated()));
         $expense->created_by = $request->user()?->id;
         $expense->save();
 
@@ -87,7 +86,7 @@ class ExpenseController extends Controller
     {
         $this->assertEditable($expense, $request->user());
 
-        $expense->update($this->values($request));
+        $expense->update($this->writer->values($request->validated()));
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
     }
@@ -97,31 +96,50 @@ class ExpenseController extends Controller
     {
         $this->assertEditable($expense, $request->user());
 
-        DB::transaction(function () use ($expense, $project): void {
+        DB::transaction(function () use ($expense, $project, $request): void {
             // Lock the row so two confirmations of the same draft cannot both get a number.
             $locked = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === ExpenseStatus::Draft, 409, __('expenses.already_confirmed'));
 
-            // A dollar expense needs today's rate, and takes it, at the moment it is confirmed.
-            $amounts = $this->amounts->for(Currency::from($locked->currency), $locked->amount);
-            $locked->forceFill($amounts + [
-                'status' => ExpenseStatus::Confirmed,
-                'number' => $this->numbering->next($project, DocumentType::Expense),
-                'confirmed_at' => Carbon::now(),
-            ])->save();
+            $this->writer->confirm($locked, $project, $request->user()?->id);
         });
 
         return response()->json($this->present($this->fresh($expense), $request->user()));
     }
 
-    /** Only a draft is deleted here; removing confirmed records is ATB-9.2. */
+    /**
+     * Voids a confirmed expense with a reason (ATB-9.1). It stays on record but stops counting.
+     * Voiding it twice, or at the same moment as someone else, changes nothing the second time.
+     */
+    public function void(VoidRequest $request, Project $project, Expense $expense): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($expense, $userId, $reason): void {
+            $locked = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === ExpenseStatus::Confirmed, 409, __('expenses.void_only_confirmed'));
+
+            $locked->forceFill(['status' => ExpenseStatus::Voided])->save();
+            $locked->markVoided($userId, $reason);
+            $this->payables->void($locked);
+            $this->books->voidExpense($locked, $userId);
+        });
+
+        return response()->json($this->present($this->fresh($expense), $request->user()));
+    }
+
+    /** A draft, or an expense voided and then reviewed (ATB-9.2), is deleted; a confirmed one is voided first. */
     public function destroy(Project $project, Expense $expense): Response|JsonResponse
     {
-        if ($expense->status !== ExpenseStatus::Draft) {
+        if (! in_array($expense->status, [ExpenseStatus::Draft, ExpenseStatus::Voided], true)) {
             return response()->json(['message' => __('expenses.not_draft')], 409);
         }
 
-        $expense->delete();
+        DB::transaction(function () use ($expense): void {
+            $this->payables->forget($expense);
+            $expense->delete();
+        });
 
         return response()->noContent();
     }
@@ -138,29 +156,9 @@ class ExpenseController extends Controller
         return $user !== null && ($expense->created_by === $user->id || $user->can('expenses.correct'));
     }
 
-    /**
-     * What is saved: the typed data plus what depends on it (rate, pesos, due date).
-     *
-     * @return array<string, mixed>
-     */
-    private function values(ExpenseRequest $request): array
-    {
-        $data = $request->validated();
-        $currency = Currency::from($data['currency']);
-        $credit = $data['payment_terms'] === PaymentTerms::Credit->value;
-        $supplier = $credit ? Supplier::query()->find($data['supplier_id']) : null;
-
-        return $data + $this->amounts->for($currency, (string) $data['amount']) + [
-            // What is owed falls due the supplier's credit days after the expense date.
-            'due_date' => $supplier === null
-                ? null
-                : Carbon::parse($data['expense_date'])->addDays($supplier->credit_days)->toDateString(),
-        ];
-    }
-
     private function fresh(Expense $expense): Expense
     {
-        return $expense->refresh()->load(['category', 'supplier', 'creator']);
+        return $expense->refresh()->load(['category', 'supplier', 'creator', 'voider']);
     }
 
     /**
@@ -186,6 +184,7 @@ class ExpenseController extends Controller
             'amount_dop' => $expense->amount_dop,
             'created_by' => $expense->creator === null ? null : ['id' => $expense->creator->id, 'name' => $expense->creator->name],
             'confirmed_at' => $expense->confirmed_at?->toIso8601String(),
+            'voided' => $expense->voidSummary(),
             // Whether the person asking may change and confirm it, so the screen can offer it.
             'editable' => $expense->status === ExpenseStatus::Draft && $this->mayEdit($expense, $user),
         ];

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Stock\StockShipmentRequest;
 use App\Http\Requests\Stock\StockTransferRequest;
 use App\Http\Requests\Stock\StockTransitRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Batch;
 use App\Models\Location;
 use App\Models\Project;
@@ -14,12 +15,13 @@ use App\Stock\InsufficientStockException;
 use App\Stock\MovementType;
 use App\Stock\StockLedger;
 use App\Stock\TransferStatus;
+use App\Stock\TransferWriter;
 use App\Warehouse\DefaultLocation;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -31,14 +33,14 @@ use InvalidArgumentException;
  */
 class StockTransferController extends Controller
 {
-    public function __construct(private readonly StockLedger $ledger, private readonly DefaultLocation $defaults) {}
+    public function __construct(private readonly StockLedger $ledger, private readonly DefaultLocation $defaults, private readonly TransferWriter $transfers) {}
 
     /** The moves made, newest first; `status=in_transit` lists only what is on its way. */
     public function index(Request $request, Project $project): JsonResponse
     {
         /** @var LengthAwarePaginator<int, StockTransfer> $page */
         $page = StockTransfer::query()
-            ->with(['batch.product', 'from.warehouse', 'to.warehouse', 'toWarehouse', 'creator', 'receiver'])
+            ->with(['batch.product', 'from.warehouse', 'to.warehouse', 'toWarehouse', 'creator', 'receiver', 'voider'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
             ->orderByDesc('id')
             ->paginate($request->integer('per_page', 25));
@@ -64,21 +66,7 @@ class StockTransferController extends Controller
         $userId = $request->user()?->id;
 
         try {
-            $transfer = DB::transaction(function () use ($batch, $from, $to, $quantity, $data, $userId): StockTransfer {
-                $transfer = new StockTransfer([
-                    'batch_id' => $batch->id, 'from_location_id' => $from->id, 'to_location_id' => $to->id,
-                    'quantity' => $quantity, 'note' => $data['note'] ?? null,
-                    'status' => TransferStatus::Completed, 'to_warehouse_id' => $to->warehouse_id,
-                ]);
-                $transfer->created_by = $userId;
-                $transfer->save();
-
-                // Out first: it fails when the origin does not hold that much.
-                $this->ledger->move($batch, $from, MovementType::TransferOut, (string) BigDecimal::of($quantity)->negated(), $transfer, $userId, $data['note'] ?? null);
-                $this->ledger->move($batch, $to, MovementType::TransferIn, $quantity, $transfer, $userId, $data['note'] ?? null);
-
-                return $transfer;
-            });
+            $transfer = DB::transaction(fn (): StockTransfer => $this->transfers->move($batch, $from, $to, $quantity, $data['note'] ?? null, $userId));
         } catch (InsufficientStockException $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         } catch (InvalidArgumentException $e) {
@@ -101,17 +89,7 @@ class StockTransferController extends Controller
         $userId = $request->user()?->id;
 
         try {
-            $transfer = DB::transaction(function () use ($batch, $from, $quantity, $data, $userId): StockTransfer {
-                $transfer = new StockTransfer([
-                    'batch_id' => $batch->id, 'from_location_id' => $from->id, 'to_warehouse_id' => $data['to_warehouse_id'],
-                    'quantity' => $quantity, 'note' => $data['note'] ?? null, 'status' => TransferStatus::InTransit,
-                ]);
-                $transfer->created_by = $userId;
-                $transfer->save();
-                $this->ledger->move($batch, $from, MovementType::TransferOut, (string) BigDecimal::of($quantity)->negated(), $transfer, $userId, $data['note'] ?? null);
-
-                return $transfer;
-            });
+            $transfer = DB::transaction(fn (): StockTransfer => $this->transfers->ship($batch, $from, (int) $data['to_warehouse_id'], $quantity, $data['note'] ?? null, $userId));
         } catch (InsufficientStockException $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);
         }
@@ -150,15 +128,7 @@ class StockTransferController extends Controller
                     throw ValidationException::withMessages(['location_id' => __('stock.location_of_other_warehouse')]);
                 }
 
-                $batch = Batch::query()->findOrFail($locked->batch_id);
-                $this->ledger->move($batch, $location, MovementType::TransferIn, $locked->quantity, $locked, $userId, $locked->note);
-                // A cancelled transfer keeps the place it was meant for empty: the goods never got there.
-                $locked->forceFill([
-                    'status' => $final,
-                    'to_location_id' => $final === TransferStatus::Received ? $location->id : null,
-                    'received_at' => Carbon::now(),
-                    'received_by' => $userId,
-                ])->save();
+                $this->transfers->land($locked, $final, $location, $userId);
             });
         } catch (InvalidArgumentException $e) {
             throw ValidationException::withMessages(['location_id' => $e->getMessage()]);
@@ -167,9 +137,50 @@ class StockTransferController extends Controller
         return response()->json($this->present($this->fresh($transfer)));
     }
 
+    /**
+     * Voids a transfer that was made or received (ATB-9.1): the goods go back to the place they
+     * left. If they are no longer where they arrived (sold or moved on), it cannot be voided.
+     * Goods still in transit are called back with the cancel action instead.
+     */
+    public function void(VoidRequest $request, Project $project, StockTransfer $transfer): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        $reason = $request->string('reason')->toString();
+
+        DB::transaction(function () use ($transfer, $userId, $reason): void {
+            $locked = StockTransfer::query()->whereKey($transfer->id)->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($locked->status, [TransferStatus::Completed, TransferStatus::Received], true), 409, __('stock.void_not_possible'));
+
+            $batch = Batch::query()->findOrFail($locked->batch_id);
+            $arrived = Location::query()->findOrFail($locked->to_location_id);
+            $origin = Location::query()->findOrFail($locked->from_location_id);
+
+            try {
+                $this->ledger->move($batch, $arrived, MovementType::Reversal, (string) BigDecimal::of($locked->quantity)->negated(), $locked, $userId, $reason);
+            } catch (InsufficientStockException) {
+                abort(409, __('stock.void_goods_moved'));
+            }
+            $this->ledger->move($batch, $origin, MovementType::Reversal, $locked->quantity, $locked, $userId, $reason);
+
+            $locked->forceFill(['status' => TransferStatus::Voided])->save();
+            $locked->markVoided($userId, $reason);
+        });
+
+        return response()->json($this->present($this->fresh($transfer)));
+    }
+
+    /** Deletes a voided transfer after review (ATB-9.2). The stock movements stay as history. */
+    public function destroy(Project $project, StockTransfer $transfer): Response
+    {
+        abort_unless($transfer->status === TransferStatus::Voided, 409, __('stock.delete_only_voided'));
+        $transfer->delete();
+
+        return response()->noContent();
+    }
+
     private function fresh(StockTransfer $transfer): StockTransfer
     {
-        return $transfer->refresh()->load(['batch.product', 'from.warehouse', 'to.warehouse', 'toWarehouse', 'creator', 'receiver']);
+        return $transfer->refresh()->load(['batch.product', 'from.warehouse', 'to.warehouse', 'toWarehouse', 'creator', 'receiver', 'voider']);
     }
 
     /**
@@ -191,6 +202,7 @@ class StockTransferController extends Controller
             'received_by' => $transfer->receiver === null ? null : ['id' => $transfer->receiver->id, 'name' => $transfer->receiver->name],
             'quantity' => $transfer->quantity,
             'note' => $transfer->note,
+            'voided' => $transfer->voidSummary(),
             'created_by' => $transfer->creator === null ? null : ['id' => $transfer->creator->id, 'name' => $transfer->creator->name],
         ];
     }

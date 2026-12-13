@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property list<string> $preferred_channels
  * @property int $credit_days
  * @property numeric-string|null $credit_limit Null: no limit
+ * @property int|null $suspend_after_days Days overdue before credit is suspended; null: never
  * @property bool $active
  * @property bool $is_internal The project's own customer for internal use (ATB-4.3)
  */
@@ -35,7 +36,7 @@ class Customer extends Model
     /** @var list<string> */
     protected $fillable = [
         'document_type', 'document_number', 'name', 'email', 'phone', 'whatsapp', 'telegram',
-        'preferred_channels', 'credit_days', 'credit_limit', 'active', 'is_internal',
+        'preferred_channels', 'credit_days', 'credit_limit', 'suspend_after_days', 'active', 'is_internal',
     ];
 
     /**
@@ -61,6 +62,7 @@ class Customer extends Model
         return [
             'preferred_channels' => 'array',
             'credit_days' => 'integer',
+            'suspend_after_days' => 'integer',
             'active' => 'boolean',
             'is_internal' => 'boolean',
         ];

@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Sales;
 
+use App\Payments\PaymentMethod;
 use App\Rules\ExistsInProject;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /** A sale to process (ATB-8.1, ATB-8.2): who buys, how it is paid and the lines with their batches. */
 class SaleRequest extends FormRequest
@@ -32,6 +34,8 @@ class SaleRequest extends FormRequest
             'warehouse_id' => ['nullable', 'integer', new ExistsInProject('warehouses')],
             'sold_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'payment_type' => ['required', 'in:cash,credit'],
+            // How a cash sale was paid; cash when left out.
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
             'note' => ['nullable', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:1', 'max:200'],
             'lines.*.product_id' => ['required', 'integer', new ExistsInProject('products')],

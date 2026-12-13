@@ -72,6 +72,8 @@ class CustomerRequest extends FormRequest
             'preferred_channels.*' => ['string', Rule::in(Customer::CHANNELS)],
             'credit_days' => ['required', 'integer', 'min:0', 'max:365'],
             'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99', 'decimal:0,2'],
+            // Overdue days that suspend credit; null turns the suspension off for this customer.
+            'suspend_after_days' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:365'],
             'active' => ['sometimes', 'boolean'],
         ];
     }

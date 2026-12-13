@@ -2,22 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Sales\SaleCorrectionRequest;
+use App\Http\Requests\Sales\SalePreviewRequest;
 use App\Http\Requests\Sales\SaleRequest;
+use App\Http\Requests\VoidRequest;
 use App\Models\Customer;
 use App\Models\Packaging;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Sale;
 use App\Models\SaleLine;
+use App\Models\SaleLineBatch;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Numbering\DocumentType;
+use App\Sales\CreditSuspension;
+use App\Sales\CreditWarnings;
+use App\Sales\InvoicePdf;
+use App\Sales\SalePayments;
 use App\Sales\SaleProcessor;
+use App\Sales\SaleVoider;
 use App\Warehouse\UserWarehouse;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Invoices of goods sold (ATB-8.1, ATB-8.2). A sale is processed at once: stock, cost and profit included. */
@@ -26,6 +37,10 @@ class SaleController extends Controller
     public function __construct(
         private readonly SaleProcessor $processor,
         private readonly UserWarehouse $userWarehouse,
+        private readonly SaleVoider $voider,
+        private readonly SalePayments $payments,
+        private readonly CreditWarnings $warnings,
+        private readonly CreditSuspension $suspension,
     ) {}
 
     /** The sales made, newest first; filter by `customer_id`, `from` and `to` (dates). */
@@ -33,7 +48,7 @@ class SaleController extends Controller
     {
         /** @var LengthAwarePaginator<int, Sale> $page */
         $page = Sale::query()
-            ->with(['customer', 'seller', 'warehouse'])
+            ->with(['customer', 'seller', 'warehouse', 'voider', 'corrector'])
             ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
             ->when($request->filled('from'), fn ($q) => $q->whereDate('sold_on', '>=', $request->string('from')->toString()))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('sold_on', '<=', $request->string('to')->toString()))
@@ -58,6 +73,17 @@ class SaleController extends Controller
         return response()->json($this->present($this->loaded($sale), $request->user()?->can('cost.view') === true, true));
     }
 
+    /** The full-page PDF of an invoice, the one that is sent to the customer (ATB-13.7). */
+    public function pdf(Project $project, Sale $sale, InvoicePdf $pdf): Response
+    {
+        $sale = $this->loaded($sale);
+
+        return response($pdf->render($sale), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.DocumentType::Invoice->reference((int) $sale->number).'.pdf"',
+        ]);
+    }
+
     public function store(SaleRequest $request, Project $project): JsonResponse
     {
         $user = $request->user();
@@ -71,9 +97,70 @@ class SaleController extends Controller
         ['sale' => $sale, 'created' => $created] = $this->processor->process($project, $user, $warehouse, $data);
 
         return response()->json(
-            $this->present($this->loaded($sale), $user->can('cost.view') === true, true),
+            $this->present($this->loaded($sale), $user->can('cost.view') === true, true)
+                // A credit sale to a customer over their limit or with overdue invoices still goes through.
+                + ['warnings' => $created ? $this->warnings->for($sale) : []],
             $created ? 201 : 200,
         );
+    }
+
+    /**
+     * What a sale would come to, without saving it (ATB-13.5): prices, discounts, ITBIS and
+     * totals as processing would work them out. The same rules on who may change a price apply.
+     */
+    public function preview(SalePreviewRequest $request, Project $project): JsonResponse
+    {
+        $data = $request->validated();
+        $this->authorizeChanges($request, $data);
+
+        return response()->json($this->processor->preview($project, $data));
+    }
+
+    /**
+     * Corrects a processed sale as an admin (ATB-9.5): same data as a new sale plus the reason.
+     * The stock of the old lines goes back and the sale is worked out again; its number stays.
+     */
+    public function correct(SaleCorrectionRequest $request, Project $project, Sale $sale): JsonResponse
+    {
+        $user = $request->user();
+        abort_if($user === null, 401);
+        $data = $request->validated();
+
+        $this->authorizeChanges($request, $data);
+        $this->assertCustomer($data, $sale->id);
+        $warehouse = $this->warehouse($project, $user, array_merge($data, ['warehouse_id' => $data['warehouse_id'] ?? $sale->warehouse_id]));
+
+        $this->processor->correct($project, $sale, $user, $warehouse, $data, (string) $data['reason']);
+
+        return response()->json($this->present($this->loaded($sale), $user->can('cost.view') === true, true));
+    }
+
+    /** Voids a sale with a reason (ATB-9.1): the goods go back to their batches, the invoice stays. */
+    public function void(VoidRequest $request, Project $project, Sale $sale): JsonResponse
+    {
+        $this->voider->void($sale, $request->user()?->id, $request->string('reason')->toString());
+
+        return response()->json($this->present($this->loaded($sale), $request->user()?->can('cost.view') === true, true));
+    }
+
+    /**
+     * Deletes a voided sale after review (ATB-9.2), with its lines. A sale that stands is voided
+     * first. The stock movements stay: they are the history, and the void already balanced them.
+     */
+    public function destroy(Project $project, Sale $sale): Response
+    {
+        abort_unless($sale->isVoided(), 409, __('sales.delete_only_voided'));
+
+        DB::transaction(function () use ($sale): void {
+            $sale->lines()->get()->each(function (SaleLine $line): void {
+                $line->batches()->get()->each(fn (SaleLineBatch $batch) => $batch->delete());
+                $line->delete();
+            });
+            $this->payments->forget($sale);
+            $sale->delete();
+        });
+
+        return response()->noContent();
     }
 
     /**
@@ -82,7 +169,7 @@ class SaleController extends Controller
      *
      * @param  array<string, mixed>  $data
      */
-    private function authorizeChanges(SaleRequest $request, array $data): void
+    private function authorizeChanges(Request $request, array $data): void
     {
         if ($request->user()?->can('discount.give') === true) {
             return;
@@ -108,12 +195,16 @@ class SaleController extends Controller
     }
 
     /** @param  array<string, mixed>  $data */
-    private function assertCustomer(array $data): void
+    private function assertCustomer(array $data, ?int $exceptSaleId = null): void
     {
         if (isset($data['customer_id'])) {
             $customer = Customer::query()->findOrFail($data['customer_id']);
             if (! $customer->active) {
                 throw ValidationException::withMessages(['customer_id' => __('sales.customer_inactive')]);
+            }
+            // Credit is suspended for a customer with invoices overdue too long; cash still goes.
+            if ($data['payment_type'] === 'credit' && $this->suspension->isSuspended($customer, $exceptSaleId)) {
+                throw ValidationException::withMessages(['customer_id' => __('sales.credit_suspended')]);
             }
         } elseif ($data['payment_type'] === 'credit') {
             throw ValidationException::withMessages(['customer_id' => __('sales.customer_required')]);
@@ -137,7 +228,7 @@ class SaleController extends Controller
     private function loaded(Sale $sale): Sale
     {
         return Sale::query()
-            ->with(['customer', 'seller', 'warehouse', 'lines.product', 'lines.packaging', 'lines.batches'])
+            ->with(['project', 'customer', 'seller', 'warehouse', 'voider', 'corrector', 'lines.product', 'lines.packaging', 'lines.batches'])
             ->findOrFail($sale->id);
     }
 
@@ -152,10 +243,14 @@ class SaleController extends Controller
             'reference' => DocumentType::Invoice->reference($sale->number),
             'sold_on' => $sale->sold_on->toDateString(),
             'payment_type' => $sale->payment_type,
+            'due_date' => $sale->due_date?->toDateString(),
+            'amount_paid' => $sale->amount_paid,
             'customer' => $sale->customer === null ? null : ['id' => $sale->customer->id, 'name' => $sale->customer->name],
             'seller' => ['id' => $sale->seller->id, 'name' => $sale->seller->name],
             'warehouse' => ['id' => $sale->warehouse->id, 'name' => $sale->warehouse->name],
             'note' => $sale->note,
+            'voided' => $sale->voidSummary(),
+            'corrected' => $sale->correctionSummary(),
             'subtotal' => $sale->subtotal,
             'discount_total' => $sale->discount_total,
             'itbis_total' => $sale->itbis_total,
@@ -170,6 +265,9 @@ class SaleController extends Controller
         }
 
         if ($withLines) {
+            // What a printed invoice shows about who sells and who buys (ATB-13.7).
+            $row['issuer'] = ['name' => $sale->project->name, 'tax_id' => $sale->project->tax_id, 'address' => $sale->project->address];
+            $row['customer_document'] = $sale->customer?->document_number;
             $row['lines'] = $sale->lines->map(fn (SaleLine $line): array => $this->presentLine($line, $showCost))->values();
         }
 

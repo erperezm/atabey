@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Accounting\StockPoster;
 use App\Http\Requests\Stock\StockCountRequest;
 use App\Models\Batch;
 use App\Models\Location;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 class StockCountController extends Controller
 {
-    public function __construct(private readonly StockLedger $ledger) {}
+    public function __construct(private readonly StockLedger $ledger, private readonly StockPoster $books) {}
 
     /** What the system holds in a warehouse, by batch and location: the sheet to count against. */
     public function sheet(Request $request, Project $project): JsonResponse
@@ -114,6 +115,8 @@ class StockCountController extends Controller
                     'difference_cost' => (string) $difference->multipliedBy((string) $batch->unit_cost)->toScale(2, RoundingMode::HalfUp),
                 ]);
             }
+
+            $this->books->postCount($count, $userId);
 
             return $count;
         });

@@ -39,7 +39,7 @@ return [
     | `<module>.<action>`, assigned to the roles by App\Projects\Permissions. After a release
     | adds a module, the updater rebuilds the permission tables.
     */
-    'modules' => ['categories', 'units', 'products', 'suppliers', 'customers', 'expense_categories', 'expenses', 'purchases', 'shrinkage_reasons', 'sales'],
+    'modules' => ['categories', 'units', 'products', 'suppliers', 'customers', 'expense_categories', 'expenses', 'purchases', 'shrinkage_reasons', 'sales', 'payables', 'supplier_payments', 'receivables', 'customer_payments', 'sale_returns'],
 
     /*
     |--------------------------------------------------------------------------
@@ -102,6 +102,14 @@ return [
         'trusted_proxies' => env('TRUSTED_PROXIES'),
         // Requests per minute and user (or IP address when signed out) for the whole API.
         'api_rate_limit' => (int) env('ATABEY_API_RATE_LIMIT', 120),
+    ],
+
+    'delivery' => [
+        // Emails sent each hour at most: shared hosting caps what one account may send (ATB-13.8).
+        // What is over waits in the queue for the next hour. Set it to the hosting's limit.
+        'mail_hourly_limit' => (int) env('MAIL_HOURLY_LIMIT', 100),
+        // Minutes to wait before each new attempt of a failed delivery; when they run out it is given up.
+        'retry_minutes' => [1, 5, 15],
     ],
 
 ];

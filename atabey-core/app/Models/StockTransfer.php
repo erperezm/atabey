@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Audit\Audited;
+use App\Models\Concerns\CanBeVoided;
 use App\Projects\BelongsToProject;
 use App\Stock\TransferStatus;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +35,7 @@ use Illuminate\Support\Carbon;
  */
 class StockTransfer extends Model
 {
-    use Audited, BelongsToProject;
+    use Audited, BelongsToProject, CanBeVoided;
 
     /** @var list<string> */
     protected $fillable = ['batch_id', 'from_location_id', 'to_location_id', 'to_warehouse_id', 'quantity', 'status', 'note'];
@@ -49,7 +50,7 @@ class StockTransfer extends Model
      */
     protected function casts(): array
     {
-        return ['status' => TransferStatus::class, 'received_at' => 'datetime'];
+        return ['status' => TransferStatus::class, 'received_at' => 'datetime', 'voided_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Batch, $this> */
