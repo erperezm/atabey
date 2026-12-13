@@ -1,5 +1,6 @@
 $topbar-height: 3.5rem;
 $menu-width: 15rem;
+$rail-width: 3.75rem;
 $breakpoint: 768px;
 
 :host {
@@ -60,6 +61,8 @@ $breakpoint: 768px;
   bottom: 0;
   left: 0;
   z-index: 15;
+  display: flex;
+  flex-direction: column;
   width: $menu-width;
   padding: 0.5rem;
   overflow-y: auto;
@@ -78,19 +81,79 @@ $breakpoint: 768px;
     list-style: none;
   }
 
-  a {
+  a,
+  .section-title,
+  .rail-toggle {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 0;
     border-radius: var(--p-border-radius-md);
+    background: transparent;
     color: inherit;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
 
-    &:hover,
-    &.active {
+    &:hover {
       background: var(--p-highlight-background);
     }
+  }
+
+  a.active {
+    background: var(--p-highlight-background);
+    font-weight: 600;
+  }
+
+  // The one action used all day stands out as a button.
+  a.featured {
+    margin-bottom: 0.25rem;
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--p-primary-hover-color);
+    }
+  }
+
+  .section {
+    margin-bottom: 0.25rem;
+  }
+
+  .section-title {
+    color: var(--p-text-muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    &:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .label {
+      flex: 1;
+    }
+
+    .chevron {
+      font-size: 0.625rem;
+    }
+  }
+
+  .foot {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Only a wide screen can shrink the menu; the phone overlay always shows labels.
+  .rail-toggle {
+    display: none;
   }
 }
 
@@ -114,6 +177,27 @@ $breakpoint: 768px;
 
   .side-menu {
     transform: none;
+
+    .rail-toggle {
+      display: flex;
+    }
+
+    // Reduced to icons: labels, headings and chevrons give way, the icons stay.
+    &.rail {
+      width: $rail-width;
+
+      .label,
+      .chevron {
+        display: none;
+      }
+
+      a,
+      .section-title,
+      .rail-toggle {
+        justify-content: center;
+        padding-inline: 0;
+      }
+    }
   }
 
   .backdrop {
@@ -122,6 +206,10 @@ $breakpoint: 768px;
 
   .content {
     margin-left: $menu-width;
+
+    &.rail {
+      margin-left: $rail-width;
+    }
   }
 }
 

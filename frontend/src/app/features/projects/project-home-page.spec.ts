@@ -3,17 +3,23 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { signal } from '@angular/core';
 
 import { translocoTesting } from '../../../testing/transloco-testing';
+import { ExchangeRateStatus } from '../../core/projects/exchange-rate-status';
 import { ProjectHomePage } from './project-home-page';
 
 describe('ProjectHomePage', () => {
   let fixture: ComponentFixture<ProjectHomePage>;
   let http: HttpTestingController;
+  const todayRate = signal<string | null>(null);
+  const rateMissing = signal(false);
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const root = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(() => {
+    todayRate.set(null);
+    rateMissing.set(false);
     params = new BehaviorSubject(convertToParamMap({ id: '1' }));
     TestBed.configureTestingModule({
       imports: [ProjectHomePage, translocoTesting],
@@ -21,6 +27,7 @@ describe('ProjectHomePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: ExchangeRateStatus, useValue: { rate: todayRate, missing: rateMissing } },
         { provide: ActivatedRoute, useValue: { paramMap: params } },
       ],
     });
@@ -41,29 +48,38 @@ describe('ProjectHomePage', () => {
     expect(root().textContent).toContain('Operator');
   });
 
-  it('offers the members to the admin of the project only', () => {
+  it('lists no links to screens: the side menu has them', () => {
     http.expectOne('api/projects/1').flush({
       id: 1,
       name: 'Cibao',
       role: 'admin',
-      permissions: ['members.manage', 'settings.manage'],
+      permissions: ['members.manage', 'settings.manage', 'sales.view'],
     });
     fixture.detectChanges();
 
-    expect(root().querySelector('a[href="/projects/1/members"]')).not.toBeNull();
-    expect(root().querySelector('a[href="/projects/1/settings"]')).not.toBeNull();
+    expect(root().querySelector('a[href="/projects/1/members"]')).toBeNull();
+    expect(root().querySelector('a[href="/projects/1/sales"]')).toBeNull();
   });
 
-  it('does not offer the members to a viewer', () => {
+  it('shows today’s rate, linking to where it is set', () => {
+    todayRate.set('58.500000');
     http
       .expectOne('api/projects/1')
       .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: [] });
     fixture.detectChanges();
 
-    expect(root().querySelector('a[href="/projects/1/members"]')).toBeNull();
-    expect(root().querySelector('a[href="/projects/1/settings"]')).toBeNull();
-    // Everyone can read the rate.
-    expect(root().querySelector('a[href="/projects/1/exchange-rates"]')).not.toBeNull();
+    const link = root().querySelector('a[href="/projects/1/exchange-rates"]');
+    expect(link?.textContent).toContain('Today’s USD rate: 58.500000'.replace('’', "'"));
+  });
+
+  it('says when today’s rate is not set yet', () => {
+    rateMissing.set(true);
+    http
+      .expectOne('api/projects/1')
+      .flush({ id: 1, name: 'Cibao', role: 'viewer', permissions: [] });
+    fixture.detectChanges();
+
+    expect(root().textContent).toContain('is not set yet');
   });
 
   it('drops the old project at once and never shows its late answer in the new one', () => {

@@ -4,8 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 
-import { Session } from '../../core/auth/session';
 import { ApiClient } from '../../core/http/api-client';
+import { ExchangeRateStatus } from '../../core/projects/exchange-rate-status';
 
 /** The project as `GET /api/projects/{id}` answers it. */
 interface ProjectInfo {
@@ -23,7 +23,8 @@ interface ExpirySummary {
 }
 
 /**
- * Start page of one project (ATB-2.3). Opening it also tells the server which project the user
+ * Start page of one project (ATB-2.3): a summary of the role, the expiry alert and today's
+ * rate. The links to every screen live in the side menu (ATB-0.18). Opening it also tells the server which project the user
  * works in, so the next sign-in opens this one. It follows the address: going from one project
  * to another cancels what was loading for the first, so nothing of it is ever shown in the second.
  */
@@ -40,54 +41,10 @@ interface ExpirySummary {
           'projectHome.role' | transloco: { role: ('members.roles.' + current.role | transloco) }
         }}
       </p>
-      <p>
-        <a [routerLink]="['/projects', current.id, 'exchange-rates']">{{
-          'projects.exchangeRates' | transloco
-        }}</a>
-      </p>
-      @if (current.permissions.includes('categories.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'categories']">{{
-            'projects.categories' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('units.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'units']">{{
-            'projects.units' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('products.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'products']">{{
-            'projects.products' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('suppliers.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'suppliers']">{{
-            'projects.suppliers' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('customers.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'customers']">{{
-            'projects.customers' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('stock.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'stock']">{{
-            'projects.stock' | transloco
-          }}</a>
-        </p>
+      <section class="summary" [attr.aria-label]="'projectHome.summary' | transloco">
         @if (expiry(); as alert) {
           <p class="alert" [class.alert-danger]="alert.expired_count > 0" role="status">
+            <i class="pi pi-clock" aria-hidden="true"></i>
             <a [routerLink]="['/projects', current.id, 'stock', 'expiry']">
               {{
                 'projectHome.expiry'
@@ -96,180 +53,39 @@ interface ExpirySummary {
             </a>
           </p>
         }
-      }
-      <p>
-        <a [routerLink]="['/projects', current.id, 'warehouses']">{{
-          'projects.warehouses' | transloco
-        }}</a>
-      </p>
-      <p>
-        <a [routerLink]="['/projects', current.id, 'locations']">{{
-          'projects.locations' | transloco
-        }}</a>
-      </p>
-      @if (current.permissions.includes('accounts.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'accounts']">{{
-            'projects.accounts' | transloco
-          }}</a>
+        <p class="rate">
+          <i class="pi pi-dollar" aria-hidden="true"></i>
+          <a [routerLink]="['/projects', current.id, 'exchange-rates']">
+            @if (rate.rate(); as today) {
+              {{ 'projectHome.rate' | transloco: { rate: today } }}
+            } @else if (rate.missing()) {
+              {{ 'projectHome.rateMissing' | transloco }}
+            } @else {
+              {{ 'projects.exchangeRates' | transloco }}
+            }
+          </a>
         </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'journal']">{{
-            'projects.journal' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'periods']">{{
-            'projects.periods' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'books']">{{
-            'projects.books' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('purchases.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'purchases']">{{
-            'projects.purchases' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('expenses.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'expenses']">{{
-            'projects.expenses' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('payables.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'payables']">{{
-            'projects.payables' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('supplier_payments.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'supplier-payments']">{{
-            'projects.supplierPayments' | transloco
-          }}</a>
-        </p>
-      }
-      @if (hasStats(current.permissions)) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'dashboard']">{{
-            'projects.dashboard' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('printers.manage')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'print-agents']">{{
-            'projects.printAgents' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('receivables.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'receivables']">{{
-            'projects.receivables' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('sales.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'sales']">{{
-            'projects.sales' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('sales.create')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'sales', 'new']">{{
-            'projects.newSale' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('reports.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'reports', 'purchase-profitability']">{{
-            'projects.purchaseProfitability' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'reports', 'product-profitability']">{{
-            'projects.productProfitability' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'reports', 'sales-by-period']">{{
-            'projects.salesByPeriod' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a routerLink="/reports/projects-comparison">{{
-            'projects.projectsComparison' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'reports', 'inventory-valuation']">{{
-            'projects.inventoryValuation' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('customer_payments.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'customer-payments']">{{
-            'projects.customerPayments' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('audit.view')) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'audit-log']">{{
-            'projects.auditLog' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('settings.manage') || isPlatformAdmin()) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'settings']">{{
-            'projects.settings' | transloco
-          }}</a>
-        </p>
-      }
-      @if (current.permissions.includes('members.manage') || isPlatformAdmin()) {
-        <p>
-          <a [routerLink]="['/projects', current.id, 'members']">{{
-            'projects.members' | transloco
-          }}</a>
-        </p>
-        <p>
-          <a [routerLink]="['/projects', current.id, 'stats-access']">{{
-            'projects.statsAccess' | transloco
-          }}</a>
-        </p>
-      }
+      </section>
+      <p class="hint">{{ 'projectHome.menuHint' | transloco }}</p>
     }
   `,
-  styles: ['.error { color: var(--p-red-600); }', '.alert-danger a { color: var(--p-red-600); }'],
+  styles: [
+    '.error { color: var(--p-red-600); }',
+    '.alert-danger a { color: var(--p-red-600); }',
+    '.summary p { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }',
+    '.hint { color: var(--p-text-muted-color); }',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectHomePage {
   private readonly api = inject(ApiClient);
-  private readonly session = inject(Session);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly rate = inject(ExchangeRateStatus);
   protected readonly project = signal<ProjectInfo | null>(null);
   protected readonly failed = signal(false);
   /** Batches expired or about to expire, for the indicator (ATB-7.5). */
   protected readonly expiry = signal<ExpirySummary | null>(null);
-  /** Whether the user may see at least one statistics category. */
-  protected readonly hasStats = (permissions: string[]) =>
-    permissions.some((p) => p.startsWith('stats.') && p.endsWith('.view'));
-  protected readonly isPlatformAdmin = () => this.session.user()?.is_platform_admin === true;
 
   constructor() {
     inject(ActivatedRoute)

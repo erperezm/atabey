@@ -11,6 +11,7 @@ import { Shell } from './shell';
 
 describe('Shell', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Shell, translocoTesting],
       providers: [
@@ -112,6 +113,47 @@ describe('Shell', () => {
   it('hides the error log entry from everyone else', async () => {
     const { el } = await render(person(false));
     expect(el.querySelector('nav.side-menu')?.textContent).not.toContain('Error log');
+  });
+
+  it('shows the profile at the foot and no project sections without a project', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('.foot a[href="/profile"]')).not.toBeNull();
+    expect(el.querySelectorAll('nav.side-menu .section').length).toBe(1);
+    expect(el.querySelector('nav.side-menu')?.textContent).not.toContain('Sales');
+  });
+
+  it('groups the platform admin screens in their own section', async () => {
+    const { el } = await render(person(true));
+
+    expect(el.querySelector('nav.side-menu')?.textContent).toContain('Platform');
+    expect(el.querySelector('a[href="/admin/users"]')).not.toBeNull();
+  });
+
+  it('folds a section, remembers it and shrinks the menu to icons', async () => {
+    const { fixture, el } = await render(person(true));
+    const title = el.querySelector('.section-title') as HTMLButtonElement;
+    const label = title.textContent?.trim() ?? '';
+    expect(label).toContain('General');
+    expect(el.querySelector('#section-general')).not.toBeNull();
+
+    // The section holding the open screen cannot be folded; a platform section can.
+    const platform = [...el.querySelectorAll('.section-title')].find((b) =>
+      b.textContent?.includes('Platform'),
+    ) as HTMLButtonElement;
+    platform.click();
+    fixture.detectChanges();
+    expect(el.querySelector('#section-platform')).toBeNull();
+    expect(platform.getAttribute('aria-expanded')).toBe('false');
+
+    (el.querySelector('.rail-toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect((el.querySelector('nav.side-menu') as HTMLElement).classList).toContain('rail');
+    expect((el.querySelector('main.content') as HTMLElement).classList).toContain('rail');
+    expect(JSON.parse(localStorage.getItem('atabey.menu.1') ?? '{}')).toEqual({
+      collapsed: ['platform'],
+      rail: true,
+    });
   });
 
   it('hides the menu and the user box while nobody is signed in', async () => {

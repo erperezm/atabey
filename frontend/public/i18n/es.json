@@ -5,6 +5,8 @@
   },
   "layout": {
     "menu": {
+      "shrink": "Reducir menú",
+      "expiry": "Vencimientos",
       "toggle": "Mostrar u ocultar el menú",
       "ariaLabel": "Principal",
       "home": "Inicio",
@@ -12,6 +14,16 @@
       "profile": "Perfil",
       "projects": "Proyectos",
       "users": "Usuarios"
+    },
+    "sections": {
+      "general": "General",
+      "sales": "Ventas",
+      "purchases": "Compras",
+      "inventory": "Inventario",
+      "accounting": "Contabilidad",
+      "reports": "Reportes",
+      "settings": "Configuración",
+      "platform": "Plataforma"
     },
     "language": {
       "label": "Idioma",
@@ -255,6 +267,10 @@
     "removeOf": "Quitar a {{ name }}"
   },
   "projectHome": {
+    "summary": "Resumen del proyecto",
+    "rate": "Tasa USD de hoy: {{ rate }}",
+    "rateMissing": "La tasa USD de hoy aún no está definida",
+    "menuHint": "Usa el menú de la izquierda para abrir cualquier pantalla.",
     "role": "Tu rol: {{ role }}",
     "error": "No pudimos abrir este proyecto.",
     "expiry": "{{ expired }} vencidos y {{ expiring }} por vencer: ver lotes"
